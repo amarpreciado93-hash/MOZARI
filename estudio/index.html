@@ -10913,7 +10913,9 @@ void main(){
       " vec3 d = normalize(vec3(k * D.x, k * D.y, k - dist)); float cp = cos(pitch), sp = sin(pitch); vec3 e = vec3(d.x, d.y * cp - d.z * sp, d.y * sp + d.z * cp);\n" +
       " float cy = cos(yaw), sy = sin(yaw); vec3 g = vec3(e.x * cy + e.z * sy, e.y, -e.x * sy + e.z * cy);\n" +
       " vec2 uv = vec2(atan(g.x, g.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(g.y, -1.0, 1.0)) * 0.31830989);\n" +
-      " vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); o = vec4(textureGrad(t, uv, dx, dy).rgb, 1.0); }"));
+      // La nitidez se mide por el ángulo real que cubre cada pixel, no por la foto 2:1: hacia el punto de abajo (el nadir)
+      // la foto está aplastada y, midiéndola ahí, el motor tomaba una versión borrosa y la estiraba en rayas («arrugas»)
+      " float f = max(length(dFdx(g)), length(dFdy(g))); o = vec4(textureLod(t, uv, max(0.0, log2(f * float(textureSize(t, 0).x) * 0.15915494) - 0.3)).rgb, 1.0); }"));
     gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
     gl.useProgram(pr);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -11556,7 +11558,7 @@ void main(){
     requestAnimationFrame(paso);
   }
   function ponerListaAn(i) {
-    const A = AN, l = AN_LISTAS[i], p = Math.max(0.12, Math.min(0.9, A.vista.pitch)); pausaAn();
+    const A = AN, l = AN_LISTAS[i], p = Math.max(0.12, Math.min(0.75, A.vista.pitch)); pausaAn();
     A.dur = l.dur; A.claves = l.claves(A.vista.yaw, p).map(([t, yaw, pitch, z]) => ({ t, yaw, pitch, z })); pintarTiempoAn(); irAn(0); playAn();
   }
   const nombreAn = (A, ext) => ((nombreDe(A.id) || "esfera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "esfera") + "-" + A.formato.replace(":", "x") + "." + ext;

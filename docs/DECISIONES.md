@@ -932,3 +932,16 @@
   motor que se acomoda al tamaño del lienzo). Se hace en la compu del usuario y no gasta créditos. Solo vive en el estudio.
 - Mini tutorial «Nuevo: reencuadra y anima tu esfera». Prueba nueva «Reencuadrar y animar».
 - Revisión completa: 139 de 140; «Transiciones inmersivas» falló por tiempos con la máquina cargada y pasó al correrla sola.
+
+## 28 nov 2026 · Reel y Animar: el nadir sin «arrugas»
+
+- Amar, al probar Reencuadrar y animar: «revisé el nadir y se ve como si tuviera… mil arrugas».
+- Causa: el motor elegía qué tan nítida tomar la foto 2:1 midiendo la foto misma. Hacia el punto de abajo (y el de
+  arriba) esa foto está aplastada, así que tomaba una versión borrosa y la estiraba en rayas. También emborronaba de más
+  lo que se ve muy desde arriba (lotes vistos a 50° o 60° hacia abajo salían de 1.5 a 2 veces menos nítidos).
+- Ahora la nitidez se mide por el ángulo real que cubre cada pixel. El nadir sale limpio y los lotes vistos desde
+  arriba, nítidos. Aplica al reel y a Reencuadrar y animar.
+- En las animaciones listas la cámara no baja tanto (0.75 rad), para que el punto ciego del dron no entre al cuadro.
+- Probado con El Mirador en la Mac de Amar, viendo directo hacia abajo.
+- Revisión completa: 139 de 140. La que falló («El tour abre sin esperar a bajar toda la esfera en alta, 4G») es de tiempos
+  y pasó al repetirla sola.
