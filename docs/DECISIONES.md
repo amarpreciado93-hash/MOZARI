@@ -897,3 +897,38 @@
   Desarrollos y Pro». «Reel del tour» pasó de Solo yo a Pro y Desarrollos, con su Actualización «Nuevo: el reel de tu
   tour» (video de 19 s hecho con las esferas de ejemplo del sitio) para Pro y Desarrollos; el botón lleva a Publicar →
   Reel. Probado antes en producción con El Mirador: 30 s, 36 MB, MP4, en 18 segundos.
+
+## 28 nov 2026 · Reel del tour: la regla de montaje (siempre hacia el mismo lado)
+
+- Amar: «hay una regla en montaje… si una imagen va hacia la derecha, la que sigue debe ir también hacia la derecha…
+  si no, se siente que vas y vienes en tus transiciones… que vaya un poquito hacia enfrente o un poquito hacia atrás y
+  ahora sí metes la de la izquierda». Y: «eso de bajar la toma a los lotes está perfecto, vamos a dejar eso».
+- Causa: las esferas alternaban el lado del giro (una a la derecha, la siguiente a la izquierda) y dentro de una esfera
+  la cámara se iba al grupo de lotes más cercano, de cualquier lado.
+- Ahora todo el reel gira hacia el mismo lado, también al pasar de una esfera a otra (el lado se hereda). Solo cambia de
+  lado después de una toma neutra: se acerca o se abre sin moverse de lado. Cada esfera con lotes empieza antes de su
+  grupo más cercano a la vista de inicio, para llegar a él en el sentido que trae. Entre vuelta y vuelta: toma abierta
+  al horizonte (neutra, con el horizonte en el tercio de arriba) y un paneo del paisaje hacia el mismo lado. La curva de
+  la cámara ya no rebota: donde no debe moverse de lado, se queda quieta. La cámara sigue bajando a los lotes.
+- La prueba «Reel del tour» revisa la regla. Probado con El Mirador (las 5 esferas hacia la derecha) y Vista del Tezal
+  (derecha, toma abierta al mar, izquierda, toma neutra, derecha).
+
+## 28 nov 2026 · Reencuadrar y animar (Laboratorio «animar-esfera», nace Solo yo)
+
+- Amar, con su video de referencia: «quiero que hagamos esta herramienta en Mozari, en la herramienta de Mejora… puedes
+  hacer zoom out, rotar tu imagen, cambiar las relaciones de aspecto, exportar foto reencuadrada… y lo que más me
+  interesa: Animate. Un paneo constante que se convierte en tiny world y se regresa… una línea de tiempo con fotogramas
+  clave… y que lo puedas exportar en formato de video para que lo subas a las redes sociales».
+- Mejora → «Reencuadrar y animar» → Abrir: la esfera en un cuadro con el formato elegido (9:16, 4:5, 1:1 o 16:9). Se
+  arrastra para girarla; con la rueda (o la barra de zoom, o los botones Normal, Abierta y Planeta) se acerca o se
+  vuelve planeta. Con o sin «Lotes y rótulos».
+- Línea de tiempo (5 a 30 s) con fotogramas clave: «+ Fotograma clave» guarda la vista en ese segundo; después, al mover
+  la vista en otro segundo, nace uno solo (como en su referencia). «Quitar» borra el de ese segundo. Tres animaciones
+  listas: «Paneo y planeta» (15 s, la que más le interesa), «Paneo» (10 s) y «Planeta que se abre» (8 s); todas giran
+  hacia el mismo lado. La cámara pasa suave por los fotogramas clave, sin rebotes.
+- Exportar: «Exportar video» (MP4, H.264 y AAC, con la música del tour si se marca), «Exportar foto de esta vista» (JPG
+  al doble del formato, p. ej. 2160 × 3840) y «Foto 360 completa». En la cuenta de prueba llevan «Hecho con Mozari».
+- Usa el motor y el armado de video del reel (ahora en funciones aparte: videoReel, la foto de la esfera sin capas y el
+  motor que se acomoda al tamaño del lienzo). Se hace en la compu del usuario y no gasta créditos. Solo vive en el estudio.
+- Mini tutorial «Nuevo: reencuadra y anima tu esfera». Prueba nueva «Reencuadrar y animar».
+- Revisión completa: 139 de 140; «Transiciones inmersivas» falló por tiempos con la máquina cargada y pasó al correrla sola.

@@ -27,7 +27,7 @@ const LIB = {
 const DUENO = "dueno@prueba.mx";
 // Las herramientas que salieron del Laboratorio a Pro y Desarrollos (nov 2026) y sus tutoriales de primera vez
 const LANZADAS = ["manzana-curvas", "estadisticas", "fichas", "referencia", "manzana-desfase", "foto360", "lotes-pdf", "carga-logo"];
-const GUIAS_NUEVAS = ["nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
+const GUIAS_NUEVAS = ["nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---------- servidores locales (estudio y tours) ----------
@@ -6993,6 +6993,10 @@ async function capasPesadas(p) {
         });
         exige(!hecho.sin && /^reel-tezal-reel\.mp4$/.test(hecho.nombre) && /MP4/.test(hecho.texto) && hecho.peso > 40000 && hecho.w === 1080 && hecho.h === 1920, "el reel no quedó como video vertical 1080×1920 para descargar: " + JSON.stringify(hecho));
         exige(hecho.rms > 0.003, "el reel no trae el sonido (música y voz): " + JSON.stringify(hecho));
+        // La regla de montaje (Amar: «si va todo para la derecha, que la siguiente no vaya hacia la izquierda»): el reel
+        // solo cambia de lado después de una toma neutra (se acerca o se abre sin moverse de lado)
+        const regla = await n.evaluate(() => { const C = window.__reelClaves || []; let ant = 0, neutra = true, faltas = 0, mov = 0; C.forEach((K) => { for (let k = 1; k < K.length; k++) { const d = K[k].yaw - K[k - 1].yaw, sg = Math.abs(d) < 0.02 ? 0 : Math.sign(d); if (!sg) { neutra = true; continue; } mov++; if (ant && sg !== ant && !neutra) faltas++; ant = sg; neutra = false; } }); return { esferas: C.length, mov, faltas }; });
+        exige(regla.esferas === 2 && regla.mov >= 2 && regla.faltas === 0, "el reel cambia de lado sin una toma neutra en medio (regla de montaje): " + JSON.stringify(regla));
         const [dl] = await Promise.all([n.waitForEvent("download", { timeout: 10000 }), n.click("#rl-descargar")]);
         exige(/^reel-tezal-reel\.(mp4|webm)$/.test(dl.suggestedFilename()), "la descarga no es el reel: " + dl.suggestedFilename());
         if (process.env.CAPTURAS) { await n.screenshot({ path: path.join(process.env.CAPTURAS, "reel-listo.png") }); await dl.saveAs(path.join(process.env.CAPTURAS, dl.suggestedFilename())); }
@@ -7019,6 +7023,93 @@ async function capasPesadas(p) {
         exige(!p.errs.length, "errores: " + p.errs.join(" | ").slice(0, 200));
       } finally {
         await api(n, "api/admin/laboratorio/reel-tour", J("PUT", { modo: antes.modo || "yo", probadores: antes.probadores || [] })).catch(() => {});
+        for (const p of abiertos) await p.context().close().catch(() => {});
+        await n.context().close();
+      }
+    });
+    // Reencuadrar y animar (Amar, 28 nov 2026, con su video de referencia): «quiero que hagamos esta herramienta en Mejora…
+    // lo que más me interesa es Animate: un paneo que se convierte en tiny world y regresa, con fotogramas clave, y que lo
+    // puedas exportar en video para redes». También la foto reencuadrada en 9:16, 4:5, 1:1 o 16:9.
+    await paso("Reencuadrar y animar (Laboratorio, nace Solo yo): en Mejora la esfera se gira, se vuelve planeta y cambia de formato; exporta la foto y, con fotogramas clave, el video; sin la función no sale", async () => {
+      const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
+      const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
+      const cA = "animar-" + Date.now() + "@prueba.mx";
+      const n = await pagina(DUENO), abiertos = [];
+      const fun = async (k) => (((await api(n, "api/admin/laboratorio")).d.funciones || []).find((f) => f.clave === k) || {});
+      const antes = { "animar-esfera": await fun("animar-esfera"), mejora: await fun("mejora") };
+      try {
+        exige(antes["animar-esfera"].clave === "animar-esfera" && (antes["animar-esfera"].modo || "yo") === "yo", "«Reencuadrar y animar» no está en el Laboratorio o no nace «Solo yo»");
+        await nuevoTour(n, "Animar Campo"); const id = await idTour(n);
+        const d = (await api(n, "api/tours/" + id)).d, esc = d.escenas[0].id, v0 = d.escenas[0].vista || {}, y = v0.yaw || 0, pt = (v0.pitch || 0) + 0.25;
+        const lote = (num, dy) => ({ id: "lote-" + num, tipo: "poligono", nombre: "Lote", visible: true, puntos: [[y - 0.1 + dy, pt], [y + dy, pt], [y + dy, pt + 0.3], [y - 0.1 + dy, pt + 0.3]], relleno: { color: "#E84848", opacidad: 0.9 }, trazo: { color: "#fff", grosor: 2, opacidad: 1 }, lote: { numero: num, manzana: "1", estado: "vendido", opacidad: 0.9 } }); // vendidos y casi sin transparencia: en rojo, para verlos sobre el pasto
+        d.capas[esc] = (d.capas[esc] || []).concat([lote("9", 0), lote("10", 0.12)]);
+        exige((await api(n, "api/tours/" + id, J("PUT", d))).s === 200, "no se pudo preparar el tour");
+        await n.goto(ESTUDIO + "/#t=" + id); await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n); await cerrarGuia(n);
+        await n.evaluate(() => localStorage.setItem("mz-reel-ancho", "2048")); // la nube de pruebas dibuja sin tarjeta de video: fotos más chicas
+        await n.click('#nav button:has-text("Mejora")'); await n.waitForTimeout(2500); await pasarGuias(n);
+        exige(await n.isVisible("#mj-animar-abrir"), "en Mejora no está «Reencuadrar y animar»");
+        await n.click("#mj-animar-abrir"); await n.waitForSelector("#dlg-animar[open] #an-lienzo", { timeout: 8000 });
+        await n.waitForFunction(() => { const a = document.getElementById("an-aviso"); return a && a.hidden; }, null, { timeout: 90000 });
+        // El cuadro: cuántas esquinas son cielo (2 de frente, 4 en planeta), si se ve el rojo de los lotes y su proporción
+        const cuadro = () => n.evaluate(() => { const c = document.getElementById("an-lienzo"), k = document.createElement("canvas"); k.width = 96; k.height = 96; const x = k.getContext("2d"); x.drawImage(c, 0, 0, 96, 96); const px = x.getImageData(0, 0, 96, 96).data; let cielo = 0, rojo = 0;
+          for (let i = 0; i < px.length; i += 4) { if (px[i + 2] > px[i + 1] && px[i + 2] > px[i]) cielo++; if (px[i] > 150 && px[i] > px[i + 1] * 1.5 && px[i] > px[i + 2] * 1.5) rojo++; }
+          const esCielo = (xx, yy) => { const i = (yy * 96 + xx) * 4; return px[i + 2] > px[i + 1] && px[i + 2] > px[i]; }; return { esquinas: [[2, 2], [93, 2], [2, 93], [93, 93]].filter(([a, b]) => esCielo(a, b)).length, cielo: +(cielo / 9216).toFixed(2), rojo, ar: +(c.width / c.height).toFixed(3) }; });
+        const frente = await cuadro();
+        exige(frente.esquinas === 2 && frente.rojo > 5 && Math.abs(frente.ar - 9 / 16) < 0.02, "la esfera no abre de frente, con sus lotes, en 9:16: " + JSON.stringify(frente));
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "animar-abierta.png") });
+        // 1) Planeta con el botón, y de regreso; sin «Lotes y rótulos» se quita el rojo
+        await n.click('[data-an-vista="planeta"]'); await n.waitForTimeout(400);
+        const planeta = await cuadro();
+        exige(planeta.esquinas === 4 && planeta.cielo > frente.cielo, "con «Planeta» la esfera no se vuelve planeta: " + JSON.stringify(planeta));
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "animar-planeta.png") });
+        await n.click('[data-an-vista="normal"]'); await n.waitForTimeout(300);
+        await n.uncheck('[data-an-op="lotes"]'); await n.waitForFunction(() => { const a = document.getElementById("an-aviso"); return a && a.hidden; }, null, { timeout: 90000 }); await n.waitForTimeout(300);
+        exige((await cuadro()).rojo === 0, "sin «Lotes y rótulos» la esfera sigue con sus lotes");
+        await n.check('[data-an-op="lotes"]'); await n.waitForFunction(() => { const a = document.getElementById("an-aviso"); return a && a.hidden; }, null, { timeout: 90000 }); await n.waitForTimeout(300);
+        // 2) Formato 1:1 y la foto de la vista
+        await n.click('[data-an-formato="1:1"]'); await n.waitForTimeout(400);
+        exige(Math.abs((await cuadro()).ar - 1) < 0.02, "el formato 1:1 no cambia la proporción del cuadro");
+        const [foto] = await Promise.all([n.waitForEvent("download", { timeout: 30000 }), n.click('[data-an="foto"]')]);
+        exige(/^campo-1x1\.jpg$/.test(foto.suggestedFilename()) && fs.statSync(await foto.path()).size > 15000, "la foto reencuadrada no se descargó bien: " + foto.suggestedFilename());
+        // 3) Una animación lista pone sus fotogramas clave y corre; al mover la vista en otro segundo nace uno más
+        await n.click('[data-an-formato="9:16"]'); await n.waitForTimeout(300);
+        await n.click('[data-an-lista="2"]'); await n.waitForTimeout(900);
+        const corre = await n.evaluate(() => ({ claves: document.querySelectorAll(".an-clave").length, reloj: document.getElementById("an-reloj").textContent }));
+        exige(corre.claves === 4 && / \/ 8 s/.test(corre.reloj) && parseFloat(corre.reloj) > 0.2, "«Planeta que se abre» no puso sus 4 fotogramas clave o no corre: " + JSON.stringify(corre));
+        exige((await cuadro()).esquinas === 4, "la animación «Planeta que se abre» no empieza en planeta");
+        await n.selectOption("#an-dur", "5"); await n.waitForTimeout(300);
+        exige((await n.$$(".an-clave")).length === 3, "al acortar a 5 s no se quitaron los fotogramas clave de después");
+        const pista = await n.$eval("#an-pista", (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+        await n.mouse.click(pista[0] + pista[2] * 0.6, pista[1] + pista[3] / 2); await n.waitForTimeout(300); // segundo 3: sin fotograma clave
+        const marco = await n.$eval("#an-marco", (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+        await n.mouse.move(marco[0], marco[1]); await n.mouse.down(); await n.mouse.move(marco[0] - 60, marco[1] + 10, { steps: 4 }); await n.mouse.up(); await n.waitForTimeout(300);
+        exige((await n.$$(".an-clave")).length === 4, "al mover la vista en otro segundo no nació su fotograma clave");
+        await n.click('[data-an="quitar"]'); await n.waitForTimeout(200);
+        exige((await n.$$(".an-clave")).length === 3, "«Quitar» no quitó el fotograma clave de ese segundo");
+        // 4) El video: MP4 vertical de 5 s
+        const [video] = await Promise.all([n.waitForEvent("download", { timeout: 300000 }), n.click('[data-an="video"]')]);
+        exige(/^campo-9x16\.mp4$/.test(video.suggestedFilename()), "el video no se descargó con su nombre: " + video.suggestedFilename());
+        const v = await n.evaluate(async () => { const a = document.getElementById("an-descargar"); if (!a) return { sin: true }; const el = document.createElement("video"); el.muted = true; el.src = a.href; await new Promise((ok) => { el.onloadedmetadata = ok; el.onerror = ok; setTimeout(ok, 8000); }); return { w: el.videoWidth, h: el.videoHeight, dur: +el.duration.toFixed(1), peso: (await (await fetch(a.href)).arrayBuffer()).byteLength }; });
+        exige(!v.sin && v.w === 1080 && v.h === 1920 && Math.abs(v.dur - 5) < 0.4 && v.peso > 30000, "el video animado no quedó como MP4 vertical de 5 s: " + JSON.stringify(v));
+        if (process.env.CAPTURAS) { await n.screenshot({ path: path.join(process.env.CAPTURAS, "animar-listo.png") }); await video.saveAs(path.join(process.env.CAPTURAS, video.suggestedFilename())); }
+        await n.click('[data-an="cerrar"]'); await n.waitForTimeout(300);
+        exige(!(await n.$("#dlg-animar[open]")) && !n.errs.length, "la ventana no cerró o hubo errores: " + n.errs.join(" | ").slice(0, 200));
+        // 5) Sin la función no sale; con ella, su mini tutorial
+        const p = await pagina(cA); abiertos.push(p);
+        exige((await api(n, "api/admin/laboratorio/mejora", J("PUT", { modo: "probadores", probadores: [cA] }))).s === 200, "no se pudo dar Mejora a la cuenta de prueba");
+        await p.reload(); await p.waitForTimeout(2500); await cerrarAnuncio(p); await cerrarGuia(p);
+        await nuevoTour(p, "Animar de otro");
+        await p.click('#nav button:has-text("Mejora")'); await p.waitForTimeout(2500); await pasarGuias(p);
+        exige(await p.isVisible("#mj-ajustes") && !(await p.$("#mj-animar-abrir")), "sin la función, Mejora trae «Reencuadrar y animar»");
+        exige((await api(n, "api/admin/laboratorio/animar-esfera", J("PUT", { modo: "probadores", probadores: [cA] }))).s === 200, "no se pudo dar la función a la cuenta de prueba");
+        await p.reload(); await p.waitForTimeout(2500); await cerrarAnuncio(p); await cerrarGuia(p);
+        await p.click('#nav button:has-text("Mejora")'); await p.waitForTimeout(2500);
+        exige(/Nuevo: reencuadra y anima tu esfera/.test(await p.textContent(".guia-tarjeta").catch(() => "")), "no salió el mini tutorial de «Reencuadrar y animar»");
+        if (process.env.CAPTURAS) { await p.waitForTimeout(3600); await p.screenshot({ path: path.join(process.env.CAPTURAS, "animar-guia.png") }); }
+        await pasarGuias(p);
+        exige(await p.isVisible("#mj-animar-abrir") && !p.errs.length, "con la función no sale el botón o hubo errores: " + p.errs.join(" | ").slice(0, 200));
+      } finally {
+        for (const k of ["animar-esfera", "mejora"]) await api(n, "api/admin/laboratorio/" + k, J("PUT", { modo: antes[k].modo || "yo", probadores: antes[k].probadores || [] })).catch(() => {});
         for (const p of abiertos) await p.context().close().catch(() => {});
         await n.context().close();
       }

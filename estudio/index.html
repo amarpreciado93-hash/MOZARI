@@ -1641,6 +1641,35 @@
   .rl-acc a { text-decoration: none; }
   .rl-error { margin: 0; font-size: 13px; color: #FF8A7A; }
   @media (max-width: 1100px) { .rl-grid { grid-template-columns: minmax(0, 1fr); } .rl-vista { position: static; } }
+  /* Reencuadrar y animar (Laboratorio «animar-esfera») */
+  .dlg-an { width: min(1180px, calc(100vw - 24px)); height: min(860px, calc(100vh - 24px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--mz-linea-neutra); border-radius: 18px; background: var(--mz-superficie); color: var(--mz-texto); overflow: hidden; }
+  .dlg-an::backdrop { background: rgba(0, 0, 0, 0.72); }
+  .an { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .an-cab { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--mz-linea-neutra); }
+  .an-cab b { font-size: 15px; } .an-cab span { flex: 1; color: var(--mz-tenue); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .an-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--mz-linea-neutra); background: none; color: var(--mz-texto); font-size: 20px; line-height: 1; cursor: pointer; }
+  .an-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; }
+  .an-escena { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; background: #050505; overflow: hidden; }
+  .an-marco { position: relative; border-radius: 12px; overflow: hidden; background: #000; touch-action: none; cursor: grab; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+  .an-marco.arrastra { cursor: grabbing; }
+  .an-marco canvas { width: 100%; height: 100%; display: block; }
+  .an-aviso { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 16px; text-align: center; font-size: 13px; color: var(--mz-tenue); background: rgba(0, 0, 0, 0.55); }
+  .an-aviso[hidden] { display: none; }
+  .an-panel { overflow: auto; padding: 14px 16px; display: grid; gap: 16px; align-content: start; border-left: 1px solid var(--mz-linea-neutra); }
+  .an-panel .grupo { display: grid; gap: 9px; } .an-panel .grupo > b { font-size: 13px; }
+  .an-panel .mj-fila { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; color: var(--mz-tenue); } .an-panel .mj-fila output { display: none; }
+  .an-listas { display: grid; gap: 6px; }
+  .an-listas .btn-sec { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; } .an-listas small { color: var(--mz-tenue); font-weight: 400; }
+  #an-exportar .btn-prim, #an-exportar .btn-sec { justify-self: stretch; text-align: center; } #an-exportar .mini { justify-self: start; }
+  .an-tiempo { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--mz-linea-neutra); }
+  .an-play { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--mz-lima); color: #0B0B0B; display: grid; place-items: center; cursor: pointer; } .an-play svg { width: 18px; height: 18px; }
+  .an-reloj { font: 500 12px ui-monospace, Menlo, monospace; color: var(--mz-tenue); min-width: 84px; }
+  .an-pista { position: relative; height: 34px; margin: 0 8px; border-radius: 8px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 1px, transparent 1px calc(100% / var(--seg, 15))), #0c0d0b; border: 1px solid var(--mz-linea-neutra); cursor: pointer; touch-action: none; }
+  .an-clave { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; padding: 0; transform: rotate(45deg); border: 0; border-radius: 2px; background: #fff; cursor: pointer; }
+  .an-clave[aria-pressed="true"] { background: var(--mz-lima); }
+  .an-cabeza { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--mz-lima); pointer-events: none; }
+  .an-acc { display: flex; align-items: center; gap: 8px; } .an-acc .entrada { width: auto; padding: 6px 8px; }
+  @media (max-width: 900px) { .an-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(240px, 1fr) auto; overflow: auto; } .an-panel { border-left: 0; border-top: 1px solid var(--mz-linea-neutra); } .an-tiempo { grid-template-columns: auto auto minmax(0, 1fr); } .an-acc { grid-column: 1 / -1; } }
   /* solo-estudio:fin */
   /* Voces con guion (Laboratorio «voz-ia»): la ventana «Crear voz» de cada esfera y la del dueño para elegir voces */
   .dlg-voz { width: min(640px, calc(100vw - 32px)); }
@@ -2447,6 +2476,9 @@
 <dialog class="dlg-pago" id="dlg-pago" aria-labelledby="dp-titulo"><div class="dp-cuerpo" id="dp-cuerpo"></div></dialog>
 <dialog class="dlg-pago" id="dlg-ub" aria-labelledby="ub-guia-titulo"></dialog>
 <dialog class="dlg-pago dlg-voz" id="dlg-voz" aria-labelledby="vz-titulo"></dialog>
+<!-- solo-estudio:inicio -->
+<dialog class="dlg-an" id="dlg-animar" aria-label="Reencuadrar y animar"></dialog>
+<!-- solo-estudio:fin -->
 <dialog class="dlg-pago dlg-regalo" id="dlg-regalo" aria-labelledby="rg-titulo"></dialog>
 <aside class="manual" id="manual" hidden aria-label="Manual de Mozari"><div class="mn-cab"><b>Manual de Mozari</b><button class="dp-cerrar" id="mn-cerrar" aria-label="Cerrar el manual">×</button></div><input class="mn-buscar" id="mn-buscar" type="search" placeholder="Busca: lote, PDF, publicar…" aria-label="Buscar en el manual"><div class="mn-cuerpo" id="mn-cuerpo"></div><div class="mn-pie"><span>¿No se resolvió?</span><button class="btn-sec" data-reportar>Reportar un error</button></div></aside>
 
@@ -5090,6 +5122,22 @@
     svg.innerHTML = h;
   }
   /* solo-estudio:inicio */
+  // Reencuadrar y animar: la vista gira, se vuelve planeta y regresa, mientras la línea de tiempo pasa por sus fotogramas clave
+  function animAnimar(svg, t) {
+    const D = 7.6, u = (t % D) / D, e = u < 0.4 ? 0 : u < 0.55 ? sv((u - 0.4) / 0.15) : u < 0.75 ? 1 : 1 - sv((u - 0.75) / 0.2), gx = -90 * u;
+    let h = '<rect width="360" height="200" fill="#1a2014"/>';
+    // el cuadro 9:16 con la esfera: paisaje que se enrolla en planeta
+    h += '<rect x="128" y="8" width="104" height="150" rx="10" fill="#0b0b0b" stroke="#3a3a3a" stroke-width="2"/><svg x="133" y="13" width="94" height="140" viewBox="0 0 94 140"><rect width="94" height="140" fill="#7FA9C9"/>';
+    if (e < 0.02) h += '<path d="M' + (gx - 10) + " 78 Q" + (gx + 70) + " 64 " + (gx + 200) + ' 80 V140 H' + (gx - 10) + 'Z" fill="#6A8F4E"/>' + [0, 1, 2, 3, 4].map((i) => '<path d="M' + (gx + 20 + i * 30) + ' 100 l22 -2 4 16 -24 3Z" fill="' + (i % 3 === 1 ? "rgba(232,72,72,.6)" : "rgba(34,181,115,.6)") + '" stroke="#fff" stroke-width=".8"/>').join("");
+    else { const r = 150 - 112 * e, cy = 70 + (1 - e) * 130; h += '<circle cx="47" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#6A8F4E"/><g transform="rotate(' + (u * 220).toFixed(0) + " 47 " + cy.toFixed(1) + ')">' + [0, 1, 2].map((i) => '<rect x="' + (38 + i * 8) + '" y="' + (cy - r * 0.55).toFixed(1) + '" width="7" height="9" fill="' + (i === 1 ? "rgba(232,72,72,.7)" : "rgba(34,181,115,.7)") + '" stroke="#fff" stroke-width=".6"/>').join("") + "</g>"; }
+    h += "</svg>";
+    // formatos a la izquierda y la línea de tiempo abajo
+    ["9:16", "4:5", "1:1", "16:9"].forEach((f, i) => { h += '<rect x="20" y="' + (24 + i * 28) + '" width="56" height="20" rx="10" fill="' + (i === 0 ? "rgba(213,255,64,.22)" : "transparent") + '" stroke="' + (i === 0 ? "#D5FF40" : "rgba(255,255,255,.3)") + '"/><text x="48" y="' + (37.500 + i * 28) + '" fill="#fff" font-size="9" font-weight="600" text-anchor="middle">' + f + "</text>"; });
+    h += '<rect x="252" y="24" width="92" height="22" rx="11" fill="#D5FF40"/><text x="298" y="38.500" fill="#0b0b0b" font-size="9.500" font-weight="700" text-anchor="middle">Exportar video</text><rect x="252" y="52" width="92" height="22" rx="11" fill="none" stroke="rgba(255,255,255,.4)"/><text x="298" y="66.500" fill="#fff" font-size="9.500" font-weight="600" text-anchor="middle">Exportar foto</text>';
+    h += '<rect x="20" y="166" width="324" height="10" rx="5" fill="#0c0d0b" stroke="#2b2b2b"/>' + [0, 0.4, 0.55, 0.75, 0.95].map((k) => '<rect x="' + (20 + 324 * k - 3.500).toFixed(1) + '" y="167.500" width="7" height="7" transform="rotate(45 ' + (20 + 324 * k).toFixed(1) + ' 171)" fill="' + (Math.abs(u - k) < 0.03 ? "#D5FF40" : "#fff") + '"/>').join("") + '<rect x="' + (20 + 324 * u - 1).toFixed(1) + '" y="162" width="2" height="18" fill="#D5FF40"/>';
+    h += pieG(e > 0.5 ? "Se vuelve planeta y regresa" : u > 0.75 ? "Tú pones los fotogramas clave" : "Paneo, planeta y video para redes", e > 0.5);
+    svg.innerHTML = h;
+  }
   // Reel del tour: se eligen las esferas, «Crear reel», el celular muestra el video girando con los lotes y el cierre
   function animReel(svg, t) {
     let h = '<rect width="360" height="200" fill="#1a2014"/><rect x="12" y="10" width="190" height="168" rx="10" fill="#141414" stroke="#2b2b2b"/><text x="24" y="32" fill="#fff" font-size="10" font-weight="700">Esferas</text>';
@@ -5522,6 +5570,8 @@
     if (MODO !== "nube") return;
     if (clave === "panoramas/capas") guiaCapasNuevas();
     /* solo-estudio:inicio */
+    if (clave === "mejora/esferas" && enLab("animar-esfera")) guiaNueva("nuevo-animar", () => [esVisible("#mj-animar") && { el: "#mj-animar", titulo: "Nuevo: reencuadra y anima tu esfera", anim: animAnimar, dur: 7.6,
+      texto: "Abre <b>Reencuadrar y animar</b>: arrastra la imagen, con la rueda la vuelves <b>planeta</b>, y elige el formato (9:16, 4:5, 1:1 o 16:9). Con una <b>animación lista</b> o tus propios <b>fotogramas clave</b> en la línea de tiempo sale un <b>video</b> para redes; también puedes exportar la <b>foto</b> de la vista." }].filter(Boolean), () => nav.sec === "mejora" && esVisible("#mj-animar"));
     if (clave === "publicar/reel" && enLab("reel-tour")) guiaNueva("nuevo-reel", () => [esVisible("#rl-form .comp-tarjeta") && { el: "#rl-form .comp-tarjeta", titulo: "Nuevo: el reel de tu tour", anim: animReel, dur: 7.8,
       texto: "Elige las <b>esferas</b> y dale <b>Crear reel</b>. Sale un video vertical que gira por cada una con sus lotes, con el nombre de tu desarrollo, la <b>música</b> y la <b>voz</b> del tour con subtítulos, y al final tu logo y el link. Abre y cierra con el <b>planeta</b> de tu esfera. Se arma aquí en tu compu y no gasta créditos. Luego <b>Descargar video</b> y súbelo a Instagram, Facebook o TikTok." }].filter(Boolean), () => nav.sub === "reel" && esVisible("#rl-form .comp-tarjeta"));
     /* solo-estudio:fin */
@@ -6119,7 +6169,7 @@
   // =================== NOVEDADES ===================
   // Cada anuncio se ve una vez por cuenta (se anota en el servidor). El botón ✦ junto a BETA los vuelve a abrir.
   const DESTINOS_NOV = [["", "Solo cerrar"], ["panoramas/capas", "Panoramas → Capas"], ["panoramas/lotes", "Panoramas → Fichas técnicas"], ["panoramas/masterplan", "Panoramas → Masterplan"], ["panoramas/terreno", "Panoramas → Terreno"], ["panoramas/mapa", "Panoramas → Mapa"], ["panoramas/piloto", "Panoramas → Piloto automático"], ["skin/h", "Interfaz"], ["publicar/web", "Publicar"], ["publicar/cliente", "Publicar → Link para tu cliente (con su mini tutorial)"], ["publicar/landing", "Publicar → Landing"], ["publicar/reel", "Publicar → Reel"], ["proyecto/general", "Proyecto"], ["media/fotos", "Media"], ["media/ubicacion", "Media → Ubicación"]];
-  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel" };
+  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel", "animar-esfera": "mejora/esferas" };
   let novedades = [], novActual = null;
   const fechaCorta = (iso) => { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
   function htmlNovedad(n, media) {
@@ -9031,7 +9081,9 @@
       '<div class="grupo" id="mj-tripie"><b>Quitar el tripié</b><button class="btn-sec" type="button" data-retocar="' + MJ.id + '">' + ICO_RETOQUE + "<span>" + ((retDe(m) || {}).d ? "Seguir retocando el piso" : "Abrir el piso") + "</span></button>" +
       '<p class="nota">El piso de la esfera visto desde arriba, con <b>corrector puntual</b> y <b>tampón de clonar</b>.</p></div>' +
       '<div class="grupo" id="mj-borrar"><b>Borrar objetos</b><button class="btn-sec" type="button" id="mj-borrar-aqui">' + ICO_CORRECTOR + "<span>Borrar algo de esta vista</span></button>" +
-      '<p class="nota">Gira la esfera hasta dejar <b>al centro</b> lo que quieres borrar (una persona, un coche, un cable) y pulsa el botón. Se abre esa parte de la esfera con las mismas herramientas.</p></div>';
+      '<p class="nota">Gira la esfera hasta dejar <b>al centro</b> lo que quieres borrar (una persona, un coche, un cable) y pulsa el botón. Se abre esa parte de la esfera con las mismas herramientas.</p></div>' +
+      (MODO === "nube" && enLab("animar-esfera") ? '<div class="grupo" id="mj-animar"><b>Reencuadrar y animar</b><button class="btn-sec" type="button" id="mj-animar-abrir">' + ICO_ANIMAR + "<span>Abrir</span></button>" +
+        '<p class="nota">Saca de esta esfera una <b>foto</b> o un <b>video para redes</b>: planeta, paneos y fotogramas clave, en 9:16, 4:5, 1:1 o 16:9.</p></div>' : "");
     mejoraPrevia();
   }
   // Vista en vivo: el visor pinta la esfera con los ajustes de las barras (o sin ellos, mientras se ve el «antes»)
@@ -9087,6 +9139,7 @@
   // cambiaron a ret<N>/ (y los niveles chicos y la vista previa). La original no se toca: «Restaurar original» la regresa.
   const ICO_RETOQUE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>';
   const ICO_TAMPON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v4l-1 3h-4L9 7z"/><path d="M5 13h14v4H5z"/><path d="M5 20h14"/></svg>';
+  const ICO_ANIMAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c2.5 2.4 14.500 2.400 17 0M12 3.500c-2.800 2.800-2.800 14.200 0 17"/><path d="m10 9.500 4.500 2.500L10 14.500z" fill="currentColor" stroke="none"/></svg>';
   const ICO_CORRECTOR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M10 10l4 4M12 8.5v0M15.5 12v0"/></svg>';
   const ICO_MANO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L3 15a1.6 1.6 0 0 1 2.3-2.2L8 15V9.5a1.5 1.5 0 0 1 3 0"/></svg>';
   const RT_MAX = 4096, RT_PASOS = 30, RT_FOV = (70 * Math.PI) / 180; // la ventana de «Borrar objetos»: 70° de la esfera
@@ -10541,7 +10594,7 @@ void main(){
     return { W, H, peso: final.size, marca };
   }
   // La foto 2:1 con los lotes en un canvas, sin descargarla (Laboratorio «reel-tour»: el reel gira sobre ella).
-  // op.ancho: más chica (más rápida); op.callado: sin avisos
+  // op.ancho: más chica (más rápida); op.callado: sin avisos; op.sinCapas: la esfera sola
   // Un respiro para que la página no se trabe mientras arma la foto. Con un canal de mensajes y no con un reloj: a un
   // reloj la pestaña de atrás lo frena a uno por segundo (armar una esfera tardaba medio minuto si cambiabas de pestaña)
   const cederFoto = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => ok(); c.port2.postMessage(0); });
@@ -10586,6 +10639,7 @@ void main(){
       await cederFoto();
     }
     caras.length = 0;
+    if (op.sinCapas) return { out, ox, W, H }; // la esfera sola, sin lotes ni rótulos (Laboratorio «animar-esfera»)
     // 3. Los lotes (y el contorno de las manzanas) dibujados en la foto
     const aPx = (yaw, pitch) => [((yaw / (2 * Math.PI) + 0.5) % 1 + 1) % 1 * W, (pitch / Math.PI + 0.5) * H];
     const linea = (P, cerrado) => { // en el suelo, con puntos intermedios para que la perspectiva sea la real
@@ -10869,6 +10923,7 @@ void main(){
     const texturas = [];
     return {
       max: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      tamano() { gl.viewport(0, 0, lienzo.width, lienzo.height); gl.uniform1f(u.asp, lienzo.width / lienzo.height); },
       textura() { const t = gl.createTexture(); texturas.push(t); return t; },
       subir(t, img) {
         gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -10887,12 +10942,12 @@ void main(){
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(36) + "-" + s.length;
   }
-  async function fotoReel(id, ancho, guarda = RL.fotos) {
-    const clave = huellaReel(id) + ":" + ancho, c = guarda[id];
+  async function fotoReel(id, ancho, guarda = RL.fotos, sinCapas = false) {
+    const clave = huellaReel(id) + ":" + ancho, donde = id + (sinCapas ? ":sola" : ""), c = guarda[donde];
     if (c && c.clave === clave) return c.blob;
-    const r = await armarFoto360(id, { ancho, callado: true }); if (!r) return null;
+    const r = await armarFoto360(id, { ancho, callado: true, sinCapas }); if (!r) return null;
     const blob = await new Promise((ok) => r.out.toBlob(ok, "image/jpeg", 0.92)); r.out.width = r.out.height = 0;
-    if (blob) guarda[id] = { clave, blob };
+    if (blob) guarda[donde] = { clave, blob };
     return blob;
   }
   let rlLogo = { src: null, img: null };
@@ -10928,46 +10983,52 @@ void main(){
     }
     return out;
   }
-  // Por dónde pasa la cámara en una esfera que dura L segundos: empieza en la vista con que abre en el tour y va de un
-  // grupo de lotes al siguiente (acercándose); sin lotes, gira despacio abriendo y cerrando el campo. Un punto cada
-  // ~5.5 s y nunca más de ~14° por segundo: contemplativo, como dron.
-  function rutaReel(id, L, dir) {
+  // Por dónde pasa la cámara en una esfera que dura L segundos: un punto cada ~5.5 s y nunca más de ~14° por segundo
+  // (contemplativo, como dron). Con lotes, llega al grupo más cercano a la vista de inicio y sigue de grupo en grupo,
+  // acercándose; entre vuelta y vuelta, una toma abierta al horizonte y un paneo del paisaje. Sin lotes, gira despacio.
+  // La regla de montaje (Amar, 28 nov 2026: «si va todo para la derecha, que la siguiente no vaya hacia la izquierda…
+  // que vaya un poquito hacia enfrente o hacia atrás y ahora sí metes la de la izquierda»): todo el reel gira hacia el
+  // mismo lado (E.dir se hereda de esfera a esfera) y solo cambia de lado después de una toma neutra, que se acerca o
+  // se abre sin moverse de lado.
+  function rutaReel(id, L, E) {
     const v = vistaDe(id) || {}, G = gruposReel(id), lt = (f) => Math.log(Math.tan(f / 2));
-    const base = { yaw: +v.yaw || 0, pitch: Math.max(-0.35, Math.min(1.15, +v.pitch || 0)), lt: lt(1.56) };
-    if (!G.length && Math.abs(base.pitch) < 0.12) base.pitch += 0.2; // sin lotes y viendo al horizonte: un poco hacia abajo (menos cielo, más terreno)
-    const n = Math.max(1, Math.round(L / 5.5)), T = L / n, ks = [base], vista = { yaw: base.yaw, pitch: Math.max(0.22, Math.min(0.34, base.pitch)) }; let libres = G.slice(), vuelta = 0;
-    // Si el grupo de lotes más cercano no se alcanza en la primera toma, la esfera empieza más cerca de él: lo que se
-    // vende tiene que salir
-    if (G.length) { const g = G.reduce((m, q) => (Math.abs(difReel(q.yaw, base.yaw)) < Math.abs(difReel(m.yaw, base.yaw)) ? q : m)), d = difReel(g.yaw, base.yaw), alc = 0.24 * T * 0.9; if (Math.abs(d) > alc) { base.yaw += d - Math.sign(d) * alc; base.pitch += (g.pitch - base.pitch) * 0.4; } }
+    const n = Math.max(1, Math.round(L / 5.5)), T = L / n, alcance = 0.24 * T, paso = Math.min(alcance, 0.14 * T + 0.1), horizonte = Math.max(0.3, Math.min(0.4, +v.pitch || 0)); // la toma abierta: el horizonte en el tercio de arriba, no medio cuadro de cielo
+    const p0 = Math.max(-0.35, Math.min(1.15, +v.pitch || 0)), ks = [];
+    if (!G.length) { // sin lotes: un paneo parejo que pasa por la vista de inicio, abriendo y cerrando un poco el campo
+      const pt = Math.abs(p0) < 0.12 ? p0 + 0.2 : p0; // viendo al horizonte: un poco hacia abajo (menos cielo, más terreno)
+      for (let s = 0; s <= n; s++) ks.push({ yaw: (+v.yaw || 0) + E.dir * paso * (s - n / 2), pitch: pt + (s % 2 ? 0.05 : -0.02), lt: lt(s % 2 ? 1.38 : 1.54) });
+      return { ks, T };
+    }
+    const cerca = (q, y) => Math.abs(difReel(q.yaw, y)), g0 = G.reduce((m, q) => (cerca(q, +v.yaw || 0) < cerca(m, +v.yaw || 0) ? q : m));
+    // empieza antes del grupo más cercano a la vista de inicio, para llegar a él girando hacia el lado que trae el reel
+    ks.push({ yaw: g0.yaw - E.dir * Math.min(alcance, 0.6), pitch: Math.max(0.15, Math.min(1.0, (p0 + g0.pitch) / 2)), lt: lt(1.56) });
+    let libres = G.slice(), vuelta = 0, paisaje = false;
     for (let s = 1; s <= n; s++) {
-      const a = ks[ks.length - 1], alcance = 0.24 * T;
-      if (!libres.length && G.length) {
-        // ya pasó por todos: una toma abierta hacia el horizonte (el paisaje también vende) y otra vuelta, más de cerca
-        libres = G.slice(); vuelta++;
-        const d = difReel(vista.yaw, a.yaw); ks.push({ yaw: a.yaw + (Math.abs(d) <= alcance ? d : (Math.sign(d) || dir) * alcance), pitch: vista.pitch, lt: lt(1.56) }); continue;
+      const a = ks[ks.length - 1];
+      if (paisaje) { paisaje = false; ks.push({ yaw: a.yaw + E.dir * paso, pitch: horizonte, lt: lt(1.5) }); continue; } // el paisaje, hacia el mismo lado
+      if (!libres.length) { libres = G.slice(); vuelta++; paisaje = n - s >= 3; ks.push({ yaw: a.yaw, pitch: horizonte, lt: lt(1.56), neutra: true }); continue; } // ya los vio todos: se abre hacia atrás (toma neutra)
+      const adelante = (q) => { let d = difReel(q.yaw, a.yaw) * E.dir; if (d < -0.06) d += 2 * Math.PI; return Math.max(0, d); }; // cuánto falta para llegar girando hacia el lado que trae
+      let g = libres.reduce((m, q) => (adelante(q) < adelante(m) ? q : m));
+      const deRegreso = libres.reduce((m, q) => Math.min(m, 2 * Math.PI - adelante(q)), 9);
+      if (adelante(g) > deRegreso + 1.2) { // queda más cerca regresando: primero una toma neutra y hasta entonces cambia de lado
+        if (!a.neutra) { ks.push({ yaw: a.yaw, pitch: a.pitch, lt: a.lt > lt(1.3) ? a.lt - 0.24 : lt(1.5), neutra: true }); continue; }
+        E.dir = -E.dir; g = libres.reduce((m, q) => (adelante(q) < adelante(m) ? q : m));
       }
-      let g = null; libres.forEach((q) => { const d = Math.abs(difReel(q.yaw, a.yaw)); if (d <= alcance && (!g || d < Math.abs(difReel(g.yaw, a.yaw)))) g = q; });
-      if (g) {
-        libres.splice(libres.indexOf(g), 1);
-        const k = { yaw: a.yaw + difReel(g.yaw, a.yaw), pitch: g.pitch, lt: lt(Math.max(0.95, g.fov * (vuelta ? 0.86 : 1))) };
-        if (Math.abs(k.yaw - a.yaw) < 0.2) k.yaw = a.yaw + (Math.sign(k.yaw - a.yaw) || dir) * 0.2; // que siempre se mueva algo
-        ks.push(k);
-      } else {
-        const meta = libres.length ? libres.reduce((m, q) => (Math.abs(difReel(q.yaw, a.yaw)) < Math.abs(difReel(m.yaw, a.yaw)) ? q : m)) : null, sentido = meta ? Math.sign(difReel(meta.yaw, a.yaw)) || dir : dir;
-        ks.push({ yaw: a.yaw + sentido * Math.min(alcance, 0.14 * T + 0.1), pitch: meta ? a.pitch + (meta.pitch - a.pitch) * 0.5 : base.pitch + (s % 2 ? 0.06 : -0.02), lt: lt(s % 2 ? 1.36 : 1.52) });
-      }
+      const d = adelante(g);
+      if (d <= alcance) { libres.splice(libres.indexOf(g), 1); ks.push({ yaw: a.yaw + E.dir * Math.max(d, 0.2), pitch: g.pitch, lt: lt(Math.max(0.95, g.fov * (vuelta ? 0.86 : 1))) }); }
+      else ks.push({ yaw: a.yaw + E.dir * paso, pitch: a.pitch + (g.pitch - a.pitch) * 0.5, lt: lt(s % 2 ? 1.36 : 1.52) }); // aún lejos: sigue girando hacia él
     }
     return { ks, T };
   }
-  // El guion completo: la cámara de cada esfera en cada instante (curva suave por sus puntos), el planeta al abrir y al
-  // cerrar, y el fundido de una esfera a la siguiente
+  // El guion completo: la cámara de cada esfera en cada instante (curva suave por sus puntos, sin rebotes: donde la
+  // cámara no se mueve de lado, de veras se queda quieta), el planeta al abrir y al cerrar, y el fundido entre esferas
   function planReel(ids, D, planeta) {
-    const N = ids.length, seg = (D - RL_FIN) / N, ln = Math.log;
-    const tramos = ids.map((id, i) => { const a = i === 0 ? 0 : i * seg - RL_FUN / 2, b = i === N - 1 ? D : (i + 1) * seg + RL_FUN / 2; return Object.assign({ a, L: b - a }, rutaReel(id, b - a, i % 2 ? -1 : 1)); });
-    const cr = (p0, p1, p2, p3, f) => 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f);
+    const N = ids.length, seg = (D - RL_FIN) / N, ln = Math.log, E = { dir: 1 };
+    const tramos = ids.map((id, i) => { const a = i === 0 ? 0 : i * seg - RL_FUN / 2, b = i === N - 1 ? D : (i + 1) * seg + RL_FUN / 2; return Object.assign({ a, L: b - a }, rutaReel(id, b - a, E)); });
     const camara = (i, t) => {
-      const R = tramos[i], n = R.ks.length - 1, s = Math.max(0, Math.min(n, (t - R.a) / R.T)), k = Math.min(n - 1, Math.floor(s)), f = s - k;
-      const q = [R.ks[Math.max(0, k - 1)], R.ks[k], R.ks[k + 1], R.ks[Math.min(n, k + 2)]], v = (m) => cr(q[0][m], q[1][m], q[2][m], q[3][m], f);
+      const R = tramos[i], K = R.ks, n = K.length - 1, s = Math.max(0, Math.min(n, (t - R.a) / R.T)), k = Math.min(n - 1, Math.floor(s)), f = s - k, f2 = f * f, f3 = f2 * f;
+      const pend = (j, c) => { const d0 = j > 0 ? K[j][c] - K[j - 1][c] : null, d1 = j < n ? K[j + 1][c] - K[j][c] : null; return d0 === null ? d1 : d1 === null ? d0 : d0 * d1 <= 0 ? 0 : (2 * d0 * d1) / (d0 + d1); };
+      const v = (c) => (2 * f3 - 3 * f2 + 1) * K[k][c] + (f3 - 2 * f2 + f) * pend(k, c) + (-2 * f3 + 3 * f2) * K[k + 1][c] + (f3 - f2) * pend(k + 1, c);
       const c = { yaw: v("yaw"), pitch: v("pitch"), tf: Math.exp(v("lt")), dist: 0 };
       c.pitch = Math.max(-0.6, Math.min(1.5 - Math.atan(c.tf), c.pitch)); // el punto ciego del dron (justo abajo) no entra al cuadro
       let e = 0;
@@ -10976,7 +11037,7 @@ void main(){
       if (e > 0) { c.pitch = c.pitch + (Math.PI / 2 - c.pitch) * e; c.dist = e; c.tf = Math.exp(ln(c.tf) + (ln(RL_PLANETA) - ln(c.tf)) * e); }
       return c;
     };
-    return { N, seg, camara, fundido: (t) => { const j = Math.min(N - 1, Math.floor((t + RL_FUN / 2) / seg)); return j > 0 && t < j * seg + RL_FUN / 2 ? { j, k: suaveReel((t - (j * seg - RL_FUN / 2)) / RL_FUN) } : { j, k: 1 }; } };
+    return { N, seg, camara, claves: tramos.map((R) => R.ks), fundido: (t) => { const j = Math.min(N - 1, Math.floor((t + RL_FUN / 2) / seg)); return j > 0 && t < j * seg + RL_FUN / 2 ? { j, k: suaveReel((t - (j * seg - RL_FUN / 2)) / RL_FUN) } : { j, k: 1 }; } };
   }
   // Los subtítulos del reel van en frases cortas (dos renglones): se leen de un vistazo. Los del tour son más largos.
   function trozosReel(texto) {
@@ -11134,11 +11195,11 @@ void main(){
     if (bVoz) { const s = ac.createBufferSource(), gv = ac.createGain(); s.buffer = bVoz; s.connect(gv); gv.connect(salida); gv.gain.setValueAtTime(1, t0); gv.gain.setValueAtTime(1, fin - 0.6); gv.gain.linearRampToValueAtTime(0, fin - 0.1); s.start(t0 + RL_V0); s.stop(fin); }
   }
   // Lo que este navegador sabe hacer con WebCodecs: H.264 y AAC (u Opus). Sin eso, se graba en tiempo real.
-  async function codecsReel() {
+  async function codecsReel(ancho = 1080, alto = 1920) {
     if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame || !window.AudioData || !window.OfflineAudioContext) return null;
     let video = null, audio = null;
     for (const c of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) {
-      const cf = { codec: c, width: 1080, height: 1920, bitrate: 10000000, framerate: RL_FPS, avc: { format: "avc" } };
+      const cf = { codec: c, width: ancho, height: alto, bitrate: 10000000, framerate: RL_FPS, avc: { format: "avc" } };
       try { if ((await VideoEncoder.isConfigSupported(cf)).supported) { video = cf; break; } } catch (e) { /* no lo sabe hacer */ }
     }
     for (const [c, m] of [["mp4a.40.2", "aac"], ["opus", "opus"]]) {
@@ -11146,6 +11207,39 @@ void main(){
       try { if ((await AudioEncoder.isConfigSupported(cf)).supported) { audio = { cf, mux: m }; break; } } catch (e) { /* no lo sabe hacer */ }
     }
     return video && audio ? { video, audio } : null;
+  }
+  // Un video MP4 armado cuadro por cuadro con WebCodecs (lo usan el reel y «Animar»): pinta(t) deja el cuadro del
+  // segundo t en el lienzo (puede esperar) y sonido(oc) arma la mezcla. Avisa su avance (0 a 1) y se puede cancelar.
+  async function videoReel({ cod, lienzo, D, pinta, sonido, avance, cancelado }) {
+    const Mx = await libMux();
+    const mux = new Mx.Muxer({ target: new Mx.ArrayBufferTarget(), video: { codec: "avc", width: cod.video.width, height: cod.video.height, frameRate: RL_FPS }, audio: { codec: cod.audio.mux, numberOfChannels: 2, sampleRate: 48000 }, fastStart: "in-memory", firstTimestampBehavior: "offset" });
+    let fallo = null, ve = null, ae = null;
+    try {
+      const oc = new OfflineAudioContext(2, Math.ceil(D * 48000), 48000); if (sonido) sonido(oc);
+      const mezcla = await oc.startRendering();
+      ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: (e) => (fallo = e) }); ae.configure(cod.audio.cf);
+      const L0 = mezcla.getChannelData(0), L1 = mezcla.getChannelData(1), PASO = 4800;
+      for (let i = 0; i < mezcla.length; i += PASO) {
+        const k = Math.min(PASO, mezcla.length - i), datos = new Float32Array(k * 2); datos.set(L0.subarray(i, i + k), 0); datos.set(L1.subarray(i, i + k), k);
+        const ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round((i / 48000) * 1e6), data: datos }); ae.encode(ad); ad.close();
+      }
+      await ae.flush(); ae.close(); ae = null;
+      if (fallo) throw fallo;
+      ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (fallo = e) }); ve.configure(cod.video);
+      const F = Math.round(D * RL_FPS), us = 1e6 / RL_FPS;
+      for (let f = 0; f < F; f++) {
+        if (cancelado()) throw Object.assign(new Error("cancelado"), { cancelado: true });
+        if (fallo) throw fallo;
+        await pinta(f / RL_FPS);
+        const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * us), duration: Math.round(us) }); ve.encode(vf, { keyFrame: f % (RL_FPS * 2) === 0 }); vf.close();
+        while (ve.encodeQueueSize > 4) await cederFoto();
+        if (f % 5 === 0) { avance(f / F); await (document.hidden ? cederFoto() : new Promise((ok) => requestAnimationFrame(() => ok()))); }
+      }
+      await ve.flush(); ve.close(); ve = null;
+      if (fallo) throw fallo;
+      mux.finalize();
+      return new Blob([mux.target.buffer], { type: "video/mp4" });
+    } finally { for (const en of [ve, ae]) if (en && en.state !== "closed") { try { en.close(); } catch (e) { /* ya cerró */ } } }
   }
   let rlMux = null;
   const libMux = () => rlMux || (rlMux = new Promise((ok, mal) => {
@@ -11233,7 +11327,7 @@ void main(){
     // En tiempo real el sonido tiene que poder sonar: el AudioContext nace con el clic
     let ctx = null; if (!cod) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; } }
     soltarVideoReel(); Object.assign(RL, { cancelar: false, porPestana: false, tiempoReal: !cod, estado: "armando", avance: 0, paso: "Armando la esfera 1 de " + ids.length + "…", error: "" }); pintarReel();
-    let rec = null, pista = null, ve = null, ae = null, otraVez = false; const cancelado = () => Object.assign(new Error("cancelado"), { cancelado: true });
+    let rec = null, pista = null, otraVez = false; const cancelado = () => Object.assign(new Error("cancelado"), { cancelado: true });
     try {
       // 1. La foto 2:1 de cada esfera, con sus lotes (se guarda para el siguiente reel mientras no cambie)
       const ancho = Math.min(8192, M.max, chica ? 4096 : 8192, pruebaAncho || 8192);
@@ -11254,7 +11348,8 @@ void main(){
       let subs = [];
       if (bVoz && RL.subtitulos && vz.texto) subs = subtitulosReel(vz.texto, bVoz);
       await Promise.all([logoReel(), letrasReel()]);
-      const PL = planReel(fotos.map((f) => f.id), D, RL.planeta), I = infoReel({ D, N, seg: PL.seg, subs, nombres: RL.nombres && N > 1 ? fotos.map((f) => { const n = String(nombreDe(f.id) || "").trim(); return n.charAt(0).toUpperCase() + n.slice(1); }) : null });
+      const PL = planReel(fotos.map((f) => f.id), D, RL.planeta); if (pruebaAncho) window.__reelClaves = PL.claves; // las pruebas revisan la regla de montaje
+      const I = infoReel({ D, N, seg: PL.seg, subs, nombres: RL.nombres && N > 1 ? fotos.map((f) => { const n = String(nombreDe(f.id) || "").trim(); return n.charAt(0).toUpperCase() + n.slice(1); }) : null });
       // 3. Dos texturas: la que se ve y la que sigue (se carga mientras la otra gira)
       const tex = [M.textura(), M.textura()], enSlot = [-1, -1], cargando = {};
       const cargar = (i) => {
@@ -11282,38 +11377,14 @@ void main(){
       if (cod) {
         // 4a. Cuadro por cuadro con WebCodecs: primero el sonido mezclado (sin tiempo real), luego cada cuadro
         RL.estado = "grabando"; pintarReel(); pasoReel("Mezclando el sonido…", 0.35);
-        const Mx = await libMux();
-        const mux = new Mx.Muxer({ target: new Mx.ArrayBufferTarget(), video: { codec: "avc", width: 1080, height: 1920, frameRate: RL_FPS }, audio: { codec: cod.audio.mux, numberOfChannels: 2, sampleRate: 48000 }, fastStart: "in-memory", firstTimestampBehavior: "offset" });
-        let fallo = null;
-        const oc = new OfflineAudioContext(2, Math.ceil(D * 48000), 48000); sonidoReel(oc, oc.destination, 0, D, bMus, bVoz);
-        const mezcla = await oc.startRendering();
-        ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: (e) => (fallo = e) }); ae.configure(cod.audio.cf);
-        const L0 = mezcla.getChannelData(0), L1 = mezcla.getChannelData(1), PASO = 4800;
-        for (let i = 0; i < mezcla.length; i += PASO) {
-          const k = Math.min(PASO, mezcla.length - i), datos = new Float32Array(k * 2); datos.set(L0.subarray(i, i + k), 0); datos.set(L1.subarray(i, i + k), k);
-          const ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round((i / 48000) * 1e6), data: datos }); ae.encode(ad); ad.close();
-        }
-        await ae.flush(); ae.close(); ae = null;
-        if (fallo) throw fallo;
-        ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (fallo = e) }); ve.configure(cod.video);
-        const F = Math.round(D * RL_FPS), us = 1e6 / RL_FPS;
-        for (let f = 0; f < F; f++) {
-          if (RL.cancelar) throw cancelado();
-          if (fallo) throw fallo;
-          const t = f / RL_FPS;
-          for (const j of necesita(t)) if (enSlot[j % 2] !== j) await cargar(j);
-          cuadro(t);
-          const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * us), duration: Math.round(us) }); ve.encode(vf, { keyFrame: f % (RL_FPS * 2) === 0 }); vf.close();
-          // la que sigue se empieza a cargar en cuanto la anterior ya no se ve
-          const fj = PL.fundido(t); if (fj.k >= 1 && fj.j + 1 < N) cargar(fj.j + 1).catch(() => {});
-          while (ve.encodeQueueSize > 4) await cederFoto();
-          if (f % 5 === 0) { pasoReel(Math.round((f / F) * 100) + "%", 0.36 + 0.62 * (f / F)); await (document.hidden ? cederFoto() : new Promise((ok) => requestAnimationFrame(() => ok()))); }
-        }
-        await ve.flush(); ve.close(); ve = null;
-        if (fallo) throw fallo;
+        const blob = await videoReel({ cod, lienzo, D, sonido: (oc) => sonidoReel(oc, oc.destination, 0, D, bMus, bVoz), avance: (u) => pasoReel(Math.round(u * 100) + "%", 0.36 + 0.62 * u), cancelado: () => RL.cancelar,
+          pinta: async (t) => {
+            for (const j of necesita(t)) if (enSlot[j % 2] !== j) await cargar(j);
+            cuadro(t);
+            const fj = PL.fundido(t); if (fj.k >= 1 && fj.j + 1 < N) cargar(fj.j + 1).catch(() => {}); // la que sigue se empieza a cargar en cuanto la anterior ya no se ve
+          } });
         pasoReel("Guardando el video…", 0.99);
-        mux.finalize();
-        await listoVideo(new Blob([mux.target.buffer], { type: "video/mp4" }), "mp4");
+        await listoVideo(blob, "mp4");
       } else {
         // 4b. Sin WebCodecs: se graba el lienzo en tiempo real (MediaRecorder), con el sonido sonando aquí
         for (let j = 0; j < Math.min(2, N); j++) await cargar(j);
@@ -11356,7 +11427,6 @@ void main(){
       otraVez = !(e && (e.cancelado || e.aviso)) && !chica;
       Object.assign(RL, { estado: "listo", error: e && e.cancelado ? (RL.porPestana ? "Se detuvo porque la pestaña quedó atrás. Vuelve a crearlo sin cambiar de pestaña." : "") : e && e.aviso ? e.message : "No se pudo crear el reel. Vuelve a intentar." });
     } finally {
-      for (const en of [ve, ae]) if (en && en.state !== "closed") { try { en.close(); } catch (e) { /* ya cerró */ } }
       if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) { /* ya paró */ } }
       if (pista) pista.getTracks().forEach((tr) => tr.stop());
       if (ctx) ctx.close().catch(() => {});
@@ -11366,6 +11436,219 @@ void main(){
       if (nav.sec + "/" + nav.sub === "publicar/reel" && !otraVez) pintarReel();
     }
     if (otraVez) return crearReel({ chica: true });
+  }
+  // =================== REENCUADRAR Y ANIMAR (Laboratorio «animar-esfera», pedido de Amar 28 nov 2026) ===================
+  // Su video: «quiero que hagamos esta herramienta en Mozari, en la herramienta de Mejora… puedes hacer zoom out, rotar
+  // tu imagen, cambiar las relaciones de aspecto (1 a 1…), exportar foto reencuadrada… y lo que más me interesa: Animate.
+  // Un paneo constante que se convierte en tiny world y se regresa… una línea de tiempo con fotogramas clave… y que lo
+  // puedas exportar en formato de video para que lo subas a las redes sociales». Usa el motor y el armado de video del
+  // reel: una esfera, la vista que el usuario acomoda y sus fotogramas clave.
+  const AN_FORMATOS = { "9:16": [1080, 1920, "Historias y reels"], "4:5": [1080, 1350, "Publicación"], "1:1": [1080, 1080, "Cuadrado"], "16:9": [1920, 1080, "Horizontal"] };
+  const AN_Z0 = 0.6, AN_NORMAL = 0.4; // zoom: de 0 a AN_Z0 es la vista normal (de cerca a abierta); de ahí a 1 se va volviendo planeta
+  // Todas giran hacia el mismo lado (la regla de montaje del reel)
+  const AN_LISTAS = [
+    { nombre: "Paneo y planeta", dur: 15, claves: (y, p) => [[0, y, p, AN_NORMAL], [6, y + 0.9, p, AN_NORMAL], [9, y + 1.45, p, 1], [11, y + 1.95, p, 1], [15, y + 2.85, p, AN_NORMAL]] },
+    { nombre: "Paneo", dur: 10, claves: (y, p) => [[0, y - 0.6, p, AN_NORMAL], [10, y + 0.6, p, AN_NORMAL]] },
+    { nombre: "Planeta que se abre", dur: 8, claves: (y, p) => [[0, y - 0.9, p, 1], [1.2, y - 0.7, p, 1], [4.6, y - 0.1, p, AN_NORMAL], [8, y + 0.4, p, AN_NORMAL - 0.05]] },
+  ];
+  let AN = null;
+  const anchoPruebaAn = () => { try { return +localStorage.getItem("mz-reel-ancho") || 0; } catch (e) { return 0; } }; // pruebas: fotos más chicas
+  const camAn = (v) => { // de { yaw, pitch, z } a lo que pinta el motor; en planeta la cámara ve hacia abajo
+    const z = Math.max(0, Math.min(1, v.z)), abierta = Math.tan(0.9);
+    if (z <= AN_Z0) return { yaw: v.yaw, pitch: v.pitch, tf: Math.tan((0.5 + 1.3 * (z / AN_Z0)) / 2), dist: 0 };
+    const e = (z - AN_Z0) / (1 - AN_Z0);
+    return { yaw: v.yaw, pitch: v.pitch + (Math.PI / 2 - v.pitch) * suaveReel(e), tf: Math.exp(Math.log(abierta) + (Math.log(RL_PLANETA * 1.08) - Math.log(abierta)) * e), dist: e };
+  };
+  const claveEn = (t) => AN.claves.find((k) => Math.abs(k.t - t) < 0.13);
+  // La vista en el segundo t: curva suave por los fotogramas clave, sin rebotes (donde dos seguidos son iguales, se queda quieta)
+  function vistaAn(t, A = AN) {
+    const K = A.claves; if (!K.length) return A.vista;
+    if (t <= K[0].t) return K[0]; if (t >= K[K.length - 1].t) return K[K.length - 1];
+    let i = 0; while (K[i + 1].t < t) i++;
+    const a = K[i], b = K[i + 1], h = b.t - a.t, u = (t - a.t) / h, u2 = u * u, u3 = u2 * u;
+    const pend = (j, c) => { const d0 = j > 0 ? (K[j][c] - K[j - 1][c]) / (K[j].t - K[j - 1].t) : null, d1 = j < K.length - 1 ? (K[j + 1][c] - K[j][c]) / (K[j + 1].t - K[j].t) : null; return d0 === null ? d1 : d1 === null ? d0 : d0 * d1 <= 0 ? 0 : (2 * d0 * d1) / (d0 + d1); };
+    const v = (c) => (2 * u3 - 3 * u2 + 1) * a[c] + (u3 - 2 * u2 + u) * h * pend(i, c) + (-2 * u3 + 3 * u2) * b[c] + (u3 - u2) * h * pend(i + 1, c);
+    return { yaw: v("yaw"), pitch: v("pitch"), z: Math.max(0, Math.min(1, v("z"))) };
+  }
+  const soloVistaAn = (v) => ({ yaw: v.yaw, pitch: v.pitch, z: v.z });
+  function dibujarAn() { if (AN && AN.M && !AN.cargando) AN.M.pintar(AN.tex, camAn(AN.vista)); }
+  function tamanoAn() { // el cuadro cabe completo en su lugar, con la proporción del formato
+    if (!AN) return; const e = $("an-escena"), m = $("an-marco"), c = $("an-lienzo"); if (!e || !m || !c) return;
+    const [w, h] = AN_FORMATOS[AN.formato], k = Math.min((e.clientWidth - 28) / w, (e.clientHeight - 28) / h), cw = Math.max(60, Math.floor(w * k)), ch = Math.max(60, Math.floor(h * k)), dpr = Math.min(2, window.devicePixelRatio || 1);
+    m.style.width = cw + "px"; m.style.height = ch + "px"; c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+    if (AN.M) { AN.M.tamano(); dibujarAn(); }
+  }
+  window.addEventListener("resize", () => { if (AN) tamanoAn(); });
+  function abrirAnimar(id) {
+    if (!meta[id] || !meta[id].niveles) { avisar("Esta esfera aún no termina de cargar"); return; }
+    const d = $("dlg-animar"), v = vistaDe(id) || {};
+    AN = { id, formato: "9:16", dur: 15, claves: [], vista: { yaw: +v.yaw || 0, pitch: Math.max(-0.3, Math.min(1.2, +v.pitch || 0)), z: AN_NORMAL }, t: 0, sonando: false, lotes: (est.capas[id] || []).length > 0, musica: false,
+      M: null, tex: null, blob: null, cargando: true, ocupado: false, cancelar: false, paso: "", avance: 0, hecho: null, arr: null, barre: false };
+    d.innerHTML = '<div class="an"><header class="an-cab"><b>Reencuadrar y animar</b><span>' + esc(nombreDe(id)) + '</span><button type="button" class="an-x" data-an="cerrar" aria-label="Cerrar">×</button></header>' +
+      '<div class="an-cuerpo"><div class="an-escena" id="an-escena"><div class="an-marco" id="an-marco"><canvas id="an-lienzo"></canvas><p class="an-aviso" id="an-aviso">Armando la esfera…</p></div></div><aside class="an-panel" id="an-panel"></aside></div>' +
+      '<div class="an-tiempo" id="an-tiempo"></div></div>';
+    if (!d.open) d.showModal();
+    try { AN.M = motorReel($("an-lienzo")); } catch (e) { AN.M = null; }
+    pintarPanelAn(); pintarTiempoAn();
+    if (!AN.M) { $("an-aviso").textContent = "Este navegador no puede mostrar la esfera aquí. Usa Chrome, Edge o Safari actualizados."; return; }
+    AN.tex = AN.M.textura(); tamanoAn(); cargarFotoAn();
+  }
+  async function cargarFotoAn() { // la esfera como foto 2:1, con o sin sus lotes
+    const A = AN, av = $("an-aviso"); A.cargando = true; av.hidden = false; av.textContent = "Armando la esfera…"; pintarPanelAn();
+    const ancho = Math.min(8192, A.M.max, navigator.deviceMemory && navigator.deviceMemory < 4 ? 4096 : 8192, anchoPruebaAn() || 8192);
+    const blob = await fotoReel(A.id, ancho, RL.fotos, !A.lotes).catch(() => null);
+    if (AN !== A) return;
+    if (!blob) { av.textContent = "No se pudo armar la esfera. Cierra y vuelve a intentar."; return; }
+    const bm = await createImageBitmap(blob); if (AN !== A) return;
+    A.blob = blob; A.M.subir(A.tex, bm); if (bm.close) bm.close(); A.cargando = false; av.hidden = true; dibujarAn(); pintarPanelAn();
+  }
+  function pintarPanelAn() {
+    const A = AN, p = $("an-panel"); if (!A || !p) return;
+    const chip = (v, n, on, dato) => '<button type="button" ' + dato + '="' + v + '" aria-pressed="' + on + '" style="--c:var(--mz-lima)">' + n + "</button>", F = AN_FORMATOS[A.formato], no = A.cargando || !A.M ? " disabled" : "";
+    let h = '<div class="grupo"><b>Formato</b><div class="estados">' + Object.keys(AN_FORMATOS).map((f) => chip(f, f, A.formato === f, "data-an-formato")).join("") + '</div><p class="nota">' + F[2] + " · " + F[0] + " × " + F[1] + "</p></div>";
+    h += '<div class="grupo"><b>Vista</b><label class="mj-fila"><span>Zoom</span><input type="range" id="an-zoom" min="0" max="100" step="1" value="' + Math.round((1 - A.vista.z) * 100) + '" aria-label="Zoom"><output></output></label>' +
+      '<div class="estados">' + chip("normal", "Normal", false, "data-an-vista") + chip("abierta", "Abierta", false, "data-an-vista") + chip("planeta", "Planeta", false, "data-an-vista") + "</div>" +
+      '<p class="nota">Arrastra la imagen para girarla. Con la rueda del mouse la acercas o la vuelves planeta.</p></div>';
+    h += '<div class="grupo"><b>Animaciones listas</b><div class="an-listas">' + AN_LISTAS.map((l, i) => '<button type="button" class="btn-sec" data-an-lista="' + i + '"' + no + "><span>" + l.nombre + "</span><small>" + l.dur + " s</small></button>").join("") + "</div>" +
+      '<p class="nota">O arma la tuya: mueve la línea de tiempo, acomoda la vista y dale <b>+ Fotograma clave</b>. Después, cada vez que muevas la vista en otro segundo, se guarda sola.</p></div>';
+    const lleva = ((est.capas[A.id] || []).length ? '<label class="fe-si"><input type="checkbox" data-an-op="lotes"' + (A.lotes ? " checked" : "") + (A.ocupado ? " disabled" : "") + "> Lotes y rótulos</label>" : "") +
+      (musicaUrl ? '<label class="fe-si"><input type="checkbox" data-an-op="musica"' + (A.musica ? " checked" : "") + (A.ocupado ? " disabled" : "") + "> La música del tour (en el video)</label>" : "");
+    if (lleva) h += '<div class="grupo"><b>Qué lleva</b>' + lleva + "</div>";
+    h += '<div class="grupo" id="an-exportar"><b>Exportar</b>' + (A.ocupado
+      ? '<p id="an-paso">' + esc(A.paso) + '</p><div class="rl-barra"><i id="an-avance" style="width:' + Math.round(A.avance * 100) + '%"></i></div><button type="button" class="btn-sec" data-an="cancelar">Cancelar</button>'
+      : '<button type="button" class="btn-prim" data-an="video"' + no + '>Exportar video</button><button type="button" class="btn-sec" data-an="foto"' + no + '>Exportar foto de esta vista</button><button type="button" class="mini" data-an="foto360">Foto 360 completa</button>' +
+        (A.hecho ? '<p class="nota">Listo: <a id="an-descargar" href="' + A.hecho.url + '" download="' + esc(A.hecho.nombre) + '">' + esc(A.hecho.nombre) + "</a> · " + (A.hecho.peso / 1048576).toFixed(1) + " MB</p>" : '<p class="nota">El video dura lo que tu línea de tiempo y sale en MP4, listo para redes.</p>')) + "</div>";
+    p.innerHTML = h;
+  }
+  function pintarTiempoAn() {
+    const A = AN, c = $("an-tiempo"); if (!A || !c) return;
+    c.innerHTML = '<button type="button" class="an-play" data-an="play" aria-label="' + (A.sonando ? "Pausa" : "Reproducir") + '">' + (A.sonando ? ICO_VOZ.pausa : ICO_VOZ.play) + '</button><span class="an-reloj" id="an-reloj"></span>' +
+      '<div class="an-pista" id="an-pista" style="--seg:' + A.dur + '">' + A.claves.map((q, i) => '<button type="button" class="an-clave" data-an-clave="' + i + '" style="left:' + ((q.t / A.dur) * 100).toFixed(2) + '%" aria-label="Fotograma clave en ' + q.t.toFixed(1) + ' s"></button>').join("") + '<i class="an-cabeza" id="an-cabeza"></i></div>' +
+      '<div class="an-acc"><button type="button" class="btn-sec" data-an="clave">+ Fotograma clave</button><button type="button" class="mini" data-an="quitar">Quitar</button>' +
+      '<select class="entrada" id="an-dur" aria-label="Duración">' + [5, 8, 10, 15, 20, 30].map((d) => '<option value="' + d + '"' + (A.dur === d ? " selected" : "") + ">" + d + " s</option>").join("") + "</select></div>";
+    cabezaAn();
+  }
+  function cabezaAn() { // dónde va la línea de tiempo
+    const A = AN, h = $("an-cabeza"); if (!A || !h) return;
+    h.style.left = ((A.t / A.dur) * 100).toFixed(2) + "%"; $("an-reloj").textContent = A.t.toFixed(1) + " / " + A.dur + " s";
+    document.querySelectorAll("#an-pista .an-clave").forEach((b, i) => b.setAttribute("aria-pressed", String(!!A.claves[i] && Math.abs(A.claves[i].t - A.t) < 0.13)));
+    const q = document.querySelector('#an-tiempo [data-an="quitar"]'); if (q) q.disabled = !claveEn(A.t);
+  }
+  const zoomAn = () => { const z = $("an-zoom"); if (z && AN) z.value = Math.round((1 - AN.vista.z) * 100); };
+  function irAn(t) { const A = AN; A.t = t; if (A.claves.length) A.vista = soloVistaAn(vistaAn(t)); cabezaAn(); zoomAn(); dibujarAn(); }
+  // El usuario movió la vista: si ya hay fotogramas clave, se guarda en el de este instante (o nace uno ahí)
+  function cambioAn(conZoom) {
+    const A = AN;
+    if (A.claves.length) { const k = claveEn(A.t); if (k) Object.assign(k, A.vista); else { A.claves.push(Object.assign({ t: +A.t.toFixed(2) }, A.vista)); A.claves.sort((x, y) => x.t - y.t); pintarTiempoAn(); } }
+    if (conZoom) zoomAn(); dibujarAn();
+  }
+  function pausaAn() { if (AN && AN.sonando) { AN.sonando = false; pintarTiempoAn(); zoomAn(); } }
+  function playAn() {
+    const A = AN; if (A.claves.length < 2) { avisar("Elige una animación lista o pon al menos 2 fotogramas clave"); return; }
+    if (A.t >= A.dur - 0.05) A.t = 0;
+    A.sonando = true; pintarTiempoAn(); let ant = performance.now();
+    const paso = (ahora) => {
+      if (AN !== A || !A.sonando) return;
+      A.t = Math.min(A.dur, A.t + (ahora - ant) / 1000); ant = ahora; A.vista = soloVistaAn(vistaAn(A.t)); cabezaAn(); dibujarAn();
+      if (A.t >= A.dur) { A.sonando = false; pintarTiempoAn(); zoomAn(); return; }
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+  function ponerListaAn(i) {
+    const A = AN, l = AN_LISTAS[i], p = Math.max(0.12, Math.min(0.9, A.vista.pitch)); pausaAn();
+    A.dur = l.dur; A.claves = l.claves(A.vista.yaw, p).map(([t, yaw, pitch, z]) => ({ t, yaw, pitch, z })); pintarTiempoAn(); irAn(0); playAn();
+  }
+  const nombreAn = (A, ext) => ((nombreDe(A.id) || "esfera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "esfera") + "-" + A.formato.replace(":", "x") + "." + ext;
+  function marcaAn(x, w, h) { x.save(); x.font = "500 " + Math.round(w * 0.024) + "px Poppins, sans-serif"; x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.78)"; x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 8; x.fillText("Hecho con Mozari", w * 0.96, h * 0.965); x.restore(); }
+  function listoAn(A, blob, nombre) { // se descarga y queda el link por si hace falta otra vez
+    if (A.hecho) URL.revokeObjectURL(A.hecho.url);
+    A.hecho = { url: URL.createObjectURL(blob), nombre, peso: blob.size };
+    const a = document.createElement("a"); a.href = A.hecho.url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function pasoAn(A, t, av) { A.paso = t; A.avance = av; if (AN !== A) return; const p = $("an-paso"), b = $("an-avance"); if (p) p.textContent = t; if (b) b.style.width = Math.round(av * 100) + "%"; }
+  async function exportarFotoAn() {
+    const A = AN; if (!A || A.ocupado || A.cargando || !A.blob) return;
+    const [w, h] = AN_FORMATOS[A.formato], glc = document.createElement("canvas"); glc.width = w * 2; glc.height = h * 2;
+    let M = null; try { M = motorReel(glc); } catch (e) { M = null; }
+    if (!M) { avisar("Este navegador no puede exportar la foto. Usa Chrome, Edge o Safari actualizados."); return; }
+    try {
+      const t = M.textura(), bm = await createImageBitmap(A.blob); M.subir(t, bm); if (bm.close) bm.close(); M.pintar(t, camAn(A.vista));
+      const c = document.createElement("canvas"); c.width = glc.width; c.height = glc.height; const x = c.getContext("2d"); x.drawImage(glc, 0, 0); if (foto360Prueba()) marcaAn(x, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.92)); if (!blob) throw new Error("foto");
+      listoAn(A, blob, nombreAn(A, "jpg")); if (AN === A) pintarPanelAn(); avisar("Foto lista (" + c.width + " × " + c.height + "): revisa tus descargas", 4000);
+    } catch (e) { console.warn("Animar:", e); avisar("No se pudo exportar la foto. Vuelve a intentar."); } finally { M.cerrar(); }
+  }
+  async function exportarVideoAn() {
+    const A = AN; if (!A || A.ocupado || A.cargando || !A.blob) return;
+    if (A.claves.length < 2) { avisar("Elige una animación lista o pon al menos 2 fotogramas clave"); return; }
+    const [w, h] = AN_FORMATOS[A.formato], cod = await codecsReel(w, h);
+    if (!cod) { avisar("Este navegador no puede exportar el video. Usa Chrome, Edge o Safari actualizados.", 5000); return; }
+    pausaAn(); A.ocupado = true; A.cancelar = false; A.paso = "Preparando…"; A.avance = 0; pintarPanelAn();
+    const SS = (navigator.deviceMemory && navigator.deviceMemory < 4) || anchoPruebaAn() ? 1 : 1.5, glc = document.createElement("canvas"); glc.width = w * SS; glc.height = h * SS;
+    let M = null; try { M = motorReel(glc); } catch (e) { M = null; }
+    try {
+      if (!M) throw new Error("motor");
+      const tex = M.textura(), bm = await createImageBitmap(A.blob); M.subir(tex, bm); if (bm.close) bm.close();
+      const bMus = A.musica && musicaUrl ? await bufferReel(new OfflineAudioContext(2, 1, 48000), musicaUrl).catch(() => null) : null;
+      const lienzo = document.createElement("canvas"); lienzo.width = w; lienzo.height = h; const x = lienzo.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      const D = A.dur, prueba = foto360Prueba();
+      const blob = await videoReel({ cod, lienzo, D, sonido: bMus ? (oc) => sonidoReel(oc, oc.destination, 0, D, bMus, null) : null, avance: (u) => pasoAn(A, Math.round(u * 100) + "%", u), cancelado: () => A.cancelar || AN !== A,
+        pinta: (t) => { M.pintar(tex, camAn(vistaAn(t, A))); x.drawImage(glc, 0, 0, w, h); if (prueba) marcaAn(x, w, h); } });
+      if (AN === A) { listoAn(A, blob, nombreAn(A, "mp4")); avisar("Video listo: revisa tus descargas", 4000); }
+    } catch (e) { if (!(e && e.cancelado)) { console.warn("Animar:", e); avisar("No se pudo exportar el video. Vuelve a intentar."); } }
+    finally { if (M) M.cerrar(); A.ocupado = false; if (AN === A) pintarPanelAn(); }
+  }
+  function soltarAnimar() { // al cerrar: se detiene lo que esté corriendo y se suelta la esfera
+    const A = AN; if (!A) return;
+    A.cancelar = true; A.sonando = false; AN = null;
+    if (A.hecho) { const u = A.hecho.url; setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    try { if (A.M) A.M.cerrar(); } catch (e) { /* ya no estaba */ }
+    $("dlg-animar").innerHTML = "";
+  }
+  {
+    const d = $("dlg-animar");
+    const barrer = (ev) => { const r = $("an-pista").getBoundingClientRect(); irAn(Math.max(0, Math.min(AN.dur, ((ev.clientX - r.left) / r.width) * AN.dur))); };
+    d.addEventListener("close", soltarAnimar);
+    d.addEventListener("click", (ev) => {
+      const A = AN; if (!A) return;
+      const f = ev.target.closest("[data-an-formato]"); if (f) { A.formato = f.dataset.anFormato; pintarPanelAn(); tamanoAn(); return; }
+      const v = ev.target.closest("[data-an-vista]"); if (v) { if (A.ocupado) return; pausaAn(); A.vista.z = { normal: AN_NORMAL, abierta: AN_Z0, planeta: 1 }[v.dataset.anVista]; cambioAn(true); return; }
+      const l = ev.target.closest("[data-an-lista]"); if (l) { if (!A.ocupado) ponerListaAn(+l.dataset.anLista); return; }
+      const c = ev.target.closest("[data-an-clave]"); if (c) { pausaAn(); irAn(A.claves[+c.dataset.anClave].t); return; }
+      const b = ev.target.closest("[data-an]"); if (!b) return;
+      const a = b.dataset.an;
+      if (a === "cerrar") d.close();
+      else if (a === "cancelar") { A.cancelar = true; pasoAn(A, "Cancelando…", A.avance); }
+      else if (A.ocupado) return;
+      else if (a === "play") { if (A.sonando) pausaAn(); else playAn(); }
+      else if (a === "clave") { pausaAn(); const k = claveEn(A.t); if (k) Object.assign(k, A.vista); else { A.claves.push(Object.assign({ t: +A.t.toFixed(2) }, A.vista)); A.claves.sort((x, y) => x.t - y.t); } pintarTiempoAn(); }
+      else if (a === "quitar") { const k = claveEn(A.t); if (k) { A.claves.splice(A.claves.indexOf(k), 1); pintarTiempoAn(); } }
+      else if (a === "video") exportarVideoAn();
+      else if (a === "foto") exportarFotoAn();
+      else if (a === "foto360") foto360ConLotes(A.id);
+    });
+    d.addEventListener("input", (ev) => { if (AN && !AN.ocupado && ev.target.id === "an-zoom") { pausaAn(); AN.vista.z = 1 - ev.target.value / 100; cambioAn(); } });
+    d.addEventListener("change", (ev) => {
+      const A = AN; if (!A || A.ocupado) return;
+      if (ev.target.id === "an-dur") { pausaAn(); A.dur = +ev.target.value; A.claves = A.claves.filter((k) => k.t <= A.dur); A.t = Math.min(A.t, A.dur); pintarTiempoAn(); return; }
+      const o = ev.target.closest("[data-an-op]"); if (o) { A[o.dataset.anOp] = o.checked; if (o.dataset.anOp === "lotes") cargarFotoAn(); }
+    });
+    d.addEventListener("pointerdown", (ev) => {
+      const A = AN; if (!A || A.ocupado) return;
+      const m = ev.target.closest("#an-marco");
+      if (m && !A.cargando) { pausaAn(); A.arr = { x: ev.clientX, y: ev.clientY, yaw: A.vista.yaw, pitch: A.vista.pitch }; try { m.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ } m.classList.add("arrastra"); return; }
+      const p = ev.target.closest("#an-pista"); if (p && !ev.target.closest(".an-clave")) { pausaAn(); A.barre = true; try { p.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ } barrer(ev); }
+    });
+    d.addEventListener("pointermove", (ev) => {
+      const A = AN; if (!A) return;
+      if (A.arr) { const c = camAn(A.vista), k = ((2 * Math.atan(c.tf)) / $("an-marco").clientHeight) * (1 + c.dist); A.vista.yaw = A.arr.yaw - (ev.clientX - A.arr.x) * k; A.vista.pitch = Math.max(-1.3, Math.min(1.45, A.arr.pitch - (ev.clientY - A.arr.y) * k)); cambioAn(); }
+      else if (A.barre) barrer(ev);
+    });
+    const suelta = () => { if (!AN) return; if (AN.arr) { const m = $("an-marco"); if (m) m.classList.remove("arrastra"); } AN.arr = null; AN.barre = false; };
+    d.addEventListener("pointerup", suelta); d.addEventListener("pointercancel", suelta);
+    d.addEventListener("wheel", (ev) => { const A = AN; if (!A || A.ocupado || A.cargando || !ev.target.closest("#an-marco")) return; ev.preventDefault(); pausaAn(); A.vista.z = Math.max(0, Math.min(1, A.vista.z + ev.deltaY * 0.0011)); cambioAn(true); }, { passive: false });
+    document.addEventListener("click", (ev) => { if (ev.target.closest && ev.target.closest("#mj-animar-abrir") && MJ) abrirAnimar(MJ.id); });
   }
   /* solo-estudio:fin */
   // La marca va en un plano de frente a la cámara (proyección rectilínea): en el visor 360 se ve derecha, sin deformarse.
