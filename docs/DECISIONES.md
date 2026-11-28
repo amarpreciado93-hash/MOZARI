@@ -893,3 +893,7 @@
   revisa que sea MP4 vertical con sonido, que se descargue, que también salga grabando en tiempo real, que sin la
   función no aparezca y que con ella salga su mini tutorial.
 - Revisión completa (créditos, asesor y reel juntos): 139 de 139.
+- 28 nov 2026, ya en producción: Amar vio los dos reels reales («quedó increíble, me encantó») y pidió «publícalo para
+  Desarrollos y Pro». «Reel del tour» pasó de Solo yo a Pro y Desarrollos, con su Actualización «Nuevo: el reel de tu
+  tour» (video de 19 s hecho con las esferas de ejemplo del sitio) para Pro y Desarrollos; el botón lleva a Publicar →
+  Reel. Probado antes en producción con El Mirador: 30 s, 36 MB, MP4, en 18 segundos.
