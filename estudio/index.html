@@ -1617,6 +1617,31 @@
   .ld-marco[data-ver="compu"] { border-radius: 14px; border-width: 6px; height: calc(var(--k, 0.35) * 820px); }
   .ld-marco[data-ver="compu"] iframe { width: 1300px; height: 820px; border: 0; transform: scale(var(--k, 0.35)); transform-origin: 0 0; display: block; background: #fff; }
   @media (max-width: 1100px) { .ld-grid { grid-template-columns: minmax(0, 1fr); } .ld-vista { position: static; } }
+  /* solo-estudio:inicio */
+  /* Reel del tour (Laboratorio «reel-tour») */
+  .rl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 18px; align-items: start; }
+  .rl-campos { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; }
+  .rl-vista { position: sticky; top: 12px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+  .rl-cel { position: relative; width: min(100%, 330px); aspect-ratio: 9 / 16; border-radius: 30px; border: 8px solid #050505; background: #050505; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8); }
+  .rl-cel canvas, .rl-cel video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+  .rl-cel [hidden] { display: none; }
+  .rl-esferas { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+  .rl-esf { position: relative; display: grid; gap: 6px; padding: 6px; border-radius: 12px; border: 1px solid var(--mz-linea-neutra); cursor: pointer; font-size: 12px; min-width: 0; }
+  .rl-esf input { position: absolute; opacity: 0; pointer-events: none; }
+  .rl-esf img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; display: block; background: var(--mz-negro); }
+  .rl-esf span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rl-esf b { position: absolute; top: 11px; left: 11px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--mz-lima); color: #0B0B0B; }
+  .rl-esf:has(input:checked) { border-color: var(--mz-lima); box-shadow: inset 0 0 0 1px var(--mz-lima); }
+  .rl-esf:not(:has(input:checked)) img { opacity: 0.45; }
+  .rl-esf:has(input:focus-visible) { outline: 2px solid var(--mz-lima); outline-offset: 2px; }
+  .rl-campos:disabled .rl-esf { cursor: default; opacity: 0.7; }
+  .rl-barra { height: 8px; border-radius: 4px; background: var(--mz-linea-neutra); overflow: hidden; }
+  .rl-barra i { display: block; height: 100%; width: 0; background: var(--mz-lima); transition: width 0.25s; }
+  .rl-acc { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .rl-acc a { text-decoration: none; }
+  .rl-error { margin: 0; font-size: 13px; color: #FF8A7A; }
+  @media (max-width: 1100px) { .rl-grid { grid-template-columns: minmax(0, 1fr); } .rl-vista { position: static; } }
+  /* solo-estudio:fin */
   /* Voces con guion (Laboratorio «voz-ia»): la ventana «Crear voz» de cada esfera y la del dueño para elegir voces */
   .dlg-voz { width: min(640px, calc(100vw - 32px)); }
   .vz.dp-cuerpo { gap: 14px; }
@@ -1971,10 +1996,46 @@
   .sk-cta.sk-pdf { background: var(--sk-panel); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .sk-cta.sk-pdf:hover { filter: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
   .sk--v .sk-cta.sk-pdf .t { display: none; }
+  /* Asesor con IA (Laboratorio «asesor-ia»): el chat sale encima del tour; en el celular, como hoja desde abajo */
+  .asesor { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: flex-end; padding: 18px; pointer-events: none; font-family: inherit; }
+  .asesor[hidden] { display: none; }
+  .as-caja { pointer-events: auto; width: min(380px, 100%); height: min(560px, 100%); display: flex; flex-direction: column; background: #121212; color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55); overflow: hidden; }
+  @media (max-width: 600px) { .asesor { padding: 0; } .as-caja { width: 100%; height: 80%; border-radius: 18px 18px 0 0; } }
+  .as-cab { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  .as-cab .as-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--as-acento); color: var(--as-sobre); flex: none; }
+  .as-cab .as-ico svg { width: 18px; height: 18px; }
+  .as-cab div { flex: 1; min-width: 0; display: grid; }
+  .as-cab b { font-size: 15px; font-weight: 600; }
+  .as-cab small { font-size: 12px; color: rgba(255, 255, 255, 0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .as-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; flex: none; }
+  .as-lista { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+  .as-m { max-width: 86%; padding: 9px 12px; border-radius: 15px; font-size: 14px; line-height: 1.42; white-space: pre-wrap; word-wrap: break-word; }
+  .as-m.u { align-self: flex-end; background: var(--as-acento); color: var(--as-sobre); border-bottom-right-radius: 5px; }
+  .as-m.a { align-self: flex-start; background: #232323; border-bottom-left-radius: 5px; }
+  .as-escribe { display: inline-flex; gap: 4px; }
+  .as-escribe i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); animation: as-punto 1s infinite ease-in-out; }
+  .as-escribe i:nth-child(2) { animation-delay: 0.15s; } .as-escribe i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes as-punto { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+  .as-wa { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: #1FA855; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; padding: 9px 15px; border-radius: 999px; }
+  .as-wa svg { width: 16px; height: 16px; }
+  .as-sug { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+  .as-sug button { border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; color: #fff; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .as-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .as-form input { flex: 1; min-width: 0; background: #1c1c1c; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; color: #fff; padding: 10px 14px; font: inherit; font-size: 16px; }
+  .as-form button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--as-acento); color: var(--as-sobre); cursor: pointer; flex: none; display: grid; place-items: center; }
+  .as-form button svg { width: 18px; height: 18px; }
+  .as-form button:disabled { opacity: 0.5; }
+  .as-pie { margin: 0; padding: 0 14px 10px; font-size: 11px; color: rgba(255, 255, 255, 0.45); }
   .sk--v .sk-cta.sk-pdf { padding-left: 13px; padding-right: 13px; }
   .t-desarrollo.sk--v .sk-cta.sk-pdf .t, .t-brujula.sk--v .sk-cta.sk-pdf .t { display: inline; }
   .t-brujula .b-cta-wrap { display: flex; gap: 8px; align-items: center; }
   .sk-fino.t-cine.sk--v .c-cta-v.sk-pdf { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+  /* Asesor con IA en Cine con celular: con el acabado fino, su ícono va en la fila de abajo, entre las flechas y el botón de
+     contacto (que se acorta para dejarle lugar); sin él (el contacto no sale en celular), el asesor sale solo, con su texto */
+  .sk-fino.t-cine.sk--v .c-cta-v.sk-asesor { right: auto; left: 136px; width: 46px; padding: 0; justify-content: center; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
+  .sk-fino.t-cine.sk--v:has(.c-cta-v.sk-asesor) .c-cta-v:not(.sk-pdf) { max-width: calc(100% - 220px); }
+  .t-cine.sk--v .c-asesor-solo { position: absolute; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); height: 46px; box-sizing: border-box; padding: 0 18px; }
+  .t-cine.sk--v .c-asesor-solo .t { display: inline; }
   .pdf-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pdf-nombre { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mz-texto); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pdf-nombre svg { width: 14px; height: 14px; flex: none; color: var(--mz-lima); }
@@ -2773,6 +2834,17 @@
       <input type="file" id="ub-archivo" accept=".kmz,.kml" hidden>
     </div></div></section>
     <section data-vista="proximo" id="v-proximo" hidden><div class="contenido"><div class="proximo" id="proximo"></div></div></section>
+    <!-- solo-estudio:inicio -->
+    <!-- Publicar / Reel (Laboratorio «reel-tour»): el video vertical del tour, hecho en la compu -->
+    <section data-vista="publicar/reel" id="v-reel" hidden><div class="contenido"><div class="ld">
+      <div class="ld-cab"><span class="etiq">Publicar</span><h1>Reel del tour</h1><p>Un video vertical para Instagram, Facebook y TikTok que recorre tus esferas con los lotes, el nombre de tu desarrollo, la música y la voz del tour. Al final, tu logo y el link.</p></div>
+      <div class="rl-grid">
+        <div class="ld-form" id="rl-form"></div>
+        <div class="rl-vista"><div class="rl-cel"><canvas id="rl-lienzo" width="1080" height="1920" aria-label="Vista previa del reel"></canvas><video id="rl-video" playsinline controls hidden></video></div>
+          <p class="nota" id="rl-vista-nota">Así empieza tu reel. Al crearlo, lo ves aquí mientras se graba.</p></div>
+      </div>
+    </div></div></section>
+    <!-- solo-estudio:fin -->
     <!-- Publicar / Landing (Laboratorio «landing»): la página de venta del desarrollo, con vista previa en vivo -->
     <section data-vista="publicar/landing" id="v-landing" hidden><div class="contenido"><div class="ld">
       <div class="ld-cab"><span class="etiq">Publicar</span><h1>Landing del desarrollo</h1><p>Una página para mandar por WhatsApp o poner en tus anuncios: tu marca, tus lotes con su precio y forma de pago, el recorrido 360 y tu contacto. Se arma con lo que ya tiene el tour.</p></div>
@@ -3177,6 +3249,8 @@
     cta: { mostrar: true, texto: "Agendar visita", enlace: "" },
     // Botón para descargar un PDF (Laboratorio «descarga-pdf», pedido de David): plano, brochure o ficha de venta
     pdf: { mostrar: false, texto: "Descargar plano", archivo: "", nombre: "" },
+    // Asesor con IA (Laboratorio «asesor-ia»): un chat en el tour que contesta con los lotes y lo que el dueño le escribe
+    asesor: { mostrar: false, nombre: "", info: "" },
     credito: { texto: "", enlace: "" },
     extra: { numero: true, brujula: true, ruta: true, leyenda: false, leyendaCantidad: true },
     botones: { pantalla: true, musica: true, zoom: false, piloto: true, limpiar: true },
@@ -3823,6 +3897,7 @@
   const SIN_ESFERAS = ["mejora/esferas", "panoramas/mapa", "panoramas/capas", "panoramas/piloto", "panoramas/terreno", "skin/h", "skin/v"];
   if (enLab("estadisticas")) SECCIONES.find((x) => x.id === "publicar").subs.push(["estadisticas", "Estadísticas"]);
   if (MODO === "nube" && enLab("landing")) SECCIONES.find((x) => x.id === "publicar").subs.splice(1, 0, ["landing", "Landing"]);
+  if (MODO === "nube" && enLab("reel-tour")) { const sb = SECCIONES.find((x) => x.id === "publicar").subs; sb.splice(sb.findIndex((x) => x[0] === "compartir") + 1, 0, ["reel", "Reel"]); }
   if (MODO === "nube" && enLab("ubicacion")) SECCIONES.find((x) => x.id === "media").subs.push(["ubicacion", "Ubicación"]);
   // Secciones de «Próximo bloque» que ya existen en el Laboratorio: [función, sección]
   const LAB_VISTAS = { "media/planos": ["planos", "v-planos"], "media/audios": ["narracion", "v-audios"] };
@@ -3847,6 +3922,7 @@
     document.querySelectorAll("#contenedor > section").forEach((s) => (s.hidden = !s.dataset.vista.split(" ").includes(clave)));
     Object.entries(LAB_VISTAS).forEach(([k, [lab, el]]) => { if (clave === k && !enLab(lab)) $(el).hidden = true; }); // sin el Laboratorio sigue «Próximo bloque»
     if (clave === "media/ubicacion" && !(MODO === "nube" && enLab("ubicacion"))) $("v-ubicacion").hidden = true;
+    if (clave === "publicar/reel" && !(MODO === "nube" && enLab("reel-tour"))) $("v-reel").hidden = true;
     if (antes === "media/planos" && clave !== antes) cerrarPlanos();
     if (antes === "media/audios" && clave !== antes) cerrarAudios();
     $("sel-pano-wrap").hidden = !enEditor;
@@ -3855,6 +3931,7 @@
     else if (clave === "publicar/landing" && MODO === "nube" && enLab("landing")) { abrirLanding(); }
     else if (clave === "publicar/estadisticas" && MODO === "nube") { pintarEstadisticas(); }
     else if (clave === "publicar/compartir" && MODO === "nube") { pintarCompartir(); }
+    else if (clave === "publicar/reel" && MODO === "nube" && enLab("reel-tour")) { pintarReel(); }
 
     else if (PROXIMO[clave] && !(LAB_VISTAS[clave] && enLab(LAB_VISTAS[clave][0]))) {
       const [ico, t, d] = PROXIMO[clave];
@@ -5012,6 +5089,29 @@
     h += pieG(t > 6.6 ? "Cada quien atiende a sus clientes" : t > 0.6 ? "El link de " + nom + " le escribe a " + nom : "Un link para cada vendedor", t > 6.6);
     svg.innerHTML = h;
   }
+  /* solo-estudio:inicio */
+  // Reel del tour: se eligen las esferas, «Crear reel», el celular muestra el video girando con los lotes y el cierre
+  function animReel(svg, t) {
+    let h = '<rect width="360" height="200" fill="#1a2014"/><rect x="12" y="10" width="190" height="168" rx="10" fill="#141414" stroke="#2b2b2b"/><text x="24" y="32" fill="#fff" font-size="10" font-weight="700">Esferas</text>';
+    const col = ["#7FA9C9", "#C9A27F", "#8FB07A", "#9C8FC9"];
+    col.forEach((c, i) => { const x = 22 + (i % 2) * 88, y = 40 + Math.floor(i / 2) * 50, on = i < 2 || t > 0.6 + i * 0.35;
+      h += '<rect x="' + x + '" y="' + y + '" width="80" height="42" rx="7" fill="' + c + '" opacity="' + (on ? 1 : 0.35) + '" stroke="' + (on ? "#D5FF40" : "#2b2b2b") + '" stroke-width="1.4"/>' + (on ? '<circle cx="' + (x + 10) + '" cy="' + (y + 10) + '" r="6" fill="#D5FF40"/><text x="' + (x + 10) + '" y="' + (y + 13) + '" fill="#0b0b0b" font-size="7" font-weight="700" text-anchor="middle">' + (i + 1) + "</text>" : ""); });
+    const graba = t > 2.4, listo = t > 6.0, av = Math.max(0, Math.min(1, (t - 2.4) / 3.6));
+    h += graba ? '<rect x="22" y="146" width="170" height="6" rx="3" fill="#2b2b2b"/><rect x="22" y="146" width="' + (170 * av).toFixed(1) + '" height="6" rx="3" fill="#D5FF40"/>' + (listo ? BTN_G(22, 156, 110, "Descargar video", "#D5FF40", "#0b0b0b") : '<text x="22" y="168" fill="rgba(255,255,255,.6)" font-size="8.5">Creando…</text>') : BTN_G(22, 146, 84, "Crear reel", t > 1.9 ? "#e6ff7a" : "#D5FF40", "#0b0b0b");
+    // el celular con el reel: el cielo y el terreno giran, los lotes encima, el nombre arriba y el cierre al final
+    const f = graba ? av : 0, gx = -60 * f, esf = Math.min(3, Math.floor(f * 4));
+    h += '<rect x="226" y="6" width="104" height="180" rx="16" fill="#0b0b0b" stroke="#3a3a3a" stroke-width="2"/><svg x="232" y="14" width="92" height="164" viewBox="0 0 92 164"><rect width="92" height="164" fill="' + col[esf] + '"/>' +
+      '<path d="M' + (gx - 20) + ' 82 Q' + (gx + 60) + " 70 " + (gx + 160) + " 86 V164 H" + (gx - 20) + 'Z" fill="#6A8F4E"/>' +
+      [0, 1, 2, 3].map((i) => '<path d="M' + (gx + 8 + i * 26) + ' 112 l20 -2 4 18 -22 3Z" fill="' + (i === 1 ? "rgba(232,72,72,.55)" : "rgba(34,181,115,.55)") + '" stroke="#fff" stroke-width=".8"/>').join("") +
+      (f < 0.25 ? '<text x="8" y="36" fill="#D5FF40" font-size="5.5" font-weight="700" letter-spacing=".6">RECORRIDO 360°</text><text x="8" y="50" fill="#fff" font-size="10" font-weight="700">Vista del Tezal</text>' : "") +
+      (f > 0.25 && f < 0.85 ? '<rect x="6" y="118" width="54" height="13" rx="6.5" fill="rgba(0,0,0,.5)"/><circle cx="13" cy="124.5" r="2.2" fill="#D5FF40"/><text x="18" y="127" fill="#fff" font-size="6" font-weight="600">Esfera ' + (esf + 1) + "</text>" : "") +
+      (f >= 0.85 ? '<rect width="92" height="164" fill="rgba(10,11,10,.78)"/><text x="46" y="70" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">Recorre el tour</text><rect x="14" y="80" width="64" height="13" rx="6.5" fill="#D5FF40"/><text x="46" y="89" fill="#0b0b0b" font-size="5.6" font-weight="700" text-anchor="middle">mozari.app/tu-tour</text>' : "") + "</svg>";
+    const [cx, cy] = camino([[0, 300, 190], [0.5, 150, 80], [1.0, 150, 80], [1.6, 64, 158], [2.4, 64, 158], [3.0, 300, 190], [6.4, 300, 190], [6.9, 78, 167], [7.6, 78, 167]], t);
+    h += TOQUE_G(150, 79, t, 0.9) + TOQUE_G(64, 157, t, 1.9) + TOQUE_G(78, 166, t, 6.9) + CURSOR_G(cx, cy);
+    h += pieG(listo ? "Listo para Instagram, Facebook y TikTok" : graba ? "Gira por tus esferas con los lotes, la música y la voz" : "Elige las esferas y dale Crear reel", listo);
+    svg.innerHTML = h;
+  }
+  /* solo-estudio:fin */
   // Hotspot de regreso: se arrastra una esfera, se elige el hotspot, y en la otra esfera (2:1) se pone el regreso con lupa
   const pasosRegreso = () => [{ el: "#panos-tira", titulo: "Nuevo: hotspot de regreso", anim: animRegreso, dur: 7.4,
     texto: "Arrastra una esfera de esta tira a la que tienes abierta. Elige el hotspot y deja marcado <b>Crear hotspot de regreso</b>. Luego mueve el punto en la otra esfera: la <b>lupa</b> te deja ponerlo exacto. Dale <b>Añadir</b>." }];
@@ -5421,6 +5521,10 @@
   function guiasDeSeccion(clave) {
     if (MODO !== "nube") return;
     if (clave === "panoramas/capas") guiaCapasNuevas();
+    /* solo-estudio:inicio */
+    if (clave === "publicar/reel" && enLab("reel-tour")) guiaNueva("nuevo-reel", () => [esVisible("#rl-form .comp-tarjeta") && { el: "#rl-form .comp-tarjeta", titulo: "Nuevo: el reel de tu tour", anim: animReel, dur: 7.8,
+      texto: "Elige las <b>esferas</b> y dale <b>Crear reel</b>. Sale un video vertical que gira por cada una con sus lotes, con el nombre de tu desarrollo, la <b>música</b> y la <b>voz</b> del tour con subtítulos, y al final tu logo y el link. Abre y cierra con el <b>planeta</b> de tu esfera. Se arma aquí en tu compu y no gasta créditos. Luego <b>Descargar video</b> y súbelo a Instagram, Facebook o TikTok." }].filter(Boolean), () => nav.sub === "reel" && esVisible("#rl-form .comp-tarjeta"));
+    /* solo-estudio:fin */
     if (clave === "publicar/web" && conVendedores()) guiaNueva("nuevo-vendedores", () => (esVisible("#pub-vend") ? pasosVend() : []), () => nav.sec === "publicar" && !!$("pub-vend"));
     if (clave === "panoramas/capas" && enLab("candado")) guiaNueva("nuevo-candado", () => (esVisible("#lista .candado") || document.querySelector("#lista .candado") ? pasosCandado() : []), () => nav.sub === "capas" && !!document.querySelector("#lista .candado"));
     if (clave === "panoramas/capas" && enLab("hotspot-regreso")) guiaNueva("nuevo-regreso", () => (esVisible("#panos-tira") && est.escenas.length > 1 ? pasosRegreso() : []), () => nav.sub === "capas" && esVisible("#panos-tira"));
@@ -5432,6 +5536,10 @@
       texto: "Una página para mandar por WhatsApp o poner en tus anuncios. Sube tu <b>logo</b> y tu <b>plano maestro</b>, pon los <b>colores y letras</b> de tu marca y tu <b>WhatsApp</b>. Los lotes, sus precios, las fotos y los lugares cercanos salen solos del tour. A la derecha la ves como en el celular." }].filter(Boolean), () => nav.sub === "landing" && esVisible("#ld-form .comp-tarjeta"));
     if (clave.startsWith("skin/") && vozIdiomas()) guiaNueva("nuevo-voz-idiomas", () => [esVisible("#sk-voz-grupo") && { el: "#sk-voz-grupo", titulo: "Nuevo: la voz en inglés y español", anim: animVozIdiomas, dur: 4.6,
       texto: "En «Sonido del tour» elige <b>Inglés</b>, escribe el texto en inglés y crea su voz. En el tour, la pastilla de la voz trae <b>ES | EN</b>: cada quien la oye en el idioma de su celular o compu y la cambia con un toque. Se ve al <b>volver a publicar</b>." }].filter(Boolean), () => nav.sec === "skin" && esVisible("#sk-voz-grupo"));
+    if (clave.startsWith("skin/") && enLab("asesor-ia")) guiaNueva("nuevo-asesor", () => [esVisible("#sk-asesor-grupo") && { el: "#sk-asesor-grupo", titulo: "Nuevo: asesor con IA en tu tour", anim: animAsesor, dur: 6.4,
+      texto: "Préndelo y escribe lo que debe saber (enganche, mensualidades, ubicación, horarios). En el tour sale <b>Pregunta al asesor</b>: contesta a tu cliente a cualquier hora con tus lotes y, si quiere visitar o apartar, lo manda a tu <b>WhatsApp</b>. Se ve al <b>volver a publicar</b>." }].filter(Boolean), () => nav.sec === "skin" && esVisible("#sk-asesor-grupo"));
+    if (clave.startsWith("skin/") && vozIA() && enLab("creditos-ia") && PLAN && !PLAN.marca && !NUBE.admin) guiaNueva("nuevo-creditos", () => [esVisible("#sk-voz-grupo") && { el: "#sk-voz-grupo", titulo: "Nuevo: créditos de IA", anim: animCreditos, dur: 5.4,
+      texto: "Las voces de IA se cuentan en <b>créditos</b> (1 crédito = 100 letras). Tu licencia trae los suyos <b>cada mes</b>. Si necesitas más, en «Sonido del tour» compras un paquete de " + CREDITOS_PAQUETE + " que <b>no vence</b>: se usa cuando se acaban los del mes." }].filter(Boolean), () => nav.sec === "skin" && esVisible("#sk-voz-grupo"));
     if (clave.startsWith("skin/") && vozIA()) guiaNueva("nuevo-voz-ia", () => [esVisible("#sk-voz-grupo") && { el: "#sk-voz-grupo", titulo: "Nuevo: el sonido de tu tour", anim: animVozIA, dur: 4.8,
       texto: "La <b>música</b> y la <b>voz</b> de tu recorrido se arreglan en <b>una sola ventana</b>: subes tu canción, escribes lo que quieres que diga la voz (la lee tal cual) y oyes cómo queda. La música baja sola mientras la voz habla." }].filter(Boolean), () => nav.sec === "skin" && esVisible("#sk-voz-grupo"));
     if (clave === "media/ubicacion" && enLab("ubicacion")) guiaNueva("nuevo-ubicacion", () => [esVisible("#ub-form .comp-tarjeta") && { el: "#ub-form .comp-tarjeta", titulo: "Nuevo: tu desarrollo en el satélite", anim: animUbicacion, dur: 5.6,
@@ -6010,8 +6118,8 @@
   });
   // =================== NOVEDADES ===================
   // Cada anuncio se ve una vez por cuenta (se anota en el servidor). El botón ✦ junto a BETA los vuelve a abrir.
-  const DESTINOS_NOV = [["", "Solo cerrar"], ["panoramas/capas", "Panoramas → Capas"], ["panoramas/lotes", "Panoramas → Fichas técnicas"], ["panoramas/masterplan", "Panoramas → Masterplan"], ["panoramas/terreno", "Panoramas → Terreno"], ["panoramas/mapa", "Panoramas → Mapa"], ["panoramas/piloto", "Panoramas → Piloto automático"], ["skin/h", "Interfaz"], ["publicar/web", "Publicar"], ["publicar/cliente", "Publicar → Link para tu cliente (con su mini tutorial)"], ["publicar/landing", "Publicar → Landing"], ["proyecto/general", "Proyecto"], ["media/fotos", "Media"], ["media/ubicacion", "Media → Ubicación"]];
-  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h" };
+  const DESTINOS_NOV = [["", "Solo cerrar"], ["panoramas/capas", "Panoramas → Capas"], ["panoramas/lotes", "Panoramas → Fichas técnicas"], ["panoramas/masterplan", "Panoramas → Masterplan"], ["panoramas/terreno", "Panoramas → Terreno"], ["panoramas/mapa", "Panoramas → Mapa"], ["panoramas/piloto", "Panoramas → Piloto automático"], ["skin/h", "Interfaz"], ["publicar/web", "Publicar"], ["publicar/cliente", "Publicar → Link para tu cliente (con su mini tutorial)"], ["publicar/landing", "Publicar → Landing"], ["publicar/reel", "Publicar → Reel"], ["proyecto/general", "Proyecto"], ["media/fotos", "Media"], ["media/ubicacion", "Media → Ubicación"]];
+  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel" };
   let novedades = [], novActual = null;
   const fechaCorta = (iso) => { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
   function htmlNovedad(n, media) {
@@ -6348,7 +6456,7 @@
     if (c.admin) return { tipo: "dueno" };
     const ps = c.pagos || [], reg = ps.filter((x) => x.metodo === "cupon" && !(+x.monto > 0)), r = reg[reg.length - 1];
     if (!c.plan || c.plan === "gratis" || (c.vence && new Date(c.vence) < new Date())) return { tipo: "prueba", vencida: !!(r && c.vence), nota: r ? r.nota || "" : "" };
-    if (ps.some((x) => +x.monto > 0 && x.plan !== "espacio")) return { tipo: "pagada" };
+    if (ps.some((x) => +x.monto > 0 && x.plan !== "espacio" && x.plan !== "creditos")) return { tipo: "pagada" };
     if (r && !c.cortesia) return { tipo: "regalo", nota: r.nota || "", codigo: r.cupon || "" };
     return { tipo: "cortesia" };
   }
@@ -6428,7 +6536,7 @@
         : regalos.length ? '<span class="pago-monto"><i class="pago-via">Regalo vencido</i><small>' + esc(l.nota || regalos[0].cupon || "") + "</small></span>" : '<span class="pago-nada">—</span>';
     }
     const t = sumaPorMoneda(ps), metodos = [...new Set(ps.map((x) => x.metodo || "mercadopago"))];
-    const detalle = ps.map((x) => (x.fecha ? new Date(x.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) + ": " : "") + dinero(x.monto, x.moneda) + " por " + (METODO_TXT[x.metodo] || "Mercado Pago") + (x.plan ? " (" + (x.plan === "espacio" ? "+10 GB" : PLANES_TXT[x.plan] || x.plan) + ")" : "")).join("\n");
+    const detalle = ps.map((x) => (x.fecha ? new Date(x.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" }) + ": " : "") + dinero(x.monto, x.moneda) + " por " + (METODO_TXT[x.metodo] || "Mercado Pago") + (x.plan ? " (" + (x.plan === "espacio" ? "+10 GB" : x.plan === "creditos" ? "créditos de IA" : PLANES_TXT[x.plan] || x.plan) + ")" : "")).join("\n");
     return '<span class="pago-monto" title="' + esc(detalle) + '"><b>' + Object.entries(t).map(([m, n]) => dinero(n, m)).join(" + ") + "</b>" +
       metodos.map((m) => '<i class="pago-via ' + m + '">' + (METODO_TXT[m] || m) + "</i>").join("") + (ps.length > 1 ? '<small>' + ps.length + " pagos</small>" : "") + "</span>";
   }
@@ -6598,7 +6706,8 @@
   const PLANES_TXT = { gratis: "Cuenta de prueba", pro: "Pro", desarrollos: "Desarrollos" };
   const fechaLarga = (iso) => { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
   // Licencias de pago único: se pagan una vez y no vencen. Si ya tienes Pro, subir a Desarrollos cuesta la diferencia.
-  const COBRO = { pro: 990, desarrollos: 4990, espacio: 390 }, COBRO_USD = { pro: 59, desarrollos: 299, espacio: 25 };
+  const COBRO = { pro: 990, desarrollos: 4990, espacio: 390, creditos: 299 }, COBRO_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17 };
+  const CREDITOS_PAQUETE = 300; // créditos de IA de un paquete (Laboratorio «creditos-ia»)
   // Cómo paga: Mercado Pago en pesos (México) o PayPal en dólares (resto del mundo). Se sugiere según el país.
   let preciosPago = null;
   // Stripe: con tarjeta (y OXXO) en pesos desde México, en dólares desde fuera
@@ -6613,7 +6722,7 @@
   // Promoción de la beta (pedido de Amar, 27 nov 2026): 30% menos en Pro y Desarrollos hasta el 1 de diciembre (fin del
   // día, hora de la Ciudad de México). Quien cobra es el servidor, que la quita solo al pasar la fecha; aquí se muestra.
   const PROMO_BETA = { pct: 30, hasta: Date.parse("2026-12-02T06:00:00Z") };
-  const enPromo = (id) => id !== "espacio" && (preciosPago && "promo" in preciosPago ? !!preciosPago.promo : Date.now() < PROMO_BETA.hasta);
+  const enPromo = (id) => id !== "espacio" && id !== "creditos" && (preciosPago && "promo" in preciosPago ? !!preciosPago.promo : Date.now() < PROMO_BETA.hasta);
   const precioLista = (id) => { const t = tablaPago(); return id === "desarrollos" && yaPro() ? t.desarrollos - t.pro : t[id]; };
   const precioHoy = (id) => { const l = precioLista(id); return enPromo(id) ? Math.max(1, Math.round(l * (1 - PROMO_BETA.pct / 100))) : l; };
   const pago = { plan: "pro", metodo: "mercadopago", cupon: "" };
@@ -6649,6 +6758,13 @@
       '<button data-dp-metodo="' + k + '" aria-pressed="' + (pago.metodo === k) + '"' + (m && !m[k] ? " disabled" : "") + "><b>" + (k === "stripe" ? "Tarjeta" : NOM_METODO[k]) + "</b><small>" + (k === "stripe" ? "Stripe · " + (stripeUSD() ? "USD" : "MXN") : k === "paypal" ? "Fuera de México · USD" : "México · MXN") + "</small></button>").join("") + "</div>";
   };
   function pintarPago() {
+    // Créditos de IA (Laboratorio «creditos-ia»): un paquete que no vence, para cuando se acaban los del mes
+    if (pago.plan === "creditos") {
+      $("dp-cuerpo").innerHTML = '<button class="dp-cerrar" data-dp-cerrar aria-label="Cerrar">×</button>' +
+        '<div><h2 id="dp-titulo">Créditos de IA</h2><p>' + CREDITOS_PAQUETE + " créditos para las voces de tus tours: unos 30 minutos de voz. No vencen y se usan cuando se acaban los que trae tu licencia cada mes. Pago único.</p></div>" +
+        elegirMetodo() + botonPagar() + '<p class="dp-nota">' + notaPago() + "</p>";
+      return;
+    }
     if (pago.plan === "espacio") {
       $("dp-cuerpo").innerHTML = '<button class="dp-cerrar" data-dp-cerrar aria-label="Cerrar">×</button>' +
         '<div><h2 id="dp-titulo">Más espacio</h2><p>Suma 10 GB a tu cuenta para siempre (unas 200 esferas más). Pago único.</p></div>' +
@@ -6672,7 +6788,7 @@
   function botonPagar() {
     if (regalo() && cuponPago.planes.includes(pago.plan)) return '<button class="btn-prim dp-pagar" data-dp-canjear>Activar ' + (pago.plan === "espacio" ? "+10 GB" : PLANES_TXT[pago.plan]) + " gratis</button>";
     const id = pago.plan === "espacio" ? "espacio" : pago.plan;
-    return '<button class="btn-prim dp-pagar" data-dp-pagar>Pagar ' + pesos(id === "espacio" && !conCupon(id) ? tablaPago().espacio : precioFinal(id)) + " con " + NOM_METODO[pago.metodo] + "</button>";
+    return '<button class="btn-prim dp-pagar" data-dp-pagar>Pagar ' + pesos(id === "creditos" ? tablaPago().creditos : id === "espacio" && !conCupon(id) ? tablaPago().espacio : precioFinal(id)) + " con " + NOM_METODO[pago.metodo] + "</button>";
   }
   function abrirPago(plan) {
     if (MODO !== "nube") { window.open(ESCAPARATE, "_blank", "noopener"); return; }
@@ -6903,7 +7019,7 @@
           if (estado === "pendiente") break;
           await new Promise((ok) => setTimeout(ok, 2000));
         }
-        if (d && d.estado === "aprobado") avisoPago(d.plan === "espacio" ? "¡Listo! Tienes 10 GB más" : "¡Listo! Ya tienes " + PLANES_TXT[d.plan], d.plan === "espacio" ? "El espacio ya está en tu cuenta, para siempre. Te llega el comprobante del pago a tu correo." : "Tu licencia ya está activa y es para siempre. Te llega el comprobante del pago a tu correo.", true);
+        if (d && d.estado === "aprobado") avisoPago(d.plan === "creditos" ? "¡Listo! Tienes " + CREDITOS_PAQUETE + " créditos de IA más" : d.plan === "espacio" ? "¡Listo! Tienes 10 GB más" : "¡Listo! Ya tienes " + PLANES_TXT[d.plan], d.plan === "creditos" ? "Ya están en tu cuenta y no vencen: se usan cuando se acaban los de tu licencia del mes. Te llega el comprobante del pago a tu correo." : d.plan === "espacio" ? "El espacio ya está en tu cuenta, para siempre. Te llega el comprobante del pago a tu correo." : "Tu licencia ya está activa y es para siempre. Te llega el comprobante del pago a tu correo.", true);
         else if (d && d.reintentar && /^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//.test(d.reintentar)) {
           // PayPal rechazó la tarjeta o la cuenta con que pagó: la misma orden se paga con otra, sin empezar de nuevo
           avisoPago("PayPal no aceptó esa forma de pago", "No se hizo ningún cargo. Regresa a PayPal y elige otra tarjeta o tu saldo; tu compra sigue lista. También puedes cerrar y pagar con «Tarjeta».", false);
@@ -10396,10 +10512,44 @@ void main(){
     } finally { host.remove(); }
   }
   async function foto360ConLotes(id) {
-    const d = meta[id]; if (!d || !d.niveles) { avisar("Esta esfera aún no termina de cargar"); return; }
+    const r = await armarFoto360(id); if (!r) return;
+    const { out, ox, W, H } = r;
+    // 6. Cuenta de prueba: la marca «Hecho con Mozari», chiquita, abajo al centro de la vista con que abre Facebook
+    const marca = foto360Prueba();
+    if (marca) marcaFoto360(ox, W, H);
+    // 7. JPG con los datos 360 (XMP GPano) y descarga
+    const blob = await new Promise((ok) => out.toBlob(ok, "image/jpeg", 0.9));
+    // Reporte de Oscar (nov 2026): Facebook la mostraba como panorámica plana. El XMP va como lo escribe ExifTool (con su
+    // envoltura xpacket y un dato por renglón) y después del encabezado JFIF, que es como lo leen todos los visores.
+    const g = (k, v) => "  <GPano:" + k + ">" + v + "</GPano:" + k + ">\n";
+    const xmp = "<?xpacket begin='\uFEFF' id='W5M0MpCehiHzreSzNTczkc9d'?>\n<x:xmpmeta xmlns:x='adobe:ns:meta/'>\n<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
+      " <rdf:Description rdf:about=''\n  xmlns:GPano='http://ns.google.com/photos/1.0/panorama/'>\n" +
+      g("ProjectionType", "equirectangular") + g("UsePanoramaViewer", "True") + g("FullPanoWidthPixels", W) + g("FullPanoHeightPixels", H) +
+      g("CroppedAreaImageWidthPixels", W) + g("CroppedAreaImageHeightPixels", H) + g("CroppedAreaLeftPixels", 0) + g("CroppedAreaTopPixels", 0) +
+      g("PoseHeadingDegrees", 0) + g("InitialViewHeadingDegrees", 0) + g("InitialViewPitchDegrees", 0) +
+      " </rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n<?xpacket end='w'?>";
+    const cab = new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0" + xmp), app1 = new Uint8Array(4 + cab.length);
+    app1.set([0xff, 0xe1, ((cab.length + 2) >> 8) & 255, (cab.length + 2) & 255]); app1.set(cab, 4);
+    const jpg = new Uint8Array(await blob.arrayBuffer());
+    let corte = 2; // después de SOI y, si viene, del JFIF (APP0)
+    if (jpg[2] === 0xff && jpg[3] === 0xe0) corte = 4 + ((jpg[4] << 8) | jpg[5]);
+    const final = new Blob([jpg.slice(0, corte), app1, jpg.slice(corte)], { type: "image/jpeg" });
+    const nombre = (nombreDe(id) || "esfera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").toLowerCase();
+    const aE = document.createElement("a"); aE.href = URL.createObjectURL(final); aE.download = nombre + "-lotes-360.jpg"; document.body.appendChild(aE); aE.click(); aE.remove();
+    setTimeout(() => URL.revokeObjectURL(aE.href), 4000);
+    avisar("Foto 360 lista (" + W + "×" + H + "). Se reconoce como 360 en Facebook y Google Fotos." + (marca ? " Lleva la marca «Hecho con Mozari»; con tu licencia sale sin marca." : ""), marca ? 7000 : undefined);
+    return { W, H, peso: final.size, marca };
+  }
+  // La foto 2:1 con los lotes en un canvas, sin descargarla (Laboratorio «reel-tour»: el reel gira sobre ella).
+  // op.ancho: más chica (más rápida); op.callado: sin avisos
+  // Un respiro para que la página no se trabe mientras arma la foto. Con un canal de mensajes y no con un reloj: a un
+  // reloj la pestaña de atrás lo frena a uno por segundo (armar una esfera tardaba medio minuto si cambiabas de pestaña)
+  const cederFoto = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => ok(); c.port2.postMessage(0); });
+  async function armarFoto360(id, op = {}) {
+    const d = meta[id]; if (!d || !d.niveles) { if (!op.callado) avisar("Esta esfera aún no termina de cargar"); return null; }
     let z = 1; d.niveles.forEach((nv, i) => { if (i && nv.size <= 3072) z = i; });
-    const nv = d.niveles[z], S = nv.size, ts = nv.tileSize, n = Math.ceil(S / ts), W = Math.min(8192, Math.round((S * Math.PI) / 256) * 256), H = W / 2;
-    avisar("Armando la foto 360… (unos segundos)");
+    const nv = d.niveles[z], S = nv.size, ts = nv.tileSize, n = Math.ceil(S / ts), W = Math.min(op.ancho || 8192, Math.round((S * Math.PI) / 256) * 256), H = W / 2;
+    if (!op.callado) avisar("Armando la foto 360… (unos segundos)");
     // 1. Las 6 caras, pieza por pieza
     const caras = [];
     for (let ci = 0; ci < 6; ci++) {
@@ -10433,7 +10583,7 @@ void main(){
       }
       if (fnAj) fnAj(dd, W, h);
       ox.putImageData(img, 0, y0);
-      await new Promise((ok) => setTimeout(ok, 0));
+      await cederFoto();
     }
     caras.length = 0;
     // 3. Los lotes (y el contorno de las manzanas) dibujados en la foto
@@ -10672,34 +10822,552 @@ void main(){
         }
         ox.putImageData(img, xa, y0);
       }
-      await new Promise((ok) => setTimeout(ok, 0));
+      await cederFoto();
     }
-    // 6. Cuenta de prueba: la marca «Hecho con Mozari», chiquita, abajo al centro de la vista con que abre Facebook
-    const marca = foto360Prueba();
-    if (marca) marcaFoto360(ox, W, H);
-    // 7. JPG con los datos 360 (XMP GPano) y descarga
-    const blob = await new Promise((ok) => out.toBlob(ok, "image/jpeg", 0.9));
-    // Reporte de Oscar (nov 2026): Facebook la mostraba como panorámica plana. El XMP va como lo escribe ExifTool (con su
-    // envoltura xpacket y un dato por renglón) y después del encabezado JFIF, que es como lo leen todos los visores.
-    const g = (k, v) => "  <GPano:" + k + ">" + v + "</GPano:" + k + ">\n";
-    const xmp = "<?xpacket begin='\uFEFF' id='W5M0MpCehiHzreSzNTczkc9d'?>\n<x:xmpmeta xmlns:x='adobe:ns:meta/'>\n<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
-      " <rdf:Description rdf:about=''\n  xmlns:GPano='http://ns.google.com/photos/1.0/panorama/'>\n" +
-      g("ProjectionType", "equirectangular") + g("UsePanoramaViewer", "True") + g("FullPanoWidthPixels", W) + g("FullPanoHeightPixels", H) +
-      g("CroppedAreaImageWidthPixels", W) + g("CroppedAreaImageHeightPixels", H) + g("CroppedAreaLeftPixels", 0) + g("CroppedAreaTopPixels", 0) +
-      g("PoseHeadingDegrees", 0) + g("InitialViewHeadingDegrees", 0) + g("InitialViewPitchDegrees", 0) +
-      " </rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n<?xpacket end='w'?>";
-    const cab = new TextEncoder().encode("http://ns.adobe.com/xap/1.0/\0" + xmp), app1 = new Uint8Array(4 + cab.length);
-    app1.set([0xff, 0xe1, ((cab.length + 2) >> 8) & 255, (cab.length + 2) & 255]); app1.set(cab, 4);
-    const jpg = new Uint8Array(await blob.arrayBuffer());
-    let corte = 2; // después de SOI y, si viene, del JFIF (APP0)
-    if (jpg[2] === 0xff && jpg[3] === 0xe0) corte = 4 + ((jpg[4] << 8) | jpg[5]);
-    const final = new Blob([jpg.slice(0, corte), app1, jpg.slice(corte)], { type: "image/jpeg" });
-    const nombre = (nombreDe(id) || "esfera").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").toLowerCase();
-    const aE = document.createElement("a"); aE.href = URL.createObjectURL(final); aE.download = nombre + "-lotes-360.jpg"; document.body.appendChild(aE); aE.click(); aE.remove();
-    setTimeout(() => URL.revokeObjectURL(aE.href), 4000);
-    avisar("Foto 360 lista (" + W + "×" + H + "). Se reconoce como 360 en Facebook y Google Fotos." + (marca ? " Lleva la marca «Hecho con Mozari»; con tu licencia sale sin marca." : ""), marca ? 7000 : undefined);
-    return { W, H, peso: final.size, marca };
+    return { out, ox, W, H };
   }
+  /* solo-estudio:inicio */
+  // =================== REEL DEL TOUR (Laboratorio «reel-tour», pedido de Amar 28 nov 2026) ===================
+  // «Lo más importante es lo del reel» y «primero hay que dejar el reel súper pulido». Un video vertical 1080×1920 para
+  // Instagram, Facebook y TikTok, hecho aquí en la compu (no usa el servidor ni gasta créditos): cada esfera elegida se
+  // arma como foto 2:1 con sus lotes (armarFoto360) y un sombreador la recorre girando despacio. Abre con el «planeta»
+  // de la primera esfera que se despliega, y cierra regresando al planeta detrás del logo y el link. Encima van el
+  // nombre del desarrollo, el de cada esfera y los subtítulos de la voz; la música baja sola mientras habla la voz.
+  // Se arma cuadro por cuadro (30 por segundo, siempre parejo) con WebCodecs: H.264 y AAC en un MP4 listo para subir
+  // (Opus donde el navegador no sabe hacer AAC). Donde no hay WebCodecs se graba en tiempo real con MediaRecorder.
+  const RL_MAX = 8, RL_FIN = 3.6, RL_FUN = 0.9, RL_V0 = 1.0, RL_FPS = 30, RL_PLANETA = 2.4;
+  const RL = { tour: null, ids: null, titulo: null, sub: "Recorrido 360°", cierre: "Recorre el tour completo", nombres: true, planeta: true, musica: true, voz: true, subtitulos: true, dur: 30,
+    estado: "listo", paso: "", avance: 0, video: null, tipo: "", peso: 0, dura: 0, error: "", cancelar: false, fotos: {}, mini: {} };
+  const TIPOS_REEL = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.4d0028,mp4a.40.2", "video/mp4;codecs=avc1.42e028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2",
+    "video/mp4;codecs=avc3,mp4a.40.2", "video/mp4;codecs=avc1,opus", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const avisoReel = (t) => Object.assign(new Error(t), { aviso: true }); // un error que se le dice tal cual al usuario
+  const reelOcupado = () => RL.estado === "armando" || RL.estado === "grabando";
+  const linkCortoReel = () => linkTour().replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const nombreArchivoReel = () => ((P().nombre || "tour").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "tour") + "-reel." + (RL.tipo || "mp4");
+  const suaveReel = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  function soltarVideoReel() { if (RL.video) URL.revokeObjectURL(RL.video); Object.assign(RL, { video: null, estado: reelOcupado() ? RL.estado : "listo" }); }
+  // El motor: la foto 2:1 vista con perspectiva, como el tour. «dist» lleva de la vista normal (0) al planeta (1): el ojo
+  // se va hacia atrás del centro de la esfera (proyección estereográfica, la del «planeta» de las cámaras 360).
+  function motorReel(lienzo) {
+    let gl = null; try { gl = lienzo.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false, alpha: false }); } catch (e) { gl = null; }
+    if (!gl) return null;
+    const sh = (tipo, src) => { const s = gl.createShader(tipo); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 a; out vec2 p; void main(){ p = a; gl_Position = vec4(a, 0.0, 1.0); }"));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision highp float; in vec2 p; out vec4 o; uniform sampler2D t; uniform float yaw, pitch, tf, asp, dist;\n" +
+      "void main(){ vec3 D = vec3(p.x * tf * asp, p.y * tf, 1.0); float q = dot(D, D); float k = (dist + sqrt(max(0.0, dist * dist - q * (dist * dist - 1.0)))) / q;\n" +
+      " vec3 d = normalize(vec3(k * D.x, k * D.y, k - dist)); float cp = cos(pitch), sp = sin(pitch); vec3 e = vec3(d.x, d.y * cp - d.z * sp, d.y * sp + d.z * cp);\n" +
+      " float cy = cos(yaw), sy = sin(yaw); vec3 g = vec3(e.x * cy + e.z * sy, e.y, -e.x * sy + e.z * cy);\n" +
+      " vec2 uv = vec2(atan(g.x, g.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(g.y, -1.0, 1.0)) * 0.31830989);\n" +
+      " vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5); o = vec4(textureGrad(t, uv, dx, dy).rgb, 1.0); }"));
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const la = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
+    const u = {}; ["t", "yaw", "pitch", "tf", "asp", "dist"].forEach((k) => (u[k] = gl.getUniformLocation(pr, k)));
+    gl.uniform1i(u.t, 0); gl.uniform1f(u.asp, lienzo.width / lienzo.height); gl.viewport(0, 0, lienzo.width, lienzo.height);
+    const texturas = [];
+    return {
+      max: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      textura() { const t = gl.createTexture(); texturas.push(t); return t; },
+      subir(t, img) {
+        gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      },
+      pintar(t, c) { gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1f(u.yaw, c.yaw); gl.uniform1f(u.pitch, c.pitch); gl.uniform1f(u.tf, c.tf); gl.uniform1f(u.dist, c.dist); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); },
+      cerrar() { texturas.forEach((t) => gl.deleteTexture(t)); const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); },
+    };
+  }
+  // Una huella de lo que sale en la foto de la esfera: si nada cambió, el siguiente reel usa la foto ya armada
+  function huellaReel(id) {
+    const s = JSON.stringify([est.capas, est.lotesEstados, meta[id] && meta[id].ajuste, meta[id] && meta[id].retoque, escena(id)]); let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36) + "-" + s.length;
+  }
+  async function fotoReel(id, ancho, guarda = RL.fotos) {
+    const clave = huellaReel(id) + ":" + ancho, c = guarda[id];
+    if (c && c.clave === clave) return c.blob;
+    const r = await armarFoto360(id, { ancho, callado: true }); if (!r) return null;
+    const blob = await new Promise((ok) => r.out.toBlob(ok, "image/jpeg", 0.92)); r.out.width = r.out.height = 0;
+    if (blob) guarda[id] = { clave, blob };
+    return blob;
+  }
+  let rlLogo = { src: null, img: null };
+  function logoReel() {
+    const s = logoMarca(), url = s ? urlArchivo(s) : null;
+    if (!url) { rlLogo = { src: null, img: null }; return Promise.resolve(null); }
+    if (rlLogo.src === url) return Promise.resolve(rlLogo.img);
+    return new Promise((ok) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { rlLogo = { src: url, img: im.naturalWidth ? im : null }; ok(rlLogo.img); }; im.onerror = () => { rlLogo = { src: url, img: null }; ok(null); }; im.src = url; });
+  }
+  function infoReel(o) {
+    const ac = /^#[0-9a-f]{6}$/i.test((SK() || {}).acento || "") ? SK().acento : "#D5FF40", t = (toursNube || []).find((x) => x.id === TOUR) || {};
+    return Object.assign({ titulo: (RL.titulo || P().nombre || "").trim(), sub: (RL.sub || "").trim(), cierre: (RL.cierre || "").trim(), nombres: null, subs: [], link: t.publicado ? linkCortoReel() : "",
+      logo: rlLogo.img, acento: ac, tinta: contrasteBlanco(ac) >= 4.5 ? "#FFFFFF" : "#0B0B0B", prueba: foto360Prueba(), D: 30, N: 1, seg: 26.4 }, o);
+  }
+  // Dónde están los lotes de una esfera, en grupos que caben en una toma: a esos apunta la cámara (pedido de Amar: «que
+  // estos videos tengan calidad visual para poderse pautar»; girando nada más, la mitad del cuadro era cielo)
+  const difReel = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  function gruposReel(id) {
+    const L = (est.capas[id] || []).filter((c) => c.visible !== false && c.tipo === "poligono" && c.lote && c.puntos && c.puntos.length > 2).map((c) => {
+      let sx = 0, sy = 0, p0 = Infinity, p1 = -Infinity; c.puntos.forEach(([y, q]) => { sx += Math.cos(y); sy += Math.sin(y); p0 = Math.min(p0, q); p1 = Math.max(p1, q); });
+      return { yaw: Math.atan2(sy, sx), p0, p1 };
+    });
+    const out = [], ANCHO = 0.8, minimo = Math.max(L.length < 3 ? 1 : 2, L.length * 0.08); let libres = L.slice();
+    while (libres.length && out.length < 4) {
+      let mejor = null;
+      for (let k = 0; k < 72; k++) { const c = -Math.PI + (k + 0.5) * (Math.PI / 36), dentro = libres.filter((l) => Math.abs(difReel(l.yaw, c)) <= ANCHO / 2); if (!mejor || dentro.length > mejor.length) mejor = dentro; }
+      if (!mejor || mejor.length < minimo) break;
+      let sx = 0, sy = 0, p0 = Infinity, p1 = -Infinity; mejor.forEach((l) => { sx += Math.cos(l.yaw); sy += Math.sin(l.yaw); p0 = Math.min(p0, l.p0); p1 = Math.max(p1, l.p1); });
+      // el campo de vista justo para que el grupo llene el cuadro (probado con Vista del Tezal: con más aire, medio cuadro
+      // era cerro vacío) y sin acercarse más de lo que da la foto
+      out.push({ yaw: Math.atan2(sy, sx), pitch: Math.max(0.1, Math.min(1.15, (p0 + p1) / 2 + 0.04)), fov: Math.max(1.02, Math.min(1.5, p1 - p0 + 0.4)), n: mejor.length });
+      libres = libres.filter((l) => !mejor.includes(l));
+    }
+    return out;
+  }
+  // Por dónde pasa la cámara en una esfera que dura L segundos: empieza en la vista con que abre en el tour y va de un
+  // grupo de lotes al siguiente (acercándose); sin lotes, gira despacio abriendo y cerrando el campo. Un punto cada
+  // ~5.5 s y nunca más de ~14° por segundo: contemplativo, como dron.
+  function rutaReel(id, L, dir) {
+    const v = vistaDe(id) || {}, G = gruposReel(id), lt = (f) => Math.log(Math.tan(f / 2));
+    const base = { yaw: +v.yaw || 0, pitch: Math.max(-0.35, Math.min(1.15, +v.pitch || 0)), lt: lt(1.56) };
+    if (!G.length && Math.abs(base.pitch) < 0.12) base.pitch += 0.2; // sin lotes y viendo al horizonte: un poco hacia abajo (menos cielo, más terreno)
+    const n = Math.max(1, Math.round(L / 5.5)), T = L / n, ks = [base], vista = { yaw: base.yaw, pitch: Math.max(0.22, Math.min(0.34, base.pitch)) }; let libres = G.slice(), vuelta = 0;
+    // Si el grupo de lotes más cercano no se alcanza en la primera toma, la esfera empieza más cerca de él: lo que se
+    // vende tiene que salir
+    if (G.length) { const g = G.reduce((m, q) => (Math.abs(difReel(q.yaw, base.yaw)) < Math.abs(difReel(m.yaw, base.yaw)) ? q : m)), d = difReel(g.yaw, base.yaw), alc = 0.24 * T * 0.9; if (Math.abs(d) > alc) { base.yaw += d - Math.sign(d) * alc; base.pitch += (g.pitch - base.pitch) * 0.4; } }
+    for (let s = 1; s <= n; s++) {
+      const a = ks[ks.length - 1], alcance = 0.24 * T;
+      if (!libres.length && G.length) {
+        // ya pasó por todos: una toma abierta hacia el horizonte (el paisaje también vende) y otra vuelta, más de cerca
+        libres = G.slice(); vuelta++;
+        const d = difReel(vista.yaw, a.yaw); ks.push({ yaw: a.yaw + (Math.abs(d) <= alcance ? d : (Math.sign(d) || dir) * alcance), pitch: vista.pitch, lt: lt(1.56) }); continue;
+      }
+      let g = null; libres.forEach((q) => { const d = Math.abs(difReel(q.yaw, a.yaw)); if (d <= alcance && (!g || d < Math.abs(difReel(g.yaw, a.yaw)))) g = q; });
+      if (g) {
+        libres.splice(libres.indexOf(g), 1);
+        const k = { yaw: a.yaw + difReel(g.yaw, a.yaw), pitch: g.pitch, lt: lt(Math.max(0.95, g.fov * (vuelta ? 0.86 : 1))) };
+        if (Math.abs(k.yaw - a.yaw) < 0.2) k.yaw = a.yaw + (Math.sign(k.yaw - a.yaw) || dir) * 0.2; // que siempre se mueva algo
+        ks.push(k);
+      } else {
+        const meta = libres.length ? libres.reduce((m, q) => (Math.abs(difReel(q.yaw, a.yaw)) < Math.abs(difReel(m.yaw, a.yaw)) ? q : m)) : null, sentido = meta ? Math.sign(difReel(meta.yaw, a.yaw)) || dir : dir;
+        ks.push({ yaw: a.yaw + sentido * Math.min(alcance, 0.14 * T + 0.1), pitch: meta ? a.pitch + (meta.pitch - a.pitch) * 0.5 : base.pitch + (s % 2 ? 0.06 : -0.02), lt: lt(s % 2 ? 1.36 : 1.52) });
+      }
+    }
+    return { ks, T };
+  }
+  // El guion completo: la cámara de cada esfera en cada instante (curva suave por sus puntos), el planeta al abrir y al
+  // cerrar, y el fundido de una esfera a la siguiente
+  function planReel(ids, D, planeta) {
+    const N = ids.length, seg = (D - RL_FIN) / N, ln = Math.log;
+    const tramos = ids.map((id, i) => { const a = i === 0 ? 0 : i * seg - RL_FUN / 2, b = i === N - 1 ? D : (i + 1) * seg + RL_FUN / 2; return Object.assign({ a, L: b - a }, rutaReel(id, b - a, i % 2 ? -1 : 1)); });
+    const cr = (p0, p1, p2, p3, f) => 0.5 * (2 * p1 + (p2 - p0) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (3 * p1 - p0 - 3 * p2 + p3) * f * f * f);
+    const camara = (i, t) => {
+      const R = tramos[i], n = R.ks.length - 1, s = Math.max(0, Math.min(n, (t - R.a) / R.T)), k = Math.min(n - 1, Math.floor(s)), f = s - k;
+      const q = [R.ks[Math.max(0, k - 1)], R.ks[k], R.ks[k + 1], R.ks[Math.min(n, k + 2)]], v = (m) => cr(q[0][m], q[1][m], q[2][m], q[3][m], f);
+      const c = { yaw: v("yaw"), pitch: v("pitch"), tf: Math.exp(v("lt")), dist: 0 };
+      c.pitch = Math.max(-0.6, Math.min(1.5 - Math.atan(c.tf), c.pitch)); // el punto ciego del dron (justo abajo) no entra al cuadro
+      let e = 0;
+      if (planeta && i === 0) e = 1 - suaveReel((t - 0.7) / 1.9); // abre en planeta y se despliega
+      if (planeta && i === N - 1) e = Math.max(e, suaveReel((t - (D - RL_FIN + 0.15)) / 1.9)); // y al final regresa al planeta
+      if (e > 0) { c.pitch = c.pitch + (Math.PI / 2 - c.pitch) * e; c.dist = e; c.tf = Math.exp(ln(c.tf) + (ln(RL_PLANETA) - ln(c.tf)) * e); }
+      return c;
+    };
+    return { N, seg, camara, fundido: (t) => { const j = Math.min(N - 1, Math.floor((t + RL_FUN / 2) / seg)); return j > 0 && t < j * seg + RL_FUN / 2 ? { j, k: suaveReel((t - (j * seg - RL_FUN / 2)) / RL_FUN) } : { j, k: 1 }; } };
+  }
+  // Los subtítulos del reel van en frases cortas (dos renglones): se leen de un vistazo. Los del tour son más largos.
+  function trozosReel(texto) {
+    const out = [];
+    (String(texto || "").replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]+["»”)]*|[^.!?…]+$/g) || []).map((f) => f.trim()).filter(Boolean).forEach((f) => {
+      while (f.length > 62) {
+        let c = f.lastIndexOf(", ", 58); if (c >= 24) c += 1; else { c = f.lastIndexOf(" ", 58); if (c < 12) c = 58; }
+        if (f.length - c < 14) { const m = f.lastIndexOf(" ", Math.floor(f.length / 2) + 6); if (m > 12) c = m; } // que no quede una palabra sola al final
+        for (let k = 0; k < 4; k++) { const m = /\s(\S+)$/.exec(f.slice(0, c).trim()); if (m && c - m[0].length > 16 && /^(a|al|con|de|del|desde|e|el|en|la|las|lo|los|o|para|por|que|sin|su|sus|tu|tus|u|un|una|y|[$]?\d[\d.,]*)$/i.test(m[1])) c = f.slice(0, c).trim().length - m[0].length; else break; } // ni termine en «del», «y», «con»…
+        out.push(f.slice(0, c).trim()); f = f.slice(c).trim();
+      }
+      if (f) out.push(f);
+    });
+    return out;
+  }
+  // Cuándo se dice cada frase: las pausas de la voz marcan dónde acaba cada oración (la voz no trae tiempos) y dentro de
+  // cada una se reparte por letras. Así el subtítulo no se adelanta ni se atrasa aunque la voz haga pausas largas.
+  function subtitulosReel(texto, b) {
+    const d = b.getChannelData(0), paso = Math.round(b.sampleRate * 0.02), n = Math.floor(d.length / paso), e = new Float32Array(n), pausas = []; let max = 0;
+    for (let i = 0; i < n; i++) { let q = 0; for (let k = i * paso, f = k + paso; k < f; k++) q += d[k] * d[k]; e[i] = Math.sqrt(q / paso); if (e[i] > max) max = e[i]; }
+    for (let i = 0, ini = -1; i <= n; i++) { const calla = i < n && e[i] < max * 0.035; if (calla && ini < 0) ini = i; if (!calla && ini >= 0) { if ((i - ini) * 0.02 >= 0.22 || ini === 0 || i === n) pausas.push([ini * 0.02, i * 0.02]); ini = -1; } }
+    const fin = pausas.length && pausas[pausas.length - 1][1] >= n * 0.02 - 0.03 ? pausas.pop()[0] : b.duration, ini = pausas.length && pausas[0][0] === 0 ? pausas.shift()[1] : 0;
+    const peso = (t) => t.replace(/\s+/g, "").length + (t.match(/\d/g) || []).length * 2.5; // «700» se dice «setecientos»
+    const frases = (String(texto || "").replace(/\s+/g, " ").trim().match(/[^.!?…]+[.!?…]+["»”)]*|[^.!?…]+$/g) || []).map((f) => f.trim()).filter(Boolean);
+    const total = frases.reduce((q, f) => q + peso(f), 0) || 1, hablado = Math.max(0.5, fin - ini - pausas.reduce((q, p) => q + (p[1] - p[0]), 0)), ritmo = total / hablado;
+    const avanzar = (t, v) => { for (const p of pausas) { if (p[1] <= t) continue; if (p[0] - t >= v) break; if (p[0] > t) v -= p[0] - t; t = p[1]; } return Math.min(fin, t + v); }; // v segundos de voz desde t, saltando las pausas
+    const out = []; let t = ini;
+    frases.forEach((f, k) => {
+      let te = k === frases.length - 1 ? fin : avanzar(t, peso(f) / ritmo), sig = te;
+      const p = k < frases.length - 1 && pausas.filter((q) => q[0] > t + 0.4 && Math.abs(q[0] - te) <= 1.3).sort((x, y) => Math.abs(x[0] - te) - Math.abs(y[0] - te))[0];
+      if (p) { te = p[0]; sig = p[1]; }
+      const tr = trozosReel(f), tot = tr.reduce((q, x) => q + peso(x), 0) || 1; let ac = 0;
+      tr.forEach((x) => { const a = t + ((te - t) * ac) / tot; ac += peso(x); out.push({ a: RL_V0 + a, b: RL_V0 + t + ((te - t) * ac) / tot, texto: x }); });
+      if (out.length && sig - te < 0.7) out[out.length - 1].b = RL_V0 + sig; // en una pausa corta el subtítulo se queda hasta el siguiente
+      t = sig;
+    });
+    return out;
+  }
+  function lineasReel(x, texto, ancho, max) { // un texto partido en renglones que caben
+    const out = []; let l = "";
+    String(texto || "").split(/\s+/).filter(Boolean).forEach((p) => { const k = l ? l + " " + p : p; if (l && x.measureText(k).width > ancho) { out.push(l); l = p; } else l = k; });
+    if (l) out.push(l);
+    if (out.length > max) { out.length = max; out[max - 1] = out[max - 1].replace(/\s*\S+$/, "") + "…"; }
+    if (out.length === 2) { // dos renglones parejos: que no quede una palabra sola abajo
+      const pal = out.join(" ").split(" "); let mejor = null;
+      for (let k = 1; k < pal.length; k++) { const a = pal.slice(0, k).join(" "), b2 = pal.slice(k).join(" "), wa = x.measureText(a).width, wb = x.measureText(b2).width; if (wa <= ancho && wb <= ancho && (!mejor || Math.abs(wa - wb) < mejor.d)) mejor = { d: Math.abs(wa - wb), l: [a, b2] }; }
+      if (mejor) return mejor.l;
+    }
+    return out;
+  }
+  function cajaReel(x, a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); }
+  // Lo que va encima de las esferas. Todo queda en la zona segura de los reels: arriba los primeros 220 px y abajo los
+  // últimos 400 los tapan el nombre de la cuenta, la descripción y los botones de Instagram y TikTok
+  function capasReel(x, t, I) {
+    const W = 1080, H = 1920, cl = (v) => Math.max(0, Math.min(1, v)), fin0 = I.D - RL_FIN;
+    x.save(); x.textBaseline = "alphabetic";
+    let g = x.createLinearGradient(0, H - 820, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.5)"); x.fillStyle = g; x.fillRect(0, H - 820, W, 820);
+    // 1. El nombre del desarrollo desde el primer cuadro: Instagram y TikTok lo usan de portada
+    const aT = cl((3.9 - t) / 0.6);
+    if (aT > 0) {
+      x.globalAlpha = aT; g = x.createLinearGradient(0, 0, 0, 980); g.addColorStop(0, "rgba(0,0,0,.62)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, 980);
+      x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 18;
+      let y = 260;
+      if (I.logo) { const k = Math.min(400 / I.logo.naturalWidth, 120 / I.logo.naturalHeight); x.drawImage(I.logo, 90, y, I.logo.naturalWidth * k, I.logo.naturalHeight * k); y += I.logo.naturalHeight * k + 40; }
+      if (I.sub) { x.font = "600 34px Poppins, sans-serif"; x.fillStyle = I.acento; if ("letterSpacing" in x) x.letterSpacing = "4px"; x.fillText(I.sub.toUpperCase(), 90, y + 34, 900); if ("letterSpacing" in x) x.letterSpacing = "0px"; y += 52; }
+      x.font = "700 92px Poppins, sans-serif"; x.fillStyle = "#FFFFFF";
+      lineasReel(x, I.titulo, 900, 3).forEach((l) => { y += 102; x.fillText(l, 90, y); });
+      x.shadowBlur = 0; x.globalAlpha = 1;
+    }
+    // 2. El nombre de cada esfera, en su pastilla
+    if (I.nombres && t < fin0) {
+      const j = Math.min(I.N - 1, Math.max(0, Math.floor(t / I.seg))), a0 = j === 0 ? 4.1 : j * I.seg + 0.5, a1 = j === I.N - 1 ? fin0 : (j + 1) * I.seg - 0.35;
+      const aN = a1 - a0 > 1 ? cl((t - a0) / 0.35) * cl((a1 - t) / 0.35) : 0, nombre = I.nombres[j];
+      if (aN > 0 && nombre) {
+        x.globalAlpha = aN; x.font = "600 40px Poppins, sans-serif"; const w = Math.min(880, x.measureText(nombre).width);
+        x.fillStyle = "rgba(0,0,0,.5)"; cajaReel(x, 70, 1196, w + 92, 78, 39); x.fill();
+        x.fillStyle = I.acento; x.beginPath(); x.arc(110, 1235, 10, 0, 7); x.fill();
+        x.fillStyle = "#FFFFFF"; x.fillText(nombre, 134, 1249, 880); x.globalAlpha = 1;
+      }
+    }
+    // 3. Subtítulos de la voz (casi todos ven los reels sin sonido)
+    const s = t < fin0 + 0.3 && I.subs.find((q) => t >= q.a && t < q.b);
+    if (s) {
+      x.font = "600 46px Poppins, sans-serif"; x.textAlign = "center";
+      const ls = lineasReel(x, s.texto, 900, 3), a = cl((t - s.a) / 0.15) * cl((s.b - t) / 0.15); let y = 1380;
+      x.globalAlpha = a;
+      ls.forEach((l) => { const w = x.measureText(l).width; x.fillStyle = "rgba(0,0,0,.62)"; cajaReel(x, 540 - w / 2 - 18, y - 47, w + 36, 64, 12); x.fill(); x.fillStyle = "#FFFFFF"; x.fillText(l, 540, y); y += 68; });
+      x.globalAlpha = 1; x.textAlign = "left";
+    }
+    // 4. El cierre: el logo (o el nombre), el texto y el link, con el planeta girando detrás
+    const aF = cl((t - fin0) / 0.7);
+    if (aF > 0) {
+      x.globalAlpha = aF; x.fillStyle = "rgba(10,11,10,.6)"; x.fillRect(0, 0, W, H); x.textAlign = "center";
+      x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 22;
+      let y = 760 + (1 - aF) * 30;
+      if (I.logo) { const k = Math.min(540 / I.logo.naturalWidth, 210 / I.logo.naturalHeight), w = I.logo.naturalWidth * k, h = I.logo.naturalHeight * k; x.drawImage(I.logo, 540 - w / 2, y - h, w, h); y += 40; }
+      else { x.font = "700 66px Poppins, sans-serif"; x.fillStyle = "#FFFFFF"; lineasReel(x, I.titulo, 920, 2).forEach((l, i) => { if (i) y += 78; x.fillText(l, 540, y); }); y += 30; }
+      if (I.cierre) { x.font = "600 58px Poppins, sans-serif"; x.fillStyle = "#FFFFFF"; lineasReel(x, I.cierre, 920, 2).forEach((l) => { y += 74; x.fillText(l, 540, y); }); }
+      x.shadowBlur = 0;
+      if (I.link) { x.font = "600 38px Poppins, sans-serif"; const w = Math.min(980, x.measureText(I.link).width + 76); y += 48; x.fillStyle = I.acento; cajaReel(x, 540 - w / 2, y, w, 80, 40); x.fill(); x.fillStyle = I.tinta; x.fillText(I.link, 540, y + 53, 920); y += 80; }
+      if (I.prueba) { x.font = "500 28px Poppins, sans-serif"; x.fillStyle = "rgba(255,255,255,.75)"; x.fillText("Hecho con Mozari", 540, Math.max(y + 96, 1420)); }
+      x.globalAlpha = 1; x.textAlign = "left";
+    }
+    // Cuenta de prueba: la marca chiquita todo el video (como en la foto 360)
+    if (I.prueba && aF < 1) { x.globalAlpha = 1 - aF; x.font = "500 26px Poppins, sans-serif"; x.textAlign = "right"; x.fillStyle = "rgba(255,255,255,.75)"; x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 8; x.fillText("Hecho con Mozari", 1010, 1520); }
+    x.restore();
+  }
+  async function letrasReel() { try { await Promise.all(["700 92px Poppins", "600 40px Poppins", "500 26px Poppins"].map((f) => document.fonts.load(f))); } catch (e) { /* sin las letras de la página */ } }
+  // La vista previa antes de crear: el primer cuadro de verdad (el planeta de la primera esfera con el nombre). La foto
+  // chica de la esfera se arma en un segundo; mientras, la miniatura.
+  let rlPosterN = 0;
+  async function posterReel() {
+    const n = ++rlPosterN, id = (RL.ids || [])[0];
+    await Promise.all([logoReel(), letrasReel()]);
+    const vivo = () => n === rlPosterN && !reelOcupado() && $("rl-lienzo");
+    const fondo = (img) => {
+      const x = $("rl-lienzo").getContext("2d"); x.fillStyle = "#0B0C0B"; x.fillRect(0, 0, 1080, 1920);
+      if (img && img.naturalWidth) { const k = Math.max(1080 / img.naturalWidth, 1920 / img.naturalHeight); x.drawImage(img, (1080 - img.naturalWidth * k) / 2, (1920 - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k); }
+      capasReel(x, 0, infoReel({ nombres: null }));
+    };
+    if (!id) { if (vivo()) fondo(null); return; }
+    const lista = RL.mini[id] && RL.mini[id].clave === huellaReel(id) + ":2048";
+    if (!lista) { const img = await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = thumbDe(id); }); if (!vivo()) return; fondo(img); }
+    if (!RL.planeta) { if (lista) { const img = await new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = thumbDe(id); }); if (vivo()) fondo(img); } return; }
+    const blob = await fotoReel(id, 2048, RL.mini).catch(() => null); if (!blob || !vivo()) return;
+    const glc = document.createElement("canvas"); glc.width = 1080; glc.height = 1920;
+    let M = null; try { M = motorReel(glc); } catch (e) { M = null; } if (!M) return;
+    try {
+      const t = M.textura(), bm = await createImageBitmap(blob); M.subir(t, bm); if (bm.close) bm.close();
+      M.pintar(t, planReel([id], 30, true).camara(0, 0));
+      if (!vivo()) return;
+      const x = $("rl-lienzo").getContext("2d"); x.drawImage(glc, 0, 0); capasReel(x, 0, infoReel({ nombres: null }));
+    } finally { M.cerrar(); }
+  }
+  function pasoReel(txt, av) {
+    RL.paso = txt; if (av !== undefined) RL.avance = av;
+    const p = $("rl-paso"), b = $("rl-avance"); if (p) p.textContent = txt; if (b) b.style.width = Math.round(RL.avance * 100) + "%";
+  }
+  async function bufferReel(ctx, url) { const r = await fetch(url); if (!r.ok) throw new Error("audio " + r.status); return await ctx.decodeAudioData(await r.arrayBuffer()); }
+  // La mezcla: la música entra suave, baja mientras habla la voz, vuelve y se va apagando al final
+  function sonidoReel(ac, salida, t0, D, bMus, bVoz) {
+    const fin = t0 + D;
+    if (bMus) {
+      const s = ac.createBufferSource(), gm = ac.createGain(), v = Math.max(0.05, Math.min(1, +((P().musica || {}).volumen ?? 0.6))), baja = bVoz ? v * 0.28 : v;
+      s.buffer = bMus; s.loop = true; s.connect(gm); gm.connect(salida);
+      gm.gain.setValueAtTime(0, t0); gm.gain.linearRampToValueAtTime(v, t0 + 0.5);
+      let vFin = v;
+      if (bVoz) {
+        gm.gain.setValueAtTime(v, t0 + 0.6); gm.gain.linearRampToValueAtTime(baja, t0 + RL_V0); vFin = baja;
+        const fv = t0 + RL_V0 + bVoz.duration; if (fv + 0.6 < fin - 1.8) { gm.gain.setValueAtTime(baja, fv); gm.gain.linearRampToValueAtTime(v, fv + 0.6); vFin = v; }
+      }
+      gm.gain.setValueAtTime(vFin, fin - 1.8); gm.gain.linearRampToValueAtTime(0, fin - 0.05);
+      s.start(t0); s.stop(fin);
+    }
+    if (bVoz) { const s = ac.createBufferSource(), gv = ac.createGain(); s.buffer = bVoz; s.connect(gv); gv.connect(salida); gv.gain.setValueAtTime(1, t0); gv.gain.setValueAtTime(1, fin - 0.6); gv.gain.linearRampToValueAtTime(0, fin - 0.1); s.start(t0 + RL_V0); s.stop(fin); }
+  }
+  // Lo que este navegador sabe hacer con WebCodecs: H.264 y AAC (u Opus). Sin eso, se graba en tiempo real.
+  async function codecsReel() {
+    if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame || !window.AudioData || !window.OfflineAudioContext) return null;
+    let video = null, audio = null;
+    for (const c of ["avc1.640028", "avc1.4d0028", "avc1.42e028"]) {
+      const cf = { codec: c, width: 1080, height: 1920, bitrate: 10000000, framerate: RL_FPS, avc: { format: "avc" } };
+      try { if ((await VideoEncoder.isConfigSupported(cf)).supported) { video = cf; break; } } catch (e) { /* no lo sabe hacer */ }
+    }
+    for (const [c, m] of [["mp4a.40.2", "aac"], ["opus", "opus"]]) {
+      const cf = { codec: c, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
+      try { if ((await AudioEncoder.isConfigSupported(cf)).supported) { audio = { cf, mux: m }; break; } } catch (e) { /* no lo sabe hacer */ }
+    }
+    return video && audio ? { video, audio } : null;
+  }
+  let rlMux = null;
+  const libMux = () => rlMux || (rlMux = new Promise((ok, mal) => {
+    if (window.Mp4Mux) return ok(window.Mp4Mux);
+    const s = document.createElement("script"); s.src = "/lib/mp4mux.js";
+    s.onload = () => (window.Mp4Mux ? ok(window.Mp4Mux) : mal(new Error("mux"))); s.onerror = () => { rlMux = null; mal(new Error("mux")); };
+    document.head.appendChild(s);
+  }));
+  function pintarReel() {
+    if (RL.tour !== TOUR) { soltarVideoReel(); Object.assign(RL, { tour: TOUR, ids: null, titulo: null, fotos: {}, mini: {}, error: "" }); }
+    const lista = escenasTour(), ocupado = reelOcupado(), vz = vozIdi("es") || vozIdi("en"), t = (toursNube || []).find((x) => x.id === TOUR) || {};
+    if (!RL.ids) RL.ids = lista.slice(0, 5).map((e) => e.id);
+    RL.ids = lista.map((e) => e.id).filter((id) => RL.ids.includes(id));
+    if (RL.titulo === null) RL.titulo = P().nombre || "";
+    const conVoz = RL.voz && !!vz;
+    let h = '<fieldset class="rl-campos"' + (ocupado ? " disabled" : "") + ">";
+    h += '<section class="comp-tarjeta"><h3>Esferas</h3><p>Elige cuáles salen. Cada una gira despacio, con sus lotes y rótulos, desde la vista con que abre en el tour.</p><div class="rl-esferas">' +
+      (lista.length ? lista.map((e) => { const n = RL.ids.indexOf(e.id); return '<label class="rl-esf"><input type="checkbox" data-rl-esf="' + esc(e.id) + '"' + (n >= 0 ? " checked" : "") + '><img src="' + esc(thumbDe(e.id)) + '" alt="" loading="lazy">' + (n >= 0 ? "<b>" + (n + 1) + "</b>" : "") + "<span>" + esc(nombreDe(e.id)) + "</span></label>"; }).join("") : '<p class="nota">Primero sube tus esferas en Panoramas.</p>') +
+      '</div><label class="fe-si"><input type="checkbox" data-rl-op="planeta"' + (RL.planeta ? " checked" : "") + "> Empezar y terminar en planeta</label>" +
+      '<p class="nota">Salen en el orden de Panoramas, hasta ' + RL_MAX + ".</p></section>";
+    h += '<section class="comp-tarjeta"><h3>Textos</h3>' +
+      '<label class="fe-campo">Nombre del desarrollo<input type="text" id="rl-titulo" maxlength="60" value="' + esc(RL.titulo) + '"></label>' +
+      '<label class="fe-campo">Arriba del nombre<input type="text" id="rl-sub" maxlength="40" value="' + esc(RL.sub) + '"></label>' +
+      '<label class="fe-campo">Al final<input type="text" id="rl-cierre" maxlength="60" value="' + esc(RL.cierre) + '"></label>' +
+      '<label class="fe-si"><input type="checkbox" data-rl-op="nombres"' + (RL.nombres ? " checked" : "") + "> El nombre de cada esfera</label>" +
+      '<p class="nota">' + (t.publicado ? "Al final sale " + (logoMarca() ? "tu logo" : "el nombre") + " y el link del tour: <b>" + esc(linkCortoReel()) + "</b>" : "Publica el tour para que al final salga su link.") + "</p></section>";
+    h += '<section class="comp-tarjeta"><h3>Sonido y duración</h3>' +
+      (musicaUrl ? '<label class="fe-si"><input type="checkbox" data-rl-op="musica"' + (RL.musica ? " checked" : "") + "> La música del tour</label>" : '<p class="nota">Sin música: súbela en Proyecto → Música.</p>') +
+      (vz ? '<label class="fe-si"><input type="checkbox" data-rl-op="voz"' + (RL.voz ? " checked" : "") + "> La voz del tour</label>" +
+        (vz.texto ? '<label class="fe-si"><input type="checkbox" data-rl-op="subtitulos"' + (RL.subtitulos ? " checked" : "") + (RL.voz ? "" : " disabled") + "> Subtítulos de la voz</label>" : "") : "") +
+      (conVoz ? '<p class="nota">Dura lo que dura la voz, más el cierre (hasta 90 s).</p>' : '<div class="estados" role="group" aria-label="Duración">' + [15, 30, 45].map((d) => '<button type="button" data-rl-dur="' + d + '" aria-pressed="' + (RL.dur === d) + '" style="--c:var(--mz-lima)">' + d + " s</button>").join("") + "</div>") +
+      "</section></fieldset>";
+    h += '<section class="comp-tarjeta" id="rl-accion">';
+    if (ocupado) h += "<h3>" + (RL.estado === "grabando" ? "Creando tu reel" : "Preparando tu reel") + '</h3><p id="rl-paso">' + esc(RL.paso) + '</p><div class="rl-barra"><i id="rl-avance" style="width:' + Math.round(RL.avance * 100) + '%"></i></div>' +
+      '<p class="nota">' + (RL.tiempoReal ? "Se graba en lo que dura el video. No cambies de pestaña mientras." : "Se arma cuadro por cuadro, parejo, aquí en tu compu.") + '</p><div class="rl-acc"><button type="button" class="btn-sec" data-rl="cancelar">Cancelar</button></div>';
+    else if (RL.estado === "hecho" && RL.video) h += '<h3>Tu reel está listo</h3><p>' + Math.round(RL.dura) + " s · " + (RL.peso / 1048576).toFixed(1) + " MB · " + RL.tipo.toUpperCase() + "</p>" +
+      '<div class="rl-acc"><a class="btn-prim" id="rl-descargar" href="' + RL.video + '" download="' + esc(nombreArchivoReel()) + '">Descargar video</a><button type="button" class="btn-sec" data-rl="crear">Crear de nuevo</button></div>' +
+      (RL.tipo === "webm" ? '<p class="nota">Este navegador lo guarda en WebM. Para subirlo a Instagram, créalo en Chrome, Edge o Safari actualizados: ahí sale en MP4.</p>' : '<p class="nota">Súbelo como reel a Instagram, Facebook o TikTok y pon el link del tour en la descripción.</p>');
+    else h += "<h3>Crear el reel</h3><p>Video vertical 1080 × 1920, listo para Instagram, Facebook y TikTok. Se hace aquí en tu compu y no gasta créditos.</p>" +
+      (RL.error ? '<p class="rl-error">' + esc(RL.error) + "</p>" : "") +
+      '<div class="rl-acc"><button type="button" class="btn-prim" data-rl="crear"' + (RL.ids.length ? "" : " disabled") + ">Crear reel</button><span class=\"nota\">" + RL.ids.length + " esfera" + (RL.ids.length === 1 ? "" : "s") + (conVoz ? " · con la voz" : " · " + RL.dur + " s") + "</span></div>";
+    h += "</section>";
+    $("rl-form").innerHTML = h;
+    const v = $("rl-video"), c = $("rl-lienzo");
+    if (RL.estado === "hecho" && RL.video) { if (v.getAttribute("src") !== RL.video) v.src = RL.video; v.hidden = false; c.hidden = true; }
+    else { if (!v.paused) v.pause(); v.hidden = true; c.hidden = false; if (!ocupado) posterReel(); }
+    $("rl-vista-nota").textContent = RL.estado === "hecho" && RL.video ? "Tu reel. Dale play para verlo con su sonido." : ocupado ? "Así va quedando." : "Así empieza tu reel.";
+    if (!toursNube) cargarToursNube().then(() => nav.sec + "/" + nav.sub === "publicar/reel" && !reelOcupado() && pintarReel());
+  }
+  $("rl-form").addEventListener("change", (ev) => {
+    const e = ev.target.closest("[data-rl-esf]");
+    if (e) {
+      const marcadas = [...$("rl-form").querySelectorAll("[data-rl-esf]:checked")].map((x) => x.dataset.rlEsf);
+      if (marcadas.length > RL_MAX) { e.checked = false; avisar("Hasta " + RL_MAX + " esferas por reel"); return; }
+      RL.ids = marcadas; pintarReel(); return;
+    }
+    const o = ev.target.closest("[data-rl-op]"); if (o) { RL[o.dataset.rlOp] = o.checked; if (o.dataset.rlOp === "nombres") posterReel(); else pintarReel(); }
+  });
+  let tPosterReel = null;
+  $("rl-form").addEventListener("input", (ev) => {
+    const k = { "rl-titulo": "titulo", "rl-sub": "sub", "rl-cierre": "cierre" }[ev.target.id]; if (!k) return;
+    RL[k] = ev.target.value; clearTimeout(tPosterReel); tPosterReel = setTimeout(posterReel, 150);
+  });
+  $("rl-form").addEventListener("click", (ev) => {
+    const d = ev.target.closest("[data-rl-dur]"); if (d) { RL.dur = +d.dataset.rlDur; pintarReel(); return; }
+    const b = ev.target.closest("[data-rl]"); if (!b) return;
+    if (b.dataset.rl === "crear") crearReel();
+    else if (b.dataset.rl === "cancelar") { RL.cancelar = true; pasoReel("Cancelando…"); }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && RL.estado === "grabando" && RL.tiempoReal) { RL.cancelar = true; RL.porPestana = true; } });
+  async function crearReel(op = {}) {
+    if (reelOcupado()) return;
+    const ids = (RL.ids || []).filter((id) => escena(id)).slice(0, RL_MAX);
+    if (!ids.length) { avisar("Elige al menos una esfera"); return; }
+    const malNavegador = "Este navegador no puede crear el reel. Usa Chrome, Edge o Safari actualizados.";
+    // La esfera se pinta 1.5 veces más grande y se achica al cuadro: orillas de lotes y rótulos limpios, sin dientes
+    let pruebaAncho = 0; try { pruebaAncho = +localStorage.getItem("mz-reel-ancho") || 0; } catch (e) { /* sin almacenamiento */ } // pruebas: fotos más chicas
+    const chica = !!op.chica || (navigator.deviceMemory && navigator.deviceMemory < 4) || (pruebaAncho && pruebaAncho <= 4096), SS = chica ? 1 : 1.5;
+    const glc = document.createElement("canvas"); glc.width = 1080 * SS; glc.height = 1920 * SS;
+    let M = null; try { M = motorReel(glc); } catch (e) { console.warn("Reel: sin motor", e); }
+    if (!M) { RL.error = malNavegador; pintarReel(); return; }
+    let forzar = ""; try { forzar = localStorage.getItem("mz-reel-modo") || ""; } catch (e) { /* sin almacenamiento */ } // pruebas: «tiempo-real»
+    const cod = forzar === "tiempo-real" ? null : await codecsReel();
+    if (!cod && (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream)) { M.cerrar(); RL.error = malNavegador; pintarReel(); return; }
+    // En tiempo real el sonido tiene que poder sonar: el AudioContext nace con el clic
+    let ctx = null; if (!cod) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; } }
+    soltarVideoReel(); Object.assign(RL, { cancelar: false, porPestana: false, tiempoReal: !cod, estado: "armando", avance: 0, paso: "Armando la esfera 1 de " + ids.length + "…", error: "" }); pintarReel();
+    let rec = null, pista = null, ve = null, ae = null, otraVez = false; const cancelado = () => Object.assign(new Error("cancelado"), { cancelado: true });
+    try {
+      // 1. La foto 2:1 de cada esfera, con sus lotes (se guarda para el siguiente reel mientras no cambie)
+      const ancho = Math.min(8192, M.max, chica ? 4096 : 8192, pruebaAncho || 8192);
+      const fotos = [];
+      for (let i = 0; i < ids.length; i++) {
+        if (RL.cancelar) throw cancelado();
+        pasoReel("Armando la esfera " + (i + 1) + " de " + ids.length + "…", (i / ids.length) * 0.3);
+        const b = await fotoReel(ids[i], ancho); if (b) fotos.push({ id: ids[i], blob: b });
+      }
+      if (RL.cancelar) throw cancelado();
+      if (!fotos.length) throw avisoReel("Las esferas aún no terminan de cargar. Espera unos segundos y vuelve a intentar.");
+      // 2. El sonido
+      pasoReel("Preparando el sonido…", 0.31);
+      const vz = RL.voz ? vozIdi("es") || vozIdi("en") : null, dec = ctx || new OfflineAudioContext(2, 1, 48000);
+      const [bMus, bVoz] = await Promise.all([RL.musica && musicaUrl ? bufferReel(dec, musicaUrl).catch(() => null) : null, vz ? bufferReel(dec, urlArchivo(vz.archivo)).catch(() => null) : null]);
+      if (vz && !bVoz) avisar("No se pudo leer la voz del tour: el reel va sin ella");
+      const N = fotos.length, D = Math.min(90, Math.max(bVoz ? RL_V0 + bVoz.duration + 0.8 + RL_FIN : RL.dur, 12, RL_FIN + N * 2.6));
+      let subs = [];
+      if (bVoz && RL.subtitulos && vz.texto) subs = subtitulosReel(vz.texto, bVoz);
+      await Promise.all([logoReel(), letrasReel()]);
+      const PL = planReel(fotos.map((f) => f.id), D, RL.planeta), I = infoReel({ D, N, seg: PL.seg, subs, nombres: RL.nombres && N > 1 ? fotos.map((f) => { const n = String(nombreDe(f.id) || "").trim(); return n.charAt(0).toUpperCase() + n.slice(1); }) : null });
+      // 3. Dos texturas: la que se ve y la que sigue (se carga mientras la otra gira)
+      const tex = [M.textura(), M.textura()], enSlot = [-1, -1], cargando = {};
+      const cargar = (i) => {
+        if (i >= N || enSlot[i % 2] === i) return Promise.resolve();
+        return cargando[i] || (cargando[i] = createImageBitmap(fotos[i].blob).then((bm) => { M.subir(tex[i % 2], bm); if (bm.close) bm.close(); enSlot[i % 2] = i; delete cargando[i]; }));
+      };
+      pasoReel("Cargando las esferas…", 0.33);
+      await cargar(0);
+      // El lienzo nuevo (el de la vista previa pudo tomar una miniatura de otro sitio y ya no se dejaría grabar)
+      const viejo = $("rl-lienzo"), lienzo = viejo.cloneNode(false); viejo.replaceWith(lienzo); lienzo.hidden = false;
+      const x = lienzo.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      const pinta = (j, t, alfa) => { if (enSlot[j % 2] !== j) return; M.pintar(tex[j % 2], PL.camara(j, t)); x.globalAlpha = alfa; x.drawImage(glc, 0, 0, 1080, 1920); x.globalAlpha = 1; };
+      const necesita = (t) => { const f = PL.fundido(t); return f.k < 1 ? [f.j - 1, f.j] : [f.j]; };
+      const cuadro = (t) => {
+        const f = PL.fundido(t);
+        x.fillStyle = "#000"; x.fillRect(0, 0, 1080, 1920);
+        if (f.k < 1) { pinta(f.j - 1, t, 1); pinta(f.j, t, f.k); } else pinta(f.j, t, 1);
+        capasReel(x, t, I);
+      };
+      const listoVideo = async (blob, tipo) => {
+        if (!blob.size) throw avisoReel("El navegador no guardó el video. Vuelve a intentar.");
+        Object.assign(RL, { estado: "hecho", video: URL.createObjectURL(blob), tipo, peso: blob.size, dura: D });
+        if (nav.sec + "/" + nav.sub !== "publicar/reel") avisar("Tu reel está listo: descárgalo en Publicar → Reel", 5000);
+      };
+      if (cod) {
+        // 4a. Cuadro por cuadro con WebCodecs: primero el sonido mezclado (sin tiempo real), luego cada cuadro
+        RL.estado = "grabando"; pintarReel(); pasoReel("Mezclando el sonido…", 0.35);
+        const Mx = await libMux();
+        const mux = new Mx.Muxer({ target: new Mx.ArrayBufferTarget(), video: { codec: "avc", width: 1080, height: 1920, frameRate: RL_FPS }, audio: { codec: cod.audio.mux, numberOfChannels: 2, sampleRate: 48000 }, fastStart: "in-memory", firstTimestampBehavior: "offset" });
+        let fallo = null;
+        const oc = new OfflineAudioContext(2, Math.ceil(D * 48000), 48000); sonidoReel(oc, oc.destination, 0, D, bMus, bVoz);
+        const mezcla = await oc.startRendering();
+        ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: (e) => (fallo = e) }); ae.configure(cod.audio.cf);
+        const L0 = mezcla.getChannelData(0), L1 = mezcla.getChannelData(1), PASO = 4800;
+        for (let i = 0; i < mezcla.length; i += PASO) {
+          const k = Math.min(PASO, mezcla.length - i), datos = new Float32Array(k * 2); datos.set(L0.subarray(i, i + k), 0); datos.set(L1.subarray(i, i + k), k);
+          const ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: k, numberOfChannels: 2, timestamp: Math.round((i / 48000) * 1e6), data: datos }); ae.encode(ad); ad.close();
+        }
+        await ae.flush(); ae.close(); ae = null;
+        if (fallo) throw fallo;
+        ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (fallo = e) }); ve.configure(cod.video);
+        const F = Math.round(D * RL_FPS), us = 1e6 / RL_FPS;
+        for (let f = 0; f < F; f++) {
+          if (RL.cancelar) throw cancelado();
+          if (fallo) throw fallo;
+          const t = f / RL_FPS;
+          for (const j of necesita(t)) if (enSlot[j % 2] !== j) await cargar(j);
+          cuadro(t);
+          const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * us), duration: Math.round(us) }); ve.encode(vf, { keyFrame: f % (RL_FPS * 2) === 0 }); vf.close();
+          // la que sigue se empieza a cargar en cuanto la anterior ya no se ve
+          const fj = PL.fundido(t); if (fj.k >= 1 && fj.j + 1 < N) cargar(fj.j + 1).catch(() => {});
+          while (ve.encodeQueueSize > 4) await cederFoto();
+          if (f % 5 === 0) { pasoReel(Math.round((f / F) * 100) + "%", 0.36 + 0.62 * (f / F)); await (document.hidden ? cederFoto() : new Promise((ok) => requestAnimationFrame(() => ok()))); }
+        }
+        await ve.flush(); ve.close(); ve = null;
+        if (fallo) throw fallo;
+        pasoReel("Guardando el video…", 0.99);
+        mux.finalize();
+        await listoVideo(new Blob([mux.target.buffer], { type: "video/mp4" }), "mp4");
+      } else {
+        // 4b. Sin WebCodecs: se graba el lienzo en tiempo real (MediaRecorder), con el sonido sonando aquí
+        for (let j = 0; j < Math.min(2, N); j++) await cargar(j);
+        pista = lienzo.captureStream(RL_FPS);
+        let master = null;
+        if (ctx) { if (ctx.state === "suspended") await ctx.resume().catch(() => {}); if (ctx.state !== "running") { ctx.close().catch(() => {}); ctx = null; } } // sin permiso para sonar: va sin sonido
+        if (ctx) {
+          const dest = ctx.createMediaStreamDestination(); master = ctx.createGain(); master.connect(dest); master.connect(ctx.destination);
+          dest.stream.getAudioTracks().forEach((tr) => pista.addTrack(tr));
+        }
+        const tipo = TIPOS_REEL.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || "";
+        rec = new MediaRecorder(pista, Object.assign({ videoBitsPerSecond: 12000000, audioBitsPerSecond: 160000 }, tipo ? { mimeType: tipo } : {}));
+        const trozos = []; rec.ondataavailable = (e) => { if (e.data && e.data.size) trozos.push(e.data); };
+        const parado = new Promise((ok) => (rec.onstop = ok));
+        cuadro(0); RL.estado = "grabando"; pintarReel(); pasoReel("0 de " + Math.round(D) + " s", 0);
+        rec.start(500);
+        const reloj = () => (ctx ? ctx.currentTime : performance.now() / 1000), t0 = reloj() + 0.25;
+        if (ctx) sonidoReel(ctx, master, t0, D, bMus, bVoz);
+        await new Promise((ok, mal) => {
+          let ultimo = -1;
+          const vuelta = () => {
+            if (RL.cancelar) { mal(cancelado()); return; }
+            const t = reloj() - t0;
+            cuadro(Math.max(0, Math.min(D, t)));
+            const fj = PL.fundido(Math.max(0, t)); if (fj.k >= 1 && fj.j + 1 < N) cargar(fj.j + 1).catch(() => {});
+            const sg = Math.floor(Math.max(0, t)); if (sg !== ultimo) { ultimo = sg; pasoReel(Math.min(Math.round(D), sg) + " de " + Math.round(D) + " s", Math.max(0, Math.min(1, t / D))); }
+            if (t >= D) { ok(); return; }
+            requestAnimationFrame(vuelta);
+          };
+          requestAnimationFrame(vuelta);
+        });
+        await new Promise((ok) => setTimeout(ok, 250));
+        rec.stop(); await parado; rec = null;
+        const bt = (tipo || (trozos[0] && trozos[0].type) || "video/webm").split(";")[0];
+        await listoVideo(new Blob(trozos, { type: bt }), /mp4/.test(bt) ? "mp4" : "webm");
+      }
+    } catch (e) {
+      if (!(e && e.cancelado)) console.warn("Reel:", e);
+      // A una compu con poca memoria de video no le caben las fotos grandes: se intenta una vez más con fotos a la mitad
+      otraVez = !(e && (e.cancelado || e.aviso)) && !chica;
+      Object.assign(RL, { estado: "listo", error: e && e.cancelado ? (RL.porPestana ? "Se detuvo porque la pestaña quedó atrás. Vuelve a crearlo sin cambiar de pestaña." : "") : e && e.aviso ? e.message : "No se pudo crear el reel. Vuelve a intentar." });
+    } finally {
+      for (const en of [ve, ae]) if (en && en.state !== "closed") { try { en.close(); } catch (e) { /* ya cerró */ } }
+      if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) { /* ya paró */ } }
+      if (pista) pista.getTracks().forEach((tr) => tr.stop());
+      if (ctx) ctx.close().catch(() => {});
+      M.cerrar();
+      RL.cancelar = false;
+      if (otraVez) RL.error = "";
+      if (nav.sec + "/" + nav.sub === "publicar/reel" && !otraVez) pintarReel();
+    }
+    if (otraVez) return crearReel({ chica: true });
+  }
+  /* solo-estudio:fin */
   // La marca va en un plano de frente a la cámara (proyección rectilínea): en el visor 360 se ve derecha, sin deformarse.
   // Mide unos 13° de ancho, centrada en la vista con que abre la foto (centro de la imagen) y 18° abajo del horizonte (se ve aunque el visor abra con poco campo de vista).
   function marcaFoto360(ox, W, H) {
@@ -15206,6 +15874,7 @@ void main(){
     rejilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
     abajo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg>',
+    asesor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.8 7L3 20.5 4.5 15.6A8 8 0 1 1 20 12z"/><path d="M12 8.2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z" fill="currentColor"/></svg>',
     limpiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     mostrar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.6 6.6C3.9 8.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.8 0 3.3-.5 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -15233,7 +15902,7 @@ void main(){
         '<div class="c-ctrl">' + c.cta("c-cta") + c.botones("") + '<button class="c-menu-btn" data-sk="cajon">' + ICO_SK.rejilla + "<span>Panoramas</span></button>" + c.cerrar("") + "</div></div>" +
         '<div class="c-titulo">' + (c.sk.extra.numero ? '<span class="c-indice" data-txt="indice"></span>' : "") + '<h2 data-txt="nombre"></h2>' + (c.sk.botones.piloto ? '<span class="sk-pil" data-piloto hidden><i></i>Piloto automático</span>' : "") + "</div>" +
         '<div class="c-flechas"><button class="sk-btn" data-sk="prev" aria-label="Panorama anterior">' + ICO_SK.prev + '</button><button class="sk-btn" data-sk="next" aria-label="Panorama siguiente">' + ICO_SK.next + "</button></div>" +
-        (c.fino && c.vertical ? c.cta("c-cta-v") : "") +
+        (c.fino && c.vertical ? c.cta("c-cta-v") : c.vertical ? c.asesor("c-asesor-solo") : "") +
         '<aside class="c-cajon sk-panel" data-cajon hidden><header>Panoramas<button class="sk-btn" data-sk="cajon" aria-label="Cerrar panoramas">' + ICO_SK.cerrar + "</button></header>" +
         '<div class="c-lista">' + c.escenas.map((e, i) => '<button class="c-item" data-ir="' + e.id + '"><img src="' + thumbDe(e.id) + '" alt=""><span class="t"><small>' + String(i + 1).padStart(2, "0") + "</small>" + esc(e.nombre) + "</span></button>").join("") + "</div></aside>",
     },
@@ -15319,7 +15988,9 @@ void main(){
       logo: sk.logo.tipo === "propio" && sk.logo.img ? '<span class="sk-logo"><img src="' + esc(urlArchivo(sk.logo.img)) + '" alt=""></span>' : sk.logo.tipo === "mozari" ? '<span class="sk-logo"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg></span>' : "",
       botones: (cls) => (sk.botones.musica && o.hayMusica ? btn("musica", "Silenciar música", cls) : "") + (sk.botones.zoom && !vertical ? btn("menos", "Alejar", cls) + btn("mas", "Acercar", cls) : "") + (sk.botones.limpiar ? btn("limpiar", "Ocultar puntos y lotes", cls) : "") + (sk.botones.pantalla ? btn("pantalla", "Pantalla completa", cls) : ""),
       cerrar: (cls) => (o.cerrable ? btn("cerrar", "Cerrar vista previa", cls) : ""),
-      cta: (cls) => c.contacto(cls) + c.pdf(cls),
+      cta: (cls) => c.contacto(cls) + c.asesor(cls) + c.pdf(cls),
+      // Asesor con IA (Laboratorio «asesor-ia»): junto al de contacto, con la misma forma que el de PDF (en celular, solo el ícono)
+      asesor: (cls) => (conAsesor() ? '<button type="button" class="sk-cta sk-pdf sk-asesor ' + cls + '" data-asesor aria-label="Pregunta al asesor">' + ICO_SK.asesor + '<span class="t">Pregunta al asesor</span></button>' : ""),
       pdf: (cls) => {
         const d = sk.pdf || {};
         if (!conPdf() || !d.mostrar || !d.archivo) return "";
@@ -15363,6 +16034,7 @@ void main(){
     const irRel = (d) => { if (!actualId || !o.motor()) return; const i = ids.indexOf(actualId); o.motor().mostrar(ids[(i + d + ids.length) % ids.length]); };
     ui.onclick = (ev) => {
       if (ev.target.closest("[data-piloto]") && o.alPiloto) { o.alPiloto(); return; }
+      if (ev.target.closest("[data-asesor]")) { abrirAsesor(); return; }
       const it = ev.target.closest("[data-ir]");
       if (it && o.motor()) { o.motor().mostrar(it.dataset.ir); const caj = ui.querySelector("[data-cajon]"); if (caj) caj.hidden = true; ui.querySelectorAll('[data-sk="cajon"]').forEach((b) => b.setAttribute("aria-expanded", "false")); ui.classList.remove("abierto"); return; }
       const bt = ev.target.closest("[data-sk]");
@@ -15968,6 +16640,68 @@ void main(){
       ((cta.mostrar || vd) && enlace && e.id !== "vendido" ? '<a class="ficha-cta" href="' + esc(enlace) + '" target="_blank" rel="noopener" style="background:' + est.skin.acento + ";color:" + textoSobre(est.skin.acento) + '">' + esc(cta.texto || "Me interesa") + "</a>" : "") +
       "</div>";
   }
+  // =================== ASESOR CON IA (Laboratorio «asesor-ia», pedido de Amar 27 nov 2026) ===================
+  // Un chat que contesta al cliente con los lotes del tour y lo que el dueño le escribió. Lo contesta Mozari (/a/<tour>)
+  // con Claude y lo paga el dueño con sus créditos de IA. Cuando quiere visitar o apartar, lo manda al WhatsApp: el del
+  // vendedor de su link (Laboratorio «vendedores-tour») o el del tour, con lo que quiere ya escrito.
+  const conAsesor = () => !!(SK().asesor && SK().asesor.mostrar) && (MODO === "tour" ? P().asesorIA === true && !document.body.dataset.exportado : MODO === "nube" && enLab("asesor-ia"));
+  const AS = { msgs: [], vista: [], ocupado: false, s: "" };
+  const ICO_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.7-.2 1.3z"/></svg>';
+  function idConversacion() {
+    const nuevo = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36), k = "mz-asesor-" + (location.pathname.split("/").filter(Boolean)[0] || "tour");
+    try { let v = sessionStorage.getItem(k); if (!/^[a-z0-9]{8,40}$/.test(v || "")) { v = nuevo(); sessionStorage.setItem(k, v); } return v; } catch (e) { return AS.s || (AS.s = nuevo()); }
+  }
+  const urlAsesor = () => location.protocol + "//" + location.host.replace(/^tours\./, "").replace(/^mozari-tours\./, "mozari-estudio.").replace(/^(localhost|127\.0\.0\.1):8788$/, "$1:8787") + "/a/" + location.pathname.split("/").filter(Boolean)[0];
+  // El WhatsApp a donde pasa al cliente: su vendedor, o el del botón de contacto, o el de la landing
+  function waAsesor(resumen) {
+    const proy = String(P().nombre || "").trim(), txt = "vengo del asesor del tour" + (proy ? " de " + proy : "") + ". " + String(resumen || "Quiero más información").trim().replace(/\.?$/, ".");
+    const v = vendedorTour(); if (v) return "https://wa.me/" + numeroWA(v) + "?text=" + encodeURIComponent("Hola " + nombreCortoVend(v) + ", " + txt);
+    const en = enlaceCta(SK().cta && SK().cta.enlace), m = /^https:\/\/(?:api\.)?wa\.me\/(\d{7,15})|^https:\/\/api\.whatsapp\.com\/send\/?\?phone=(\d{7,15})/.exec(en || "");
+    const lc = P().landing && P().landing.contacto, num = m ? m[1] || m[2] : lc ? numeroWA(lc) : "";
+    return num ? "https://wa.me/" + num + "?text=" + encodeURIComponent("Hola, " + txt) : en || "";
+  }
+  function pintarAsesor(escribiendo) {
+    const l = $("as-lista"); if (!l) return;
+    l.innerHTML = AS.vista.map((m) => '<div class="as-m ' + m.r + '">' + esc(m.t) + "</div>" + (m.wa !== undefined && waAsesor(m.wa) ? '<a class="as-wa" href="' + esc(waAsesor(m.wa)) + '" target="_blank" rel="noopener">' + ICO_WA + "Escribir por WhatsApp</a>" : "")).join("") +
+      (escribiendo ? '<div class="as-m a"><span class="as-escribe" aria-label="Escribiendo"><i></i><i></i><i></i></span></div>' : "");
+    l.scrollTop = l.scrollHeight;
+    const sug = $("as-sug"); if (sug) sug.hidden = AS.msgs.length > 0;
+    const b = $("as-form") && $("as-form").querySelector("button"); if (b) b.disabled = AS.ocupado;
+  }
+  function abrirAsesor() {
+    if (MODO !== "tour") { avisar("El asesor contesta en tu tour publicado: publícalo y pruébalo ahí."); return; }
+    let caja = $("asesor");
+    if (!caja) {
+      const a = SK().asesor || {}, nombre = String(a.nombre || "").trim(), acento = SK().acento || "#FFFFFF", T = terminos();
+      caja = document.createElement("div"); caja.id = "asesor"; caja.className = "asesor";
+      caja.style.setProperty("--as-acento", acento); caja.style.setProperty("--as-sobre", textoSobre(acento));
+      caja.innerHTML = '<div class="as-caja" role="dialog" aria-label="Asesor"><div class="as-cab"><span class="as-ico">' + ICO_SK.asesor + "</span><div><b>" + esc(nombre || "Asesor") + "</b><small>Asesor con IA · " + esc(P().nombre || "") + '</small></div><button type="button" class="as-x" aria-label="Cerrar">×</button></div>' +
+        '<div class="as-lista" id="as-lista" aria-live="polite"></div>' +
+        '<div class="as-sug" id="as-sug">' + ["¿Qué " + plural(T.lote).toLowerCase() + " hay disponibles?", "¿Cuánto cuestan?", "Quiero agendar una visita"].map((t) => '<button type="button">' + esc(t) + "</button>").join("") + "</div>" +
+        '<form class="as-form" id="as-form"><input id="as-txt" maxlength="500" placeholder="Escribe tu pregunta…" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5l.9 6.8L15 12 3.9 13.7z"/></svg></button></form>' +
+        '<p class="as-pie">Contesta una IA con la información del desarrollo. Confirma los detalles con un asesor.</p></div>';
+      document.body.appendChild(caja);
+      AS.vista.push({ r: "a", t: "Hola, soy " + (nombre || "el asesor") + (P().nombre ? " de " + P().nombre : "") + ". Pregúntame por los " + plural(T.lote).toLowerCase() + " disponibles, los precios o cómo visitarlo." });
+      caja.addEventListener("click", (ev) => {
+        if (ev.target.closest(".as-x")) { caja.hidden = true; return; }
+        const s = ev.target.closest(".as-sug button"); if (s) preguntarAsesor(s.textContent);
+      });
+      caja.querySelector("#as-form").addEventListener("submit", (ev) => { ev.preventDefault(); const i = $("as-txt"); const t = i.value.trim(); if (t) { i.value = ""; preguntarAsesor(t); } });
+    }
+    caja.hidden = false; pintarAsesor(AS.ocupado);
+    if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => $("as-txt") && $("as-txt").focus(), 50);
+  }
+  async function preguntarAsesor(t) {
+    if (AS.ocupado || !String(t || "").trim()) return;
+    AS.ocupado = true; AS.msgs.push({ r: "u", t: String(t).trim().slice(0, 500) }); AS.vista.push({ r: "u", t: String(t).trim().slice(0, 500) }); pintarAsesor(true);
+    const r = await fetch(urlAsesor(), { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ s: idConversacion(), m: AS.msgs }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    AS.ocupado = false;
+    if (r && r.ok && d.r) { AS.msgs.push({ r: "a", t: d.r }); AS.vista.push(Object.assign({ r: "a", t: d.r }, d.wa || d.fin ? { wa: d.wa || "" } : {})); }
+    else if (r && r.ok && d.sinCreditos) AS.vista.push({ r: "a", t: "Ahorita no puedo contestar por aquí. Escríbenos por WhatsApp y te atiende una persona.", wa: "" });
+    else { AS.msgs.pop(); AS.vista.push({ r: "a", t: "No pude contestar. Revisa tu internet e inténtalo otra vez." }); }
+    pintarAsesor(false);
+  }
   // =================== ESTADÍSTICAS (lado del tour publicado) ===================
   // Un resumen anónimo por visita, mandado al salir: sin cookies ni datos personales.
   const STATS = MODO === "tour" && P().estadisticas && !document.body.dataset.exportado ? {
@@ -16001,7 +16735,7 @@ void main(){
     };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") enviar(); });
     window.addEventListener("pagehide", enviar);
-    document.addEventListener("click", (ev) => { if (ev.target.closest(".sk-cta, .ficha-cta, .fd-cta")) STATS.contacto++; }, true);
+    document.addEventListener("click", (ev) => { if (ev.target.closest(".sk-cta:not(.sk-asesor), .ficha-cta, .fd-cta, .as-wa")) STATS.contacto++; }, true);
   }
   // =================== AVISO SI SE CAE (lado del tour publicado) ===================
   // Mientras el tour está en pantalla deja una marca en el celular (cada 5 s) y la quita al cerrarse bien.
@@ -16343,6 +17077,12 @@ void main(){
       campo("Esquinas", '<div class="rango"><input type="range" data-sk-k="radio" min="0" max="24" step="1" value="' + sk.radio + '" aria-label="Redondeo de esquinas"><span class="valor" id="sk-radio-v">' + sk.radio + " px</span></div>") + "</div>" +
       '<div class="grupo"><b>Contacto</b>' + tgl("cta.mostrar", sk.cta.mostrar, "Botón de contacto") +
       (sk.cta.mostrar ? campo("Texto", '<input type="text" data-sk-k="cta.texto" maxlength="28" value="' + esc(sk.cta.texto) + '">') + campo("Enlace", '<input type="url" data-sk-k="cta.enlace" placeholder="https://wa.me/52…" value="' + esc(sk.cta.enlace) + '">') + '<p class="nota">WhatsApp, formulario o página del desarrollo. Se abre en otra pestaña. Sin enlace, el botón no sale en el tour publicado.</p>' : "") + "</div>" +
+      // Asesor con IA (Laboratorio «asesor-ia»): lo que el dueño le cuenta a su asesor; los lotes los lee solo
+      (enLab("asesor-ia") ? '<div class="grupo" id="sk-asesor-grupo"><b>Asesor con IA</b>' + tgl("asesor.mostrar", sk.asesor.mostrar, "Asesor con IA en el tour") +
+        (sk.asesor.mostrar ? campo("Nombre", '<input type="text" data-sk-k="asesor.nombre" maxlength="30" placeholder="Asesor" value="' + esc(sk.asesor.nombre || "") + '">') +
+          '<label class="fe-campo">Lo que debe saber<textarea class="entrada" rows="6" data-sk-k="asesor.info" maxlength="2500" placeholder="Ej. Enganche desde 10% y mensualidades a 12, 24 y 36 meses sin intereses. Apartas con $5,000. Está a 10 minutos de León por el bulevar. Visitas los sábados de 10 a 2.">' + esc(sk.asesor.info || "") + "</textarea></label>" +
+          '<p class="nota">Ya conoce tus ' + esc(plural(terminos().lote).toLowerCase()) + ": su estado, precio y superficie. Contesta solo con eso y con lo que escribas aquí. Cuando alguien quiere visitar o apartar, lo manda a tu WhatsApp (o al de su vendedor). " +
+          (PLAN && PLAN.marca && !NUBE.admin ? "<b>Sale en el tour con licencia Pro o Desarrollos.</b>" : "Cada conversación usa 1 crédito de IA de tu cuenta.") + " Se ve al volver a publicar.</p>" : "") + "</div>" : "") +
       (enLab("descarga-pdf") ? '<div class="grupo" id="sk-pdf-grupo"><b>Descargar PDF</b>' + tgl("pdf.mostrar", sk.pdf.mostrar, "Botón para descargar un PDF") +
         (sk.pdf.mostrar ? campo("Texto", '<input type="text" data-sk-k="pdf.texto" maxlength="28" placeholder="Descargar plano" value="' + esc(sk.pdf.texto) + '">') +
           '<div class="pdf-fila">' + (sk.pdf.archivo ? '<span class="pdf-nombre" title="' + esc(sk.pdf.nombre || "") + '">' + ICO_SK.descargar + esc(sk.pdf.nombre || "Tu PDF") + "</span>" : "") +
@@ -16616,11 +17356,25 @@ void main(){
   // Cuántas voces puede crear todavía este tour este mes (null: sin límite, el dueño)
   const vzQuedan = () => { const S = vzEstado; return !S || S.porTour === null || S.porTour === undefined ? null : Math.max(0, S.porTour - ((VZ && VZ.idioma === "en" ? S.creadasEn : S.creadas) || 0)); };
   const vzSinPlan = () => { const S = vzEstado; return !!S && !S.tope && S.tope !== null && S.tope !== undefined; };
+  // Créditos de IA (Laboratorio «creditos-ia», pedido de Amar 27 nov 2026: «que yo no pague nada nunca, sino que tengan
+  // un límite de uso y si quieren usar más que paguen más»). Las letras del mes se ven como créditos (1 = 100 letras);
+  // lo que pase del mes, o del límite de voces del tour, sale de los créditos que la cuenta compró (no vencen).
+  const vzCreditos = () => !!(vzEstado && vzEstado.comprar && vzEstado.credito);
+  const vzComprados = () => Math.max(0, +(vzEstado && vzEstado.comprados) || 0);
+  const vzCred = (letras) => Math.ceil(Math.max(0, letras) / ((vzEstado && vzEstado.credito) || 100));
+  function vzSaldoCreditos() {
+    const S = vzEstado, n = Math.max(1, VZ.texto.trim().length), c = vzComprados(), q = vzQuedan(), resto = Math.max(0, S.tope - S.usadas);
+    const delMes = "Créditos de IA: te quedan " + vzCred(resto) + " de " + vzCred(S.tope) + " este mes" + (c ? " y " + c + " comprados" : "") + ".";
+    if (q === 0) { const pide = vzCred(n); return "Este tour ya creó sus " + S.porTour + " voces " + (VZ.idioma === "en" ? "en inglés " : "") + "de este mes. " + (c >= pide ? "Esta voz usa " + pide + " de tus créditos comprados." : "Para crear otra, compra créditos de IA o sube tu propio audio."); }
+    if (resto < n) { const pide = vzCred(n - resto); return delMes + " " + (c >= pide ? "Esta voz usa " + pide + " de tus créditos comprados." : "No te alcanzan: compra créditos de IA o sube tu propio audio."); }
+    return delMes + " Esta voz usa " + vzCred(n) + ". Oye las muestras con ▶: no gastan.";
+  }
   function vzSaldo() {
     const S = vzEstado; if (!S) return "";
     if (S.fallo) return "No se pudieron cargar las voces. Cierra y vuelve a abrir.";
     if (!S.activo) return "Las voces aún no están conectadas." + (NUBE.admin ? " Pega la llave de ElevenLabs y elige las voces en Panel de dueño → Laboratorio." : " Mientras, puedes subir tu propio audio.");
     if (vzSinPlan()) return "Las voces de Mozari vienen con las licencias Pro y Desarrollos. Mientras, puedes subir tu propio audio.";
+    if (vzCreditos()) return vzSaldoCreditos();
     const q = vzQuedan();
     if (q === 0) return "Este tour ya creó sus " + S.porTour + " voces " + (VZ.idioma === "en" ? "en inglés " : "") + "de este mes. Puedes subir tu propio audio; el día 1 puedes crear otra.";
     if (S.tope !== null && S.tope !== undefined && S.tope - S.usadas < VZ.texto.trim().length) return "No te alcanzan las letras de voz de este mes (te quedan " + Math.max(0, S.tope - S.usadas).toLocaleString("es-MX") + "). Acorta el texto o sube tu propio audio.";
@@ -16629,7 +17383,7 @@ void main(){
   // La ventana: 1) música, 2) voz, 3) cómo suena en el tour
   function pintarCrearVoz() {
     const d = $("dlg-voz"); if (!VZ) return;
-    const S = vzEstado, max = (S && S.max) || 1200, en = VZ.idioma === "en", g = vozDeIdioma(VZ.idioma), vol = P().musica.volumen, vs = vocesVZ(), sinVoz = !S || !S.activo || vzSinPlan() || vzQuedan() === 0 || !vs.length;
+    const S = vzEstado, max = (S && S.max) || 1200, en = VZ.idioma === "en", g = vozDeIdioma(VZ.idioma), vol = P().musica.volumen, vs = vocesVZ(), sinVoz = !S || !S.activo || vzSinPlan() || (vzQuedan() === 0 && !vzComprados()) || !vs.length;
     const dos = vozIdiomas() && (!S || S.idiomas !== false);
     const play = (que, hay) => '<button type="button" class="play" data-son="' + que + '"' + (hay ? "" : " disabled") + ' aria-label="' + (vzSonando === que ? "Pausar" : "Escuchar") + '">' + (vzSonando === que ? ICO_PAUSA : ICO_PLAY) + "</button>";
     const audios = "audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,.mp3,.m4a,.wav";
@@ -16647,7 +17401,8 @@ void main(){
         (v.muestra ? '<button type="button" class="mini" data-vz-muestra="' + esc(v.id) + '" aria-label="Escuchar a ' + esc(v.nombre) + '">' + (vzSonando === v.id ? "❚❚" : "▶") + "</button>" : "") + "</label>").join("") + "</div>" : S ? (en && S.activo ? '<p class="nota">Todavía no hay voces en inglés. Mientras, puedes subir tu propio audio en inglés.</p>' : "") : '<p class="nota">Cargando las voces…</p>') +
       (VZ.error ? '<p class="ub-error" id="vz-error" role="alert">' + esc(VZ.error) + "</p>" : "") +
       (VZ.listo ? '<div class="vz-listo" id="vz-listo"><b>Listo: ya es la voz ' + (en ? "en inglés " : "") + 'de tu tour.</b><span class="nota">Tócale a «Escuchar cómo queda», aquí abajo.</span></div>' : "") +
-      '<div class="ub-acc"><button type="button" class="btn-prim" data-vz="audio"' + (VZ.ocupado || sinVoz ? " disabled" : "") + ">" + (VZ.ocupado === "audio" ? "Creando la voz…" : g ? "Crear otra voz" : "Crear la voz") + '</button><label class="btn-sec" for="son-voz-archivo">Subir mi audio</label><input type="file" id="son-voz-archivo" accept="' + audios + '" hidden><span class="nota" id="vz-saldo">' + esc(vzSaldo()) + "</span></div></section>" +
+      '<div class="ub-acc"><button type="button" class="btn-prim" data-vz="audio"' + (VZ.ocupado || sinVoz ? " disabled" : "") + ">" + (VZ.ocupado === "audio" ? "Creando la voz…" : g ? "Crear otra voz" : "Crear la voz") + '</button><label class="btn-sec" for="son-voz-archivo">Subir mi audio</label><input type="file" id="son-voz-archivo" accept="' + audios + '" hidden><span class="nota" id="vz-saldo">' + esc(vzSaldo()) + "</span>" +
+        (vzCreditos() ? '<button type="button" class="btn-sec" id="vz-comprar" data-comprar="creditos">Comprar créditos</button>' : "") + "</div></section>" +
       '<section class="son-bloque" id="son-mezcla"><b class="son-t"><i>3</i>Así suena en tu tour</b>' +
       '<div class="voz-fila"><button type="button" class="btn-sec" data-son="mezcla"' + (musica || g ? "" : " disabled") + ">" + (vzSonando === "mezcla" ? "❚❚ Detener" : "▶ Escuchar cómo queda") + '</button><span class="nota">La música baja sola mientras la voz habla.</span></div>' +
       '<div class="son-ops"><label><input type="checkbox" class="toggle" data-son-op="repetir"' + (P().musica.repetir ? " checked" : "") + '>Repetir la música al terminar</label>' +
@@ -16686,7 +17441,7 @@ void main(){
     if (VZ !== turno) return;
     ponerVozIdioma(idi, { archivo: d.ruta, nombre: "Voz de " + (d.voz || "Mozari"), peso: d.peso || 0, duracion: duracion || vzSeg(texto), texto, ia: { voz: VZ.voz } });
     guardar();
-    if (vzEstado) { vzEstado.usadas = d.usadas || vzEstado.usadas; if (typeof d.creadas === "number") vzEstado[idi === "en" ? "creadasEn" : "creadas"] = d.creadas; }
+    if (vzEstado) { vzEstado.usadas = d.usadas || vzEstado.usadas; if (typeof d.creadas === "number") vzEstado[idi === "en" ? "creadasEn" : "creadas"] = d.creadas; if (typeof d.comprados === "number") vzEstado.comprados = d.comprados; }
     VZ.ocupado = ""; VZ.listo = d.ruta; pintarCrearVoz();
     const l = $("vz-listo"); if (l) l.scrollIntoView({ block: "nearest" });
   }
@@ -16755,6 +17510,38 @@ void main(){
     svg.innerHTML = h;
   }
   // Mini tutorial: subes tu canción, escribes lo que dice la voz y el tour suena con las dos
+  // Asesor con IA: en el tour se toca «Pregunta al asesor», contesta con los lotes y pasa al WhatsApp
+  function animAsesor(svg, t) {
+    let h = '<rect width="360" height="200" fill="#1a2014"/><rect x="0" y="0" width="360" height="96" fill="#7FA9C9"/><path d="M0 96 Q180 80 360 98 V200 H0Z" fill="#6A8F4E"/>';
+    h += BTN_G(20, 164, 104, "Pregunta al asesor", t < 0.9 ? "rgba(17,17,17,.75)" : "#2a2a2a", "#fff", "rgba(255,255,255,.35)");
+    if (t < 0.9) h += CURSOR_G(80, 176);
+    if (t >= 0.9) {
+      const u = sv((t - 0.9) / 0.4);
+      h += '<g opacity="' + u.toFixed(2) + '"><rect x="170" y="14" width="176" height="172" rx="14" fill="#121212" stroke="rgba(255,255,255,.15)"/><circle cx="188" cy="32" r="9" fill="#D5FF40"/><text x="203" y="36" fill="#fff" font-size="9" font-weight="700">Sofía · Asesor</text>';
+      const burbuja = (y, txt, mio, w) => '<rect x="' + (mio ? 336 - w : 180) + '" y="' + y + '" width="' + w + '" height="20" rx="8" fill="' + (mio ? "#D5FF40" : "#262626") + '"/><text x="' + (mio ? 336 - w + 7 : 187) + '" y="' + (y + 13.5) + '" fill="' + (mio ? "#0b0b0b" : "#fff") + '" font-size="8">' + txt + "</text>";
+      if (t > 1.5) h += burbuja(52, "¿Qué lotes hay disponibles?", true, 120);
+      if (t > 2.3) h += burbuja(78, "Hay 12 disponibles, desde $350,000.", false, 146);
+      if (t > 3.4) h += burbuja(104, "Quiero agendar una visita", true, 108);
+      if (t > 4.2) h += burbuja(130, "Con gusto, escríbenos por WhatsApp", false, 150) + '<rect x="180" y="156" width="104" height="20" rx="10" fill="#1FA855"/><text x="232" y="169" fill="#fff" font-size="8" font-weight="700" text-anchor="middle">Escribir por WhatsApp</text>';
+      h += "</g>";
+    }
+    h += pieG(t > 4.2 ? "Y te llega por WhatsApp, listo para cerrar" : t > 0.9 ? "Contesta con tus lotes, a cualquier hora" : "Tu cliente toca «Pregunta al asesor»", t > 4.2);
+    svg.innerHTML = h;
+  }
+  // Créditos de IA: los del mes se gastan, llega el paquete comprado y la voz se sigue creando
+  function animCreditos(svg, t) {
+    const mes = Math.max(0, Math.round(120 * (1 - sv((t - 0.3) / 1.8)))), paquete = t > 2.6, gasto = t > 3.9 ? 9 : 0;
+    let h = '<rect width="360" height="200" fill="#1a2014"/><rect x="20" y="22" width="320" height="140" rx="12" fill="#141414" stroke="#2b2b2b"/>';
+    h += '<text x="36" y="48" fill="#fff" font-size="11" font-weight="700">Créditos de IA</text>';
+    h += '<text x="36" y="74" fill="rgba(255,255,255,.65)" font-size="9.5">Del mes</text><rect x="110" y="66" width="200" height="10" rx="5" fill="#2b2b2b"/><rect x="110" y="66" width="' + (200 * mes / 120).toFixed(1) + '" height="10" rx="5" fill="#D5FF40"/><text x="318" y="75" fill="#fff" font-size="9" text-anchor="end">' + mes + "</text>";
+    h += '<text x="36" y="100" fill="rgba(255,255,255,.65)" font-size="9.5">Comprados</text>';
+    if (paquete) { const u = sv((t - 2.6) / 0.6); h += '<rect x="110" y="92" width="' + (200 * u).toFixed(1) + '" height="10" rx="5" fill="#6DB4FF"/><text x="318" y="101" fill="#fff" font-size="9" text-anchor="end">' + (300 - gasto) + "</text>"; }
+    else h += '<text x="110" y="101" fill="rgba(255,255,255,.4)" font-size="9">—</text>';
+    h += BTN_G(36, 122, 110, t > 3.9 && t < 4.3 ? "Creando la voz…" : "Crear la voz", mes === 0 && !paquete ? "#3a3a3a" : "#D5FF40", mes === 0 && !paquete ? "#888" : "#0b0b0b") + BTN_G(156, 122, 120, "Comprar créditos", t > 2.2 && t < 2.6 ? "#e6ff7a" : "#1f1f1f", t > 2.2 && t < 2.6 ? "#0b0b0b" : "#fff", "#3a3a3a");
+    if (t > 1.9 && t < 2.6) h += CURSOR_G(230, 136);
+    h += pieG(t > 4.3 ? "Sigues creando voces con tus créditos" : t > 2.6 ? "+300 créditos que no vencen" : t > 1.9 ? "¿Se acabaron los del mes? Compra más" : "Tu licencia trae créditos cada mes", t > 4.3);
+    svg.innerHTML = h;
+  }
   function animVozIA(svg, t) {
     const cancion = t > 0.8, escribe = Math.max(0, Math.min(1, (t - 1.3) / 1.2)), crea = t > 3.0, onda = t > 3.3;
     let h = '<rect width="360" height="200" fill="#161a12"/><rect x="22" y="12" width="208" height="158" rx="12" fill="#101210" stroke="rgba(255,255,255,.18)"/>';

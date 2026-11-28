@@ -3,6 +3,7 @@
   // Secretos (Cloudflare → este Worker → Settings → Variables and Secrets):
   //   GOOGLE_CLIENT_SECRET
   //   ELEVENLABS_KEY   (Voces con guion: la llave de ElevenLabs; sin ella esa función avisa que no está disponible)
+  //   ANTHROPIC_KEY    (Asesor con IA en el tour: la llave de Anthropic; sin ella el asesor contesta que no pudo)
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "mozari-estudio",
   "main": "../estudio.js",

@@ -827,3 +827,69 @@
   función del Laboratorio se abra a Pro. Se publica solo nombre, país y WhatsApp.
 - Prueba nueva «Vendedores en el tour»: tarjeta, links, publicar, tour con cada link, ficha, recuerdo, celular, landing,
   estadísticas, y que en Pro no sale ni se publica. Revisión completa: 136 de 136.
+
+## 27 nov 2026 · Créditos de IA (Laboratorio «creditos-ia», nace Solo yo)
+
+- Amar: «necesito que yo no pague nada nunca, sino que tengan un límite de uso y si quieren usar más, que paguen más».
+  Antes de construir más IA (asesor en el tour, reel automático, cielo y dron) se arma cómo se cobra: créditos.
+- 1 crédito = 100 letras de voz. Cada licencia trae sus créditos cada mes (las letras que ya tenía: Pro 50, Desarrollos
+  120). Quien quiere más compra un paquete de 300 créditos por $299 MXN o 17 USD (Mercado Pago, PayPal o tarjeta),
+  que no vence. Cuesta más de lo que cuesta generarlo (300 créditos = 30,000 letras ≈ 7 a 9 USD en ElevenLabs, más
+  comisión e IVA), así la IA nunca sale de la bolsa de Mozari. La cuenta de prueba no tiene voces ni compra créditos.
+- Los comprados se usan cuando se acaban los del mes o cuando el tour ya creó sus 2 voces del mes; se paga solo lo que
+  pasa (una voz que cruza el límite usa lo que queda del mes y el resto en créditos) y se descuentan solo si la voz
+  salió bien. Lo comprado no cuenta en el tope de todo Mozari (90,000 letras al mes): lo pagó el usuario. Si se venden
+  muchos paquetes, hay que subir el plan de ElevenLabs con lo que entra.
+- En «Sonido del tour»: «Créditos de IA: te quedan X de Y este mes y Z comprados», cuánto usa la voz y el botón
+  «Comprar créditos». Mini tutorial «Nuevo: créditos de IA» en Interfaz. La compra queda en el Panel de dueño como pago
+  «(créditos de IA)» y no cambia el tipo de licencia de la cuenta. Correo de gracias por la compra.
+- Prueba nueva «Créditos de IA».
+
+## 27 nov 2026 · Asesor con IA en el tour (Laboratorio «asesor-ia», nace Solo yo)
+
+- Amar: «necesito crear más mejoras con IA, como lo de las voces… eso creo que nos va a posicionar arriba de todos». De
+  las tres propuestas eligió el asesor y el reel; después aclaró: «lo más importante es lo del reel, lo del asesor no me
+  importa tanto». Queda hecho y en el Laboratorio.
+- Interfaz → «Asesor con IA»: se prende, se le pone nombre y «Lo que debe saber» (enganche, mensualidades, ubicación,
+  horarios; hasta 2,500 letras). En el tour sale el botón «Pregunta al asesor» y abre un chat (en celular, hoja desde
+  abajo). Contesta solo con los lotes del tour (estado, precio, superficie) y lo que escribió el dueño; no inventa
+  precios, no habla de la competencia y no usa emojis. Cuando el cliente quiere visitar o apartar, lo pasa al WhatsApp
+  del tour (o al del vendedor de su link) con un resumen de lo que quiere.
+- Costo: cada conversación usa 1 crédito de IA de la cuenta del dueño del tour (los del mes y luego los comprados). Sin
+  créditos, el chat ofrece el WhatsApp. Topes: 16 mensajes por conversación y 20 conversaciones nuevas al día por
+  conexión. Pro y Desarrollos; la cuenta de prueba no lo publica.
+- Modelo: Claude Haiku (con respaldo al anterior). Falta pegar la llave ANTHROPIC_KEY en el Worker del estudio: hasta
+  entonces, en producción el asesor contesta que no pudo y manda al WhatsApp. En la compu de pruebas contesta un asesor
+  de prueba sin llamar a nadie.
+- En las 5 plantillas en celular el botón no tapa nada (en Cine vertical va junto al de contacto). Mini tutorial «Nuevo:
+  asesor con IA en tu tour». Prueba nueva «Asesor con IA».
+
+## 28 nov 2026 · Reel del tour (Laboratorio «reel-tour», nace Solo yo)
+
+- Amar: «lo más importante es lo del reel», «primero hay que dejar el reel súper pulido» y «lo que quiero es que estos
+  videos tengan calidad visual para poderse pautar en redes sociales».
+- Publicar → «Reel»: se eligen las esferas (hasta 8), el nombre del desarrollo, el texto de arriba y el del final, y si
+  lleva la música y la voz del tour. Sale un video vertical 1080 × 1920 para Instagram, Facebook y TikTok. Se hace en la
+  compu del usuario: no usa el servidor ni gasta créditos. En la cuenta de prueba lleva la marca «Hecho con Mozari».
+- Cómo se ve: abre con el «planeta» de la primera esfera, que se despliega, con el logo y el nombre arriba (ese primer
+  cuadro sirve de portada). En cada esfera la cámara empieza en la vista con que abre en el tour y va sola a los grupos
+  de lotes, llenando el cuadro con ellos; entre vuelta y vuelta hace una toma abierta al horizonte. Sin lotes, gira
+  despacio. Nunca más de ~14° por segundo y sin meter al cuadro el punto ciego del dron. De una esfera a otra, fundido.
+  Cierra regresando al planeta, con el logo (o el nombre), el texto final y el link del tour.
+- Sonido: la música entra suave, baja mientras habla la voz y se apaga al final. Con voz, el reel dura lo que dura la
+  voz más el cierre (hasta 90 s); sin voz, 15, 30 o 45 s. Subtítulos en frases cortas de dos renglones: las pausas de
+  la voz marcan dónde acaba cada oración, para que no se adelanten ni se atrasen.
+- Cómo se arma: cuadro por cuadro a 30 por segundo con WebCodecs (H.264 y AAC en MP4; Opus donde el navegador no hace
+  AAC), así sale parejo aunque la compu sea lenta o la pestaña quede atrás. Cada esfera se arma como foto 2:1 de 8192 con
+  sus lotes y rótulos (la misma de «Foto 360 con lotes», ahora en una función aparte) y se pinta 1.5 veces más grande
+  para que las orillas salgan limpias. Si a la compu no le cabe, lo intenta sola con fotos a la mitad. Donde no hay
+  WebCodecs se graba en tiempo real con MediaRecorder. El empaquetador de MP4 (mp4-muxer, licencia MIT) va en
+  /lib/mp4mux.js y solo se carga al crear un reel.
+- Probado con los tours reales de Amar en su Mac (M3, Chrome): Vista del Tezal (1 esfera, 159 lotes, voz de 57 s, logo)
+  sale de 61 s y 74 MB en 13 segundos; El Mirador (5 esferas, música) de 30 s y 36 MB en 16 segundos. MP4 con AAC.
+- El código del reel solo vive en el estudio: el tour descargado para otro hosting (recorrido.html) no lo lleva (marcas
+  «solo-estudio» que quita herramientas/exportable.mjs).
+- Mini tutorial «Nuevo: el reel de tu tour». Prueba nueva «Reel del tour»: lo crea con dos esferas, lotes, música y voz;
+  revisa que sea MP4 vertical con sonido, que se descargue, que también salga grabando en tiempo real, que sin la
+  función no aparezca y que con ella salga su mini tutorial.
+- Revisión completa (créditos, asesor y reel juntos): 139 de 139.

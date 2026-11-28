@@ -81,9 +81,10 @@ const LO_QUE_INCLUYE = {
   pro: ["Tus tours salen sin marca de agua", "Esferas sin límite y 10 GB para tus fotos", "Descargas tu tour para el hosting de tu cliente"],
   desarrollos: ["Todo lo de Pro, con 50 GB", "Lotificación: manzanas, lotes, fichas técnicas y masterplan", "Tus tours con lotes salen sin marca de agua"],
   espacio: ["10 GB más para tus fotos 360, para siempre"],
+  creditos: ["300 créditos de IA para las voces de tus tours (unos 30 minutos de voz)", "No vencen: se usan cuando se acaban los de tu licencia del mes"],
 };
 export function correoCompra({ nombre, base, plan }) {
-  const n = primerNombre(nombre), hola = n ? n + ", gracias" : "Gracias", nom = { pro: "Pro", desarrollos: "Desarrollos", espacio: "+10 GB de espacio" }[plan] || "tu compra";
+  const n = primerNombre(nombre), hola = n ? n + ", gracias" : "Gracias", nom = { pro: "Pro", desarrollos: "Desarrollos", espacio: "+10 GB de espacio", creditos: "créditos de IA" }[plan] || "tu compra";
   const licencia = plan === "pro" || plan === "desarrollos", items = LO_QUE_INCLUYE[plan] || [];
   const lista = items.map((t) => '<tr><td valign="top" width="26" style="padding:0 10px 10px 0;font:700 15px/1.5 ' + FUENTE + ";color:" + TINTA + '">✓</td><td style="padding:0 0 10px;font:400 15px/1.5 ' + FUENTE + ";color:" + TEXTO + '">' + esc(t) + "</td></tr>").join("");
   const cuerpo =
@@ -99,7 +100,7 @@ export function correoCompra({ nombre, base, plan }) {
     items.map((t) => "- " + t).join("\n") + (items.length ? "\n\n" : "") +
     (licencia ? "Importante: los tours que ya publicaste conservan la marca de agua hasta que los vuelvas a publicar. Entra a cada uno, ve a Publicar → Web y toca Publicar. El link sigue siendo el mismo.\n\n" : "") +
     "Ir a Mozari: " + base + "/\n\nSi algo de tu pago no cuadra, contesta este correo.\n\nGracias por confiar en Mozari,\nEl equipo de Mozari";
-  return { asunto: licencia ? (n ? n + ", tu" : "Tu") + " licencia " + nom + " de Mozari ya está activa" : "Gracias por tu compra en Mozari", html: plantilla({ base, preencabezado: licencia ? "Ya puedes publicar sin marca de agua. Esto es lo que sigue." : "Ya tienes más espacio en Mozari.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
+  return { asunto: licencia ? (n ? n + ", tu" : "Tu") + " licencia " + nom + " de Mozari ya está activa" : "Gracias por tu compra en Mozari", html: plantilla({ base, preencabezado: licencia ? "Ya puedes publicar sin marca de agua. Esto es lo que sigue." : plan === "creditos" ? "Tus créditos de IA ya están en tu cuenta." : "Ya tienes más espacio en Mozari.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
 }
 
 // Contrata tu tour 360 (escaparate): a quien pide una cotización le llega que ya la recibimos

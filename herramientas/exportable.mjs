@@ -17,6 +17,9 @@ const { minify } = terser;
 const [, , origen, destino] = process.argv;
 let h = fs.readFileSync(origen, "utf8");
 
+// 0. Lo que solo usa el estudio (el reel del tour): entre las marcas solo-estudio, en HTML, CSS y JavaScript
+h = h.replace(/<!-- solo-estudio:inicio -->[\s\S]*?<!-- solo-estudio:fin -->\n?/g, "").replace(/\/\* solo-estudio:inicio \*\/[\s\S]*?\/\* solo-estudio:fin \*\/\n?/g, "");
+
 // 1. El manual es del estudio: en el tour no se usa
 h = h.split("\n").map((l) => (/^\s*const MANUAL = \[/.test(l) ? "  const MANUAL = [];" : l)).join("\n");
 

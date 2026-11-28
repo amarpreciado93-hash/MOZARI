@@ -29,6 +29,7 @@
 
 import { json, error, rutaValida, tipoDe, servirR2, borrarPrefijo, ID_TOUR, conCarga, cargaEnViejos, rutasEdicion, prefijoEdicion, LLAVE_MAPA, ESTILO_MAPA, confMapa, satDe, olvidarSat } from "./comun.js";
 import { vozEstado, vozAudio, adminVoz } from "./voces.js";
+import { asesorTour } from "./asesor.js";
 import { rutasSesion, cuentaDe, perfil, leerCupo, contarCuentas, firmarLink, verificarLink } from "./sesion.js";
 import { leerConf, guardarConf, contador, enviar, TOPE_MES, TOPE_DIA, correoBienvenida, correoCompra, correoCotizacion, htmlCotizacion, textoCotizacion, TIPOS_COTIZACION, correoDeNovedad, correoCampana, enlaceBaja, iniciarCola, avanzarCola, avanzarColas, rutaBaja, CAMPANA, iniciarCampana, correoCompu, mandarRecordatorios, sembrarRecordatorios } from "./correos.js";
 import { cookiesOrigen, pedirLink, mandarProspectosPendientes, listaProspectos } from "./origen.js";
@@ -275,6 +276,9 @@ export const LABORATORIO = {
   "cotas": { nombre: "Cotas en paredes", texto: "En Capas → «Cota»: tocas el inicio y el final de un muro (en el piso) y Mozari calcula su largo con la altura de la cámara; un punto en el piso y otro arriba da la altura. Si tienes la medida del plano, la escribes y manda esa. Salen en el tour como en un plano." },
   "dia-noche": { nombre: "Día y noche", texto: "En Capas, sin nada elegido: «Día y noche». Subes la misma vista tomada desde el mismo punto al atardecer y de noche (como otras esferas) y las agregas a la principal, con un giro para que empaten. En el tour salen «Día · Atardecer · Noche» y el paso del día: se funden despacio, como un timelapse, con los lotes y puntos encima. Esas esferas no salen aparte en el tour." },
   "candado": { nombre: "Candado en las capas", texto: "En Capas, junto al ojo de cada capa: el candado. Una capa con candado se puede elegir y cambiar en Propiedades, pero no se mueve ni se deforma al arrastrar en la esfera, ni se borra con la tecla, como en Photoshop o Affinity. El candado de una manzana cuida también sus lotes. Se quita con el mismo botón." },
+  "reel-tour": { nombre: "Reel del tour", texto: "Publicar → «Reel»: un video vertical (9:16) para Instagram, Facebook y TikTok que abre en planeta y recorre las esferas que elijas, con los lotes, el nombre del desarrollo, la música y la voz del tour con subtítulos, y al final tu logo y el link. Sale en MP4 (H.264 y AAC), parejo a 30 cuadros por segundo. Se hace en la compu del usuario y no gasta créditos. En la cuenta de prueba lleva la marca «Hecho con Mozari»." },
+  "asesor-ia": { nombre: "Asesor con IA en el tour", texto: "Interfaz → «Asesor con IA»: un botón en el tour abre un chat que contesta a tu cliente a cualquier hora con tus lotes (estado, precio y superficie) y lo que tú le escribas (enganche, mensualidades, ubicación, horarios). Si quiere visitar o apartar, lo manda a tu WhatsApp (o al de su vendedor) con un resumen de lo que quiere. Cada conversación usa 1 crédito de IA de tu cuenta. Pro y Desarrollos. Se ve al volver a publicar." },
+  "creditos-ia": { nombre: "Créditos de IA", texto: "Interfaz → «Sonido del tour»: las voces de IA se cuentan en créditos (1 crédito = 100 letras). Cada licencia trae los suyos cada mes (Pro 50, Desarrollos 120) y quien quiere más compra un paquete de 300 créditos ($299 o 17 USD) que no vence: se usa cuando se acaban los del mes o cuando el tour ya creó sus 2 voces. Así la IA nunca le cuesta a Mozari. La cuenta de prueba no tiene voces." },
   "vendedores-tour": { nombre: "Vendedores en el tour", texto: "Solo Desarrollos. Publicar → Web → «Vendedores del tour»: agregas a cada vendedor con su nombre y su WhatsApp y te da su link (…/?v=lucero). Quien abre ese link ve el mismo tour, pero el botón de contacto y el de las fichas le escriben a ese vendedor, con su nombre; el celular lo recuerda aunque después entre con el link normal. Ideal para darle a cada vendedor su anuncio. En Estadísticas ves las visitas y los contactos de cada uno. Se ve al volver a publicar." },
   "hotspot-regreso": { nombre: "Hotspot de regreso", texto: "En Capas: al arrastrar una esfera a la otra sale una ventanita de vidrio para elegir el hotspot y «Crear hotspot de regreso». Si va, se abre la otra esfera completa (2:1) con un punto que arrastras a donde debe quedar el regreso, con una lupa para ponerlo exacto. «Añadir» lo deja ahí." },
 };
@@ -773,7 +777,7 @@ async function apiGaleria(request, env, partes) {
 // (IMPORTDATA, cada hora). Sin correos: nombre del cliente y un ID corto. La clave vive en config/ventas-clave
 // y solo la ve el dueño (Panel → api/admin/ventas-link). Sin la clave correcta, no existe.
 const CLAVE_VENTAS = "config/ventas-clave";
-const PLAN_TXT = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio" }, METODO_TXT = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe", cupon: "Cupón" };
+const PLAN_TXT = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio", creditos: "Créditos de IA" }, METODO_TXT = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe", cupon: "Cupón" };
 async function ventasCsv(request, env) {
   const url = new URL(request.url), o = await env.R2.get(CLAVE_VENTAS), clave = o ? await o.text() : "";
   if (!clave || url.searchParams.get("k") !== clave) return new Response("No existe", { status: 404 });
@@ -852,7 +856,7 @@ async function admin(request, env, partes, yo) {
         if (!o) return error(404, "No existe esa actualización");
         baja = enlaceBaja(base, await firmaBaja(env)(yo.uid));
         correo = correoDeNovedad(await o.json(), yo, base, baja);
-      } else if (["pro", "desarrollos", "espacio"].includes(c.compra)) correo = correoCompra({ nombre: yo.nombre, base, plan: c.compra });
+      } else if (["pro", "desarrollos", "espacio", "creditos"].includes(c.compra)) correo = correoCompra({ nombre: yo.nombre, base, plan: c.compra });
       else if (c.recordatorio) correo = correoCompu({ nombre: yo.nombre, base, baja: enlaceBaja(base, await firmaBaja(env)(yo.uid)) });
       else correo = correoBienvenida({ nombre: yo.nombre, base });
       const cuenta = await contador(env);
@@ -1187,7 +1191,7 @@ async function api(request, env, partes, yo) {
     let quien = yo, pq = plan;
     if (ID_TOUR.test(tour) && !(await esDueno(env, uid, tour))) { const d = await duenoDeEquipo(env, yo, tour); if (d) { quien = d; pq = planDe(d); } }
     const lab = await labDe(env, quien);
-    return lab.includes("voz-ia") ? vozEstado(env, quien, pq, tour, lab.includes("voz-idiomas")) : error(403, "Esta función aún no está en tu cuenta");
+    return lab.includes("voz-ia") ? vozEstado(env, quien, pq, tour, lab.includes("voz-idiomas"), lab.includes("creditos-ia")) : error(403, "Esta función aún no está en tu cuenta");
   }
   // Ubicación en satélite: el satélite para la vista previa del mapa dentro del estudio (solo a quien tiene la función)
   if (partes[1] === "mapa" && partes.length === 2 && m === "GET") return json({ sat: (await labDe(env, yo)).includes("ubicacion") ? await satDe(env) : "" });
@@ -1540,6 +1544,11 @@ async function apiTour(request, env, partes, yo, id, miembro) {
     // (nombre y WhatsApp de cada uno) y a dónde lleva su link
     if (!lab.includes("vendedores-tour") || !(yo.admin || plan.id === "desarrollos")) delete p.proyecto.vendedores;
     else if (p.proyecto.vendedores && typeof p.proyecto.vendedores === "object") p.proyecto.vendedores = vendedoresPublicos(p.proyecto.vendedores);
+    // Asesor con IA (Laboratorio «asesor-ia»): con licencia (Pro o Desarrollos). Se anota quién paga sus créditos.
+    p.proyecto.asesorIA = !!(lab.includes("asesor-ia") && !plan.marca && p.skin && p.skin.asesor && p.skin.asesor.mostrar);
+    if (p.skin && p.skin.asesor && typeof p.skin.asesor === "object") p.skin.asesor = { mostrar: p.proyecto.asesorIA, nombre: String(p.skin.asesor.nombre || "").slice(0, 30), info: String(p.skin.asesor.info || "").slice(0, 2500) };
+    if (p.proyecto.asesorIA) await env.R2.put("asesores/" + id + ".json", JSON.stringify({ uid }), { httpMetadata: { contentType: "application/json" } });
+    else await env.R2.delete("asesores/" + id + ".json");
     await env.R2.put("publicado/" + id + "/proyecto.json", JSON.stringify(p), { httpMetadata: { contentType: tipoDe("x.json"), cacheControl: "no-cache" } });
     await guardarIndice(env, uid, id, { publicado: new Date().toISOString() });
     return json({ ok: true });
@@ -1549,7 +1558,7 @@ async function apiTour(request, env, partes, yo, id, miembro) {
   if (partes[3] === "voz" && partes.length === 5 && m === "POST" && partes[4] === "audio") {
     const lab = await labDe(env, yo);
     if (!lab.includes("voz-ia")) return error(403, "Esta función aún no está en tu cuenta");
-    return vozAudio(request, env, yo, plan, base, usoDe, limite, id, lab.includes("voz-idiomas"));
+    return vozAudio(request, env, yo, plan, base, usoDe, limite, id, lab.includes("voz-idiomas"), lab.includes("creditos-ia"));
   }
 
   if (partes[3] === "f" && partes.length > 4) {
@@ -1604,6 +1613,8 @@ export default {
 
     // Visitas de los tours publicados (público, sin sesión): solo guarda un resumen anónimo
     if (segs[0] === "v" && segs.length === 2 && request.method === "POST") return registrarVisita(request, env, segs[1]);
+    // Asesor con IA del tour publicado (Laboratorio «asesor-ia»; público, sin sesión; lo paga el dueño con créditos)
+    if (segs[0] === "a" && segs.length === 2 && (request.method === "POST" || request.method === "OPTIONS")) return asesorTour(request, env, segs[1]);
     // Aviso si un tour publicado se cerró solo en un celular (público, sin sesión)
     if (segs[0] === "c" && segs.length === 2 && request.method === "POST") return registrarCaida(request, env, segs[1]);
 

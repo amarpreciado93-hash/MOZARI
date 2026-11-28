@@ -17,11 +17,19 @@ export const COBROS = {
   pro:         { unico: 990 },
   desarrollos: { unico: 4990 },
   espacio:     { unico: 390 },      // +10 GB para siempre (aunque se llene, 10 años de hosting quedan pagados)
+  creditos:    { unico: 299 },      // un paquete de créditos de IA (CREDITOS_PAQUETE), no vence
 };
 export const ESPACIO_PAQUETE = 10 * GB;
+// Créditos de IA (Laboratorio «creditos-ia», pedido de Amar 27 nov 2026: «necesito que yo no pague nada nunca, sino que
+// tengan un límite de uso y si quieren usar más, que paguen más»). Cada licencia trae sus créditos del mes (las letras
+// de voz que ya tenía: 1 crédito = 100 letras) y quien quiere más compra un paquete, que no vence y se usa cuando se
+// acaban los del mes. El paquete cuesta más de lo que cuesta generarlo (ElevenLabs, la comisión del cobro y el IVA):
+// 300 créditos = 30,000 letras ≈ 7 a 9 USD en ElevenLabs; se cobran 299 MXN o 17 USD. La IA nunca sale de la bolsa de Mozari.
+export const CREDITO_LETRAS = 100;
+export const CREDITOS_PAQUETE = 300;
 // Los mismos productos en dólares para quien paga fuera de México con PayPal. Suben lo necesario para que,
 // tras la comisión de PayPal (~4.45% + 0.30 USD + IVA) y el cambio a pesos (~3.5%), quede lo mismo que en México.
-export const COBROS_USD = { pro: 59, desarrollos: 299, espacio: 25 };
+export const COBROS_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17 };
 export const PERIODOS = { unico: { nombre: "pago único", meses: 0 }, mes: { nombre: "1 mes", meses: 1 }, anio: { nombre: "1 año", meses: 12 } };
 // Promoción de la beta (pedido de Amar, 27 nov 2026): 30% menos en Pro y Desarrollos hasta el 1 de diciembre
 // (fin del día, hora de la Ciudad de México). Al pasar la fecha los precios regresan solos.
@@ -32,8 +40,9 @@ export const conPromo = (monto, plan) => (monto && promoActiva(plan) ? Math.max(
 // Lo que paga hoy una cuenta por una licencia (si ya tiene Pro, para subir a Desarrollos paga la diferencia).
 // Con la promoción activa ya va con su descuento; sinPromo da el precio de lista (para tacharlo y para los cupones).
 export function montoLicencia(cuenta, plan, moneda, sinPromo) {
-  const tabla = moneda === "USD" ? COBROS_USD : { pro: COBROS.pro.unico, desarrollos: COBROS.desarrollos.unico, espacio: COBROS.espacio.unico };
+  const tabla = moneda === "USD" ? COBROS_USD : { pro: COBROS.pro.unico, desarrollos: COBROS.desarrollos.unico, espacio: COBROS.espacio.unico, creditos: COBROS.creditos.unico };
   if (plan === "espacio") return tabla.espacio;
+  if (plan === "creditos") return planDe(cuenta).marca ? null : tabla.creditos; // solo con licencia Pro o Desarrollos
   const base = tabla[plan];
   if (!base) return null;
   const actual = planDe(cuenta);

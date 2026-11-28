@@ -32,6 +32,7 @@
 // aparte (<tour>:en), así cada idioma tiene sus 2 voces al mes.
 
 import { json, error } from "./comun.js";
+import { CREDITO_LETRAS, CREDITOS_PAQUETE } from "./planes.js";
 
 export const VOZ_LETRAS = { gratis: 0, pro: 5000, desarrollos: 12000 };  // letras de voz al mes (unas 900 por minuto; un tour ocupa una voz)
 export const VOZ_POR_TOUR = 2;                                           // voces que cada tour puede crear al mes (el dueño no tiene límite)
@@ -70,22 +71,49 @@ export async function confVoz(env) {
 }
 async function usoVoz(env, uid) {
   const u = (await deJson(env, "cuentas/" + uid + "/voz.json")) || {};
-  return u.mes === mesHoy() ? { mes: u.mes, letras: +u.letras || 0, tours: u.tours && typeof u.tours === "object" ? u.tours : {} } : { mes: mesHoy(), letras: 0, tours: {} };
+  return u.mes === mesHoy() ? { mes: u.mes, letras: +u.letras || 0, pagados: +u.pagados || 0, asesor: +u.asesor || 0, tours: u.tours && typeof u.tours === "object" ? u.tours : {} } : { mes: mesHoy(), letras: 0, pagados: 0, asesor: 0, tours: {} };
 }
 async function usoTodos(env) {
   const u = (await deJson(env, "config/voz-uso.json")) || {};
-  return u.mes === mesHoy() ? { mes: u.mes, letras: +u.letras || 0 } : { mes: mesHoy(), letras: 0 };
+  return u.mes === mesHoy() ? { mes: u.mes, letras: +u.letras || 0, pagados: +u.pagados || 0 } : { mes: mesHoy(), letras: 0, pagados: 0 };
 }
 // El dueño no tiene límite propio (sí el tope de todo Mozari)
 const topeDe = (yo, plan) => (yo.admin ? null : VOZ_LETRAS[plan.id] || 0);
+// ---------- Créditos de IA (Laboratorio «creditos-ia») ----------
+// Las letras del mes de cada licencia se cuentan como créditos (1 crédito = 100 letras). Cuando se acaban, o cuando el
+// tour ya creó sus 2 voces del mes, la voz se paga con los créditos que la cuenta COMPRÓ (perfil.creditosIA, no vencen).
+// Se descuentan solo si la voz salió bien. Lo comprado no cuenta en el tope de todo Mozari: lo pagó el usuario.
+const perfilK = (uid) => "cuentas/" + uid + "/perfil.json";
+export const creditosDeLetras = (letras) => Math.ceil(Math.max(0, letras) / CREDITO_LETRAS);
+async function comprados(env, uid) { const p = await deJson(env, perfilK(uid)); return Math.max(0, Math.floor(+(p && p.creditosIA) || 0)); }
+// Un crédito para otra función de IA (el asesor del tour, Laboratorio «asesor-ia»): sale de lo del mes (100 letras) y,
+// si ya no hay, de lo comprado. false: no tiene créditos (sin licencia, o se le acabaron y no compró). El dueño no paga.
+export async function gastarCreditoIA(env, uid, plan, admin) {
+  if (admin) return true;
+  const tope = VOZ_LETRAS[plan.id] || 0;
+  if (!tope) return false;
+  const u = await usoVoz(env, uid);
+  if (u.letras + CREDITO_LETRAS <= tope) u.letras += CREDITO_LETRAS;
+  else { if ((await comprados(env, uid)) < 1) return false; await gastarComprados(env, uid, 1); u.pagados = (+u.pagados || 0) + 1; }
+  u.asesor = (+u.asesor || 0) + 1;
+  await aJson(env, "cuentas/" + uid + "/voz.json", u);
+  return true;
+}
+async function gastarComprados(env, uid, n) {
+  const p = await deJson(env, perfilK(uid)); if (!p || !n) return;
+  p.creditosIA = Math.max(0, Math.floor(+p.creditosIA || 0) - n);
+  await aJson(env, perfilK(uid), p);
+}
 const conectadas = (env) => !!env.ELEVENLABS_KEY || dePrueba(env);
 
 const idTour = (t) => (/^[a-z0-9-]{1,80}$/.test(t || "") ? t : "");
 // GET api/voz?tour=<id>: las voces que hay, lo que le queda a la cuenta este mes y las voces que ese tour ya creó
 // (idiomas: la cuenta tiene «voz-idiomas»; sin ella solo se ofrecen las voces de español)
-export async function vozEstado(env, yo, plan, tour, idiomas) {
+// creditos: la cuenta tiene «creditos-ia» (ve sus créditos y puede comprar más)
+export async function vozEstado(env, yo, plan, tour, idiomas, creditos) {
   const c = await confVoz(env), u = await usoVoz(env, yo.uid), voces = idiomas ? c.voces : c.voces.filter((v) => v.idioma === "es"), t = idTour(tour);
-  return json({ activo: conectadas(env) && voces.length > 0, voces, idiomas: !!idiomas, usadas: u.letras, tope: topeDe(yo, plan), max: VOZ_MAX, porTour: yo.admin ? null : VOZ_POR_TOUR, creadas: +u.tours[t] || 0, creadasEn: idiomas ? +u.tours[t + ":en"] || 0 : 0 });
+  const ia = yo.admin ? {} : { comprados: await comprados(env, yo.uid), credito: CREDITO_LETRAS, paquete: CREDITOS_PAQUETE, comprar: !!creditos && !plan.marca };
+  return json({ ...ia, activo: conectadas(env) && voces.length > 0, voces, idiomas: !!idiomas, usadas: u.letras, tope: topeDe(yo, plan), max: VOZ_MAX, porTour: yo.admin ? null : VOZ_POR_TOUR, creadas: +u.tours[t] || 0, creadasEn: idiomas ? +u.tours[t + ":en"] || 0 : 0 });
 }
 
 // ---------- La voz ----------
@@ -126,7 +154,7 @@ async function leerEleven(env, conf, vozId, texto, idioma) {
 
 // POST api/tours/<id>/voz/audio  { texto, voz, idioma } → { ruta, peso, letras, usadas, tope, voz, idioma, creadas, porTour }
 // usoDe y limite vienen del estudio (el espacio de la cuenta y su respuesta de «llegaste al límite»); idiomas: tiene «voz-idiomas»
-export async function vozAudio(request, env, yo, plan, base, usoDe, limite, tour, idiomas) {
+export async function vozAudio(request, env, yo, plan, base, usoDe, limite, tour, idiomas, creditos) {
   const c = await request.json().catch(() => ({})), texto = corto(c.texto, VOZ_MAX + 50), conf = await confVoz(env), idioma = idiomas && c.idioma === "en" ? "en" : "es";
   if (c.idioma === "en" && !idiomas) return error(403, "La voz en inglés aún no está en tu cuenta");
   const voz = conf.voces.find((v) => v.id === c.voz && v.idioma === idioma);
@@ -135,19 +163,33 @@ export async function vozAudio(request, env, yo, plan, base, usoDe, limite, tour
   if (!conectadas(env) || !conf.voces.length) return error(503, NO_HAY);
   if (!voz) return error(400, "Elige una voz");
   const u = await usoVoz(env, yo.uid), tope = topeDe(yo, plan), todos = await usoTodos(env), t = idTour(tour) && idTour(tour) + (idioma === "en" ? ":en" : ""), creadas = +u.tours[t] || 0;
-  if (!yo.admin && creadas >= VOZ_POR_TOUR) return error(429, "Este tour ya creó sus " + VOZ_POR_TOUR + " voces " + (idioma === "en" ? "en inglés " : "") + "de este mes. Quédate con la que tienes o sube tu propio audio; el día 1 puedes crear otra.");
-  if (tope !== null && u.letras + texto.length > tope) return limite(tope ? "Este mes ya usaste tus " + tope.toLocaleString("es-MX") + " letras de voz. Se renuevan el día 1; mientras, puedes subir tu propio audio." : "Las voces de Mozari vienen con las licencias Pro y Desarrollos. Con tu cuenta de prueba puedes subir tu propio audio.", "voz");
-  if (todos.letras + texto.length > VOZ_TOPE_MES) return error(503, "Las voces de Mozari llegaron a su tope de este mes y vuelven el día 1. Mientras, puedes subir tu propio audio.");
+  // Créditos comprados: cubren lo que pasa del mes (letras o voces del tour). Sin licencia no hay voces (ni compradas).
+  const n = texto.length, tengo = yo.admin || plan.marca ? 0 : await comprados(env, yo.uid), conCompra = !!creditos && !plan.marca;
+  const compra = conCompra ? " Compra créditos de IA para seguir, o sube tu propio audio." : "";
+  let pagados = 0, incluidas = n; // créditos comprados que gasta esta voz y letras que salen de las del mes
+  if (tope !== null && !tope) return limite("Las voces de Mozari vienen con las licencias Pro y Desarrollos. Con tu cuenta de prueba puedes subir tu propio audio.", "voz");
+  if (!yo.admin && creadas >= VOZ_POR_TOUR) {
+    pagados = creditosDeLetras(n); incluidas = 0;
+    if (tengo < pagados) return json({ limite: "creditos", error: "Este tour ya creó sus " + VOZ_POR_TOUR + " voces " + (idioma === "en" ? "en inglés " : "") + "de este mes." + (tengo ? " Esta voz necesita " + pagados + " créditos y te quedan " + tengo + " de los que compraste." + compra : conCompra ? " Para crear otra, compra créditos de IA; o sube tu propio audio. El día 1 puedes crear otra." : " Quédate con la que tienes o sube tu propio audio; el día 1 puedes crear otra.") }, 429);
+  } else if (tope && u.letras + n > tope) {
+    incluidas = Math.max(0, tope - u.letras); pagados = creditosDeLetras(n - incluidas);
+    if (tengo < pagados) return limite("Este mes ya usaste tus " + (conCompra ? creditosDeLetras(tope) + " créditos de voz" : tope.toLocaleString("es-MX") + " letras de voz") + "." + (tengo ? " Esta voz necesita " + pagados + " créditos más y te quedan " + tengo + " de los que compraste." + compra : conCompra ? " Se renuevan el día 1." + compra : " Se renuevan el día 1; mientras, puedes subir tu propio audio."), "creditos");
+  }
+  // Lo del mes cuenta para el tope de todo Mozari; si ya llegó y tiene créditos comprados, la voz se paga con ellos
+  if (incluidas && todos.letras + incluidas > VOZ_TOPE_MES && tengo >= creditosDeLetras(n)) { pagados = creditosDeLetras(n); incluidas = 0; }
+  if (tope !== null && !tope) return limite(tope ? "Este mes ya usaste tus " + tope.toLocaleString("es-MX") + " letras de voz. Se renuevan el día 1; mientras, puedes subir tu propio audio." : "Las voces de Mozari vienen con las licencias Pro y Desarrollos. Con tu cuenta de prueba puedes subir tu propio audio.", "voz");
+  if (incluidas && todos.letras + incluidas > VOZ_TOPE_MES) return error(503, "Las voces de Mozari llegaron a su tope de este mes y vuelven el día 1. Mientras, puedes subir tu propio audio.");
   if (plan.bytes !== null) { const esp = await usoDe(env, yo.uid); if (esp.bytes + texto.length * 1100 > plan.bytes) return limite("No queda espacio en tu cuenta para guardar la voz. Borra un tour o una esfera que ya no uses.", "espacio"); }
   let audio, ext = "mp3";
   if (dePrueba(env)) { audio = wavPrueba(texto.length / 15); ext = "wav"; }
   else { const r = await leerEleven(env, conf, voz.id, idioma === "en" ? texto : aVoz(texto), idioma); if (!r.audio) return error(r.status, r.error); audio = r.audio; }
   const ruta = "archivos/voz-" + Date.now().toString(36) + "." + ext;
   await env.R2.put(base + ruta, audio, { httpMetadata: { contentType: ext === "mp3" ? "audio/mpeg" : "audio/wav" } });
-  u.letras += texto.length; todos.letras += texto.length;
+  u.letras += incluidas; todos.letras += incluidas;
+  if (pagados) { u.pagados = (+u.pagados || 0) + pagados; todos.pagados = (+todos.pagados || 0) + pagados; await gastarComprados(env, yo.uid, pagados); }
   if (t) { u.tours[t] = creadas + 1; const ks = Object.keys(u.tours); if (ks.length > 400) delete u.tours[ks[0]]; }
   await Promise.all([aJson(env, "cuentas/" + yo.uid + "/voz.json", u), aJson(env, "config/voz-uso.json", todos)]);
-  return json({ ruta, peso: audio.byteLength, letras: texto.length, usadas: u.letras, tope, voz: voz.nombre, idioma, creadas: t ? u.tours[t] : 0, porTour: yo.admin ? null : VOZ_POR_TOUR });
+  return json({ ruta, peso: audio.byteLength, letras: n, usadas: u.letras, tope, voz: voz.nombre, idioma, creadas: t ? u.tours[t] : 0, porTour: yo.admin ? null : VOZ_POR_TOUR, pagados, comprados: Math.max(0, tengo - pagados) });
 }
 
 // ---------- Panel de dueño ----------
@@ -158,7 +200,7 @@ export async function adminVoz(request, env, partes) {
   const m = request.method;
   if (partes.length === 3 && m === "GET") {
     const c = await confVoz(env), t = await usoTodos(env);
-    return json({ llave: !!env.ELEVENLABS_KEY, prueba: dePrueba(env), modelo: c.modelo, voces: c.voces, usoMes: t.letras, topeMes: VOZ_TOPE_MES, porPlan: VOZ_LETRAS, porTour: VOZ_POR_TOUR, max: VOZ_MAX });
+    return json({ llave: !!env.ELEVENLABS_KEY, prueba: dePrueba(env), modelo: c.modelo, voces: c.voces, usoMes: t.letras, pagadosMes: t.pagados, topeMes: VOZ_TOPE_MES, porPlan: VOZ_LETRAS, porTour: VOZ_POR_TOUR, max: VOZ_MAX });
   }
   if (partes.length === 3 && m === "PUT") {
     const c = await request.json().catch(() => ({})), antes = (await deJson(env, "config/voz.json")) || {};
