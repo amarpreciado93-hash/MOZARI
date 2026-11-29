@@ -27,7 +27,7 @@ const LIB = {
 const DUENO = "dueno@prueba.mx";
 // Las herramientas que salieron del Laboratorio a Pro y Desarrollos (nov 2026) y sus tutoriales de primera vez
 const LANZADAS = ["manzana-curvas", "estadisticas", "fichas", "referencia", "manzana-desfase", "foto360", "lotes-pdf", "carga-logo"];
-const GUIAS_NUEVAS = ["nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
+const GUIAS_NUEVAS = ["nuevo-estrella", "nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---------- servidores locales (estudio y tours) ----------
@@ -7110,6 +7110,109 @@ async function capasPesadas(p) {
         exige(await p.isVisible("#mj-animar-abrir") && !p.errs.length, "con la función no sale el botón o hubo errores: " + p.errs.join(" | ").slice(0, 200));
       } finally {
         for (const k of ["animar-esfera", "mejora"]) await api(n, "api/admin/laboratorio/" + k, J("PUT", { modo: antes[k].modo || "yo", probadores: antes[k].probadores || [] })).catch(() => {});
+        for (const p of abiertos) await p.context().close().catch(() => {});
+        await n.context().close();
+      }
+    });
+    // Cuenta de prueba con todo (Amar, 28 nov 2026): «necesito que todas las herramientas las puedan usar las cuentas
+    // gratuitas, pero que tenga literalmente un color distinto tal vez o… una estrellita para que sepan».
+    await paso("Cuenta de prueba con todo, con estrellita (Laboratorio, nace Solo yo): la cuenta de prueba usa las herramientas de licencia (Reel, Animar, Equipo, Vendedores, rótulos y disponibilidad en celular) con su estrellita azul (Pro) o dorada (Desarrollos) y su mini tutorial; el asesor con IA no entra; el dueño las ve mientras está en su Laboratorio y una cuenta Pro queda igual", async () => {
+      const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
+      const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
+      const tutoriales = async (p) => { const vistos = []; for (let i = 0, quieto = 0; i < 30 && quieto < 4; i++) { await p.waitForTimeout(700); if (await p.isVisible(".guia-tarjeta").catch(() => false)) { quieto = 0; vistos.push(await p.textContent(".guia-tarjeta")); await p.click('.guia-tarjeta [data-guia="seguir"]').catch(() => {}); } else quieto++; } return vistos; };
+      const publicado = async (id) => (await (await fetch(TOURS + "/" + id + "/proyecto.json?x=" + Date.now())).json()).proyecto;
+      const sello = Date.now(), cGr = "gr-estr-" + sello + "@prueba.mx", cPro = "pro-estr-" + sello + "@prueba.mx";
+      const n = await pagina(DUENO), abiertos = [];
+      // Como en producción: unas herramientas son de Pro y Desarrollos y otras solo de Desarrollos
+      const MODOS = { mejora: "todos", "reel-tour": "pago", "animar-esfera": "pago", "lotes-movil": "pago", "asesor-ia": "pago", equipo: "desarrollos", "vendedores-tour": "desarrollos", "rotulo-estilos": "desarrollos" };
+      const antes = Object.fromEntries((((await api(n, "api/admin/laboratorio")).d.funciones) || []).map((f) => [f.clave, f.modo]));
+      const poner = async (k, modo) => exige((await api(n, "api/admin/laboratorio/" + k, J("PUT", { modo, probadores: [] }))).s === 200, "no se pudo poner «" + k + "» en " + modo);
+      const yo = async (p) => (await api(p, "api/yo")).d;
+      const cuantas = (y) => Object.keys((y && y.estrellas) || {}).length;
+      try {
+        exige(antes["prueba-todo"] === "yo", "«Cuenta de prueba con todo» no nace Solo yo: " + antes["prueba-todo"]);
+        for (const [k, m] of Object.entries(MODOS)) await poner(k, m);
+        // 1) En el Laboratorio (Solo yo): la cuenta de prueba sigue igual, sin herramientas de licencia ni estrellitas…
+        const g = await pagina(cGr); abiertos.push(g);
+        let y = await yo(g);
+        exige(!y.lab.includes("reel-tour") && !y.lab.includes("equipo") && !cuantas(y), "en Solo yo, la cuenta de prueba ya trae herramientas de licencia o estrellitas: " + JSON.stringify(y.estrellas));
+        await nuevoTour(g, "Prueba con todo"); await irCapas(g); await tutoriales(g);
+        exige(!(await g.$(".estr")), "en Solo yo, la cuenta de prueba ya ve estrellitas");
+        //    …y el dueño sí las ve, para revisar cómo quedan
+        y = await yo(n);
+        exige(y.estrellas && y.estrellas["reel-tour"] === "pro" && y.estrellas.equipo === "desarrollos" && y.estrellas.lotificacion === "desarrollos" && !y.estrellas["asesor-ia"], "el dueño no ve las estrellitas en su Laboratorio: " + JSON.stringify(y.estrellas));
+        // 2) Abierta a todos: la cuenta de prueba recibe las de licencia, cada una con su estrella; el dueño deja de verlas
+        await poner("prueba-todo", "todos");
+        exige(!cuantas(await yo(n)), "abierta a todos, el dueño sigue viendo estrellitas");
+        y = await yo(g);
+        const faltan = ["reel-tour", "animar-esfera", "lotes-movil", "equipo", "vendedores-tour", "rotulo-estilos"].filter((k) => !y.lab.includes(k));
+        exige(!faltan.length, "a la cuenta de prueba le faltan: " + faltan.join(", "));
+        exige(y.estrellas["reel-tour"] === "pro" && y.estrellas["animar-esfera"] === "pro" && y.estrellas["lotes-movil"] === "pro" && y.estrellas["vendedores-tour"] === "desarrollos" && y.estrellas.equipo === "desarrollos" && y.estrellas["rotulo-estilos"] === "desarrollos" && y.estrellas.lotificacion === "desarrollos", "las estrellitas no dicen de qué licencia viene cada herramienta: " + JSON.stringify(y.estrellas));
+        exige(!y.lab.includes("asesor-ia") && !y.estrellas["asesor-ia"] && !y.estrellas["prueba-todo"] && !y.estrellas.mejora, "entró lo que no debía (el asesor cuesta cada vez que se usa): " + JSON.stringify({ asesor: y.lab.includes("asesor-ia"), e: Object.keys(y.estrellas) }));
+        // 3) En el estudio: Lote y Manzana con su estrellita dorada y el mini tutorial
+        await g.reload(); await g.waitForTimeout(2500); await cerrarAnuncio(g);
+        const id = await idTour(g); // sigue en su tour
+        // el mini tutorial sale en la primera estrellita que tenga a la vista, esté en la pantalla que esté
+        if (process.env.CAPTURAS) { await g.waitForSelector(".guia-tarjeta", { timeout: 8000 }).catch(() => {}); await g.waitForTimeout(5400); await g.screenshot({ path: path.join(process.env.CAPTURAS, "estrella-tutorial.png") }); }
+        const vistos = await tutoriales(g);
+        await irCapas(g); vistos.push(...(await tutoriales(g)));
+        exige(vistos.some((x) => /La estrellita: herramientas de licencia/.test(x)), "no salió el mini tutorial de la estrellita: " + vistos.map((x) => x.slice(0, 40)).join(" | "));
+        const estr = (sel) => g.$eval(sel + " .estr", (e) => ({ clase: e.className, titulo: e.title, ancho: Math.round(e.getBoundingClientRect().width), color: getComputedStyle(e).color })).catch(() => null);
+        const dorada = (e) => !!e && /estr-desarrollos/.test(e.clase) && e.titulo === "Viene con Desarrollos" && e.ancho >= 12 && e.color === "rgb(245, 190, 78)";
+        const azul = (e) => !!e && /estr-pro/.test(e.clase) && e.titulo === "Viene con Pro" && e.ancho >= 12 && e.color === "rgb(109, 180, 255)";
+        let e = await estr("#add-lote"); exige(dorada(e), "«Lote» no trae su estrellita dorada: " + JSON.stringify(e));
+        e = await estr("#add-manzana"); exige(dorada(e), "«Manzana» no trae su estrellita dorada: " + JSON.stringify(e));
+        if (process.env.CAPTURAS) await g.screenshot({ path: path.join(process.env.CAPTURAS, "estrella-capas.png") });
+        //    Publicar → Reel: la pestaña con su estrellita azul y, adentro, de qué licencia viene y el botón para obtenerla
+        await g.click('#nav button:has-text("Publicar")'); await g.waitForTimeout(700);
+        e = await estr('#subtabs [data-sub="reel"]'); exige(azul(e), "la pestaña «Reel» no trae su estrellita azul: " + JSON.stringify(e));
+        await g.click('#subtabs [data-sub="reel"]'); await g.waitForTimeout(1500); await tutoriales(g);
+        const nota = (await g.textContent('[data-estr-nota="reel-tour"]').catch(() => "")) || "";
+        exige(/Viene con Pro/.test(nota) && /Hecho con Mozari/.test(nota) && await g.isVisible('[data-estr-nota="reel-tour"] [data-comprar="pro"]'), "el Reel no dice que viene con Pro ni cómo obtenerlo: " + nota.slice(0, 120));
+        exige(await g.isEnabled('#rl-form [data-rl="crear"]'), "la cuenta de prueba no puede crear su reel");
+        if (process.env.CAPTURAS) await g.screenshot({ path: path.join(process.env.CAPTURAS, "estrella-reel.png") });
+        //    Publicar → Web: «Vendedores del tour», de Desarrollos
+        await g.click('#subtabs button:has-text("Web")'); await g.waitForTimeout(1500); await tutoriales(g);
+        exige(await g.isVisible("#pub-vend"), "la cuenta de prueba no ve «Vendedores del tour»");
+        e = await estr("#pub-vend b"); exige(dorada(e), "«Vendedores del tour» no trae su estrellita dorada: " + JSON.stringify(e));
+        //    Proyecto → General: «Equipo», de Desarrollos, y puede invitar
+        await g.click('#nav button:has-text("Proyecto")'); await g.waitForTimeout(1500); await tutoriales(g);
+        exige(await g.isVisible("#p-equipo #eq-invitar"), "la cuenta de prueba no puede invitar a su equipo");
+        e = await estr("#p-equipo h2"); exige(dorada(e), "«Equipo» no trae su estrellita dorada: " + JSON.stringify(e));
+        exige(/Viene con Desarrollos/.test((await g.textContent('[data-estr-nota="equipo"]').catch(() => "")) || ""), "«Equipo» no dice que viene con Desarrollos");
+        //    Mejora → «Reencuadrar y animar», de Pro
+        await g.click('#nav button:has-text("Mejora")'); await g.waitForTimeout(2500); await tutoriales(g);
+        e = await estr("#mj-animar"); exige(azul(e), "«Reencuadrar y animar» no trae su estrellita azul: " + JSON.stringify(e));
+        if (process.env.CAPTURAS) await g.screenshot({ path: path.join(process.env.CAPTURAS, "estrella-mejora.png") });
+        // 4) El servidor también la deja: publica a sus vendedores (con marca de agua) y cambia la disponibilidad desde el celular
+        const dp = (await api(g, "api/tours/" + id)).d; dp.proyecto.vendedores = { lista: [{ id: "ana", nombre: "Ana", pais: "52", whatsapp: "4779998877" }], destino: "tour" };
+        exige((await api(g, "api/tours/" + id, J("PUT", dp))).s === 200 && (await api(g, "api/tours/" + id + "/publicar", { method: "POST" })).s === 200, "la cuenta de prueba no pudo publicar");
+        const pub = await publicado(id);
+        exige(!!pub.vendedores, "el tour de la cuenta de prueba no publicó a sus vendedores");
+        exige(pub.marcaMozari === true, "el tour de la cuenta de prueba salió sin marca de agua");
+        const patch = (await api(g, "api/tours/" + id + "/estados", J("PATCH", { cambios: [{ mz: "A", num: "1", estado: "apartado" }] }))).s;
+        exige(patch !== 403, "la cuenta de prueba no puede cambiar la disponibilidad desde el celular: " + patch);
+        //    En su celular la tarjeta «Disponibilidad» no tapa la bienvenida mientras su tour no tenga lotes
+        const cel = await pagina(cGr, Object.assign({}, devices["iPhone 13"])); abiertos.push(cel); await cel.waitForTimeout(3500);
+        exige(!(await cel.isVisible("#mv-lotes")), "en el celular de la cuenta de prueba sale «Disponibilidad» sin tener lotes");
+        exige(!cel.errs.length, "errores en el celular: " + cel.errs.join(" | ").slice(0, 200));
+        // 5) Una cuenta Pro queda igual: sin estrellitas y sin lo que es solo de Desarrollos
+        const pp = await pagina(cPro); abiertos.push(pp);
+        const cta = ((await api(n, "api/admin/cuentas")).d.cuentas || []).find((x) => x.email === cPro);
+        exige(cta && (await api(n, "api/admin/cuentas/" + cta.uid, J("PUT", { plan: "pro" }))).s === 200, "no se pudo poner la cuenta en Pro");
+        await pp.reload(); await pp.waitForTimeout(2000); await cerrarAnuncio(pp);
+        y = await yo(pp);
+        exige(!cuantas(y) && y.lab.includes("reel-tour") && !y.lab.includes("equipo") && !y.lab.includes("vendedores-tour"), "la cuenta Pro cambió: " + JSON.stringify({ e: y.estrellas, equipo: y.lab.includes("equipo") }));
+        await nuevoTour(pp, "Pro sin estrella"); await irCapas(pp); await tutoriales(pp);
+        exige(!(await pp.$(".estr")), "una cuenta Pro ve estrellitas");
+        // 6) De regreso a Solo yo: la cuenta de prueba deja de tenerlas
+        await poner("prueba-todo", "yo");
+        y = await yo(g);
+        exige(!y.lab.includes("reel-tour") && !cuantas(y), "al regresar a Solo yo, la cuenta de prueba conserva las herramientas");
+        exige(!g.errs.length && !pp.errs.length && !n.errs.length, "errores: " + g.errs.concat(pp.errs, n.errs).join(" | ").slice(0, 200));
+      } finally {
+        await api(n, "api/admin/laboratorio/prueba-todo", J("PUT", { modo: "yo", probadores: [] })).catch(() => {});
+        for (const k of Object.keys(MODOS)) await api(n, "api/admin/laboratorio/" + k, J("PUT", { modo: antes[k] || "yo", probadores: [] })).catch(() => {});
         for (const p of abiertos) await p.context().close().catch(() => {});
         await n.context().close();
       }

@@ -281,6 +281,7 @@ export const LABORATORIO = {
   "asesor-ia": { nombre: "Asesor con IA en el tour", texto: "Interfaz → «Asesor con IA»: un botón en el tour abre un chat que contesta a tu cliente a cualquier hora con tus lotes (estado, precio y superficie) y lo que tú le escribas (enganche, mensualidades, ubicación, horarios). Si quiere visitar o apartar, lo manda a tu WhatsApp (o al de su vendedor) con un resumen de lo que quiere. Cada conversación usa 1 crédito de IA de tu cuenta. Pro y Desarrollos. Se ve al volver a publicar." },
   "creditos-ia": { nombre: "Créditos de IA", texto: "Interfaz → «Sonido del tour»: las voces de IA se cuentan en créditos (1 crédito = 100 letras). Cada licencia trae los suyos cada mes (Pro 50, Desarrollos 120) y quien quiere más compra un paquete de 300 créditos ($299 o 17 USD) que no vence: se usa cuando se acaban los del mes o cuando el tour ya creó sus 2 voces. Así la IA nunca le cuesta a Mozari. La cuenta de prueba no tiene voces." },
   "vendedores-tour": { nombre: "Vendedores en el tour", texto: "Solo Desarrollos. Publicar → Web → «Vendedores del tour»: agregas a cada vendedor con su nombre y su WhatsApp y te da su link (…/?v=lucero). Quien abre ese link ve el mismo tour, pero el botón de contacto y el de las fichas le escriben a ese vendedor, con su nombre; el celular lo recuerda aunque después entre con el link normal. Ideal para darle a cada vendedor su anuncio. En Estadísticas ves las visitas y los contactos de cada uno. Se ve al volver a publicar." },
+  "prueba-todo": { nombre: "Cuenta de prueba con todo, con estrellita", texto: "La cuenta de prueba también puede usar las herramientas de licencia (las que están en «Pro y Desarrollos» o «Solo Desarrollos»: Reel, Reencuadrar y animar, Equipo, Vendedores, estilos del número de lote, disponibilidad desde el celular). Cada una lleva una estrellita: azul «Viene con Pro», dorada «Viene con Desarrollos»; también Lote y Manzana. Lo que saca sigue con la marca «Hecho con Mozari». Las voces de IA y el asesor no entran: cuestan cada vez que se usan. En «Solo yo» las estrellitas las ves tú, para revisar cómo quedan; al abrirla a «Todos» las ve solo la cuenta de prueba." },
   "hotspot-regreso": { nombre: "Hotspot de regreso", texto: "En Capas: al arrastrar una esfera a la otra sale una ventanita de vidrio para elegir el hotspot y «Crear hotspot de regreso». Si va, se abre la otra esfera completa (2:1) con un punto que arrastras a donde debe quedar el regreso, con una lupa para ponerlo exacto. «Añadir» lo deja ahí." },
 };
 // "pago": las cuentas Pro y Desarrollos (con su plan vigente); "desarrollos": solo Desarrollos (pedido de Amar,
@@ -417,10 +418,26 @@ async function rutaCliente(request, env, url, segs) {
   }
   return conCabeceras(error(404, "Ruta desconocida"));
 }
-async function labDe(env, yo) {
+// Cuenta de prueba con todo (Laboratorio «prueba-todo», pedido de Amar 28 nov 2026: «necesito que todas las herramientas
+// las puedan usar las cuentas gratuitas, pero que tenga… un color distinto… o una estrellita para que sepan»). Con la
+// función prendida para su cuenta, la cuenta de prueba recibe también las herramientas que están en «Pro y Desarrollos»
+// o «Solo Desarrollos», y la lista «estrellas» dice de qué licencia viene cada una (el estudio les pone su estrellita).
+// Lo que cuesta dinero cada vez que se usa (voces de IA, asesor) no entra: eso sigue siendo de licencia.
+const SIN_PRUEBA = ["prueba-todo", "asesor-ia", "creditos-ia", "voz-idiomas"];
+async function labCon(env, yo) {
   const cfg = await leerLab(env), correo = String(yo.email || "").toLowerCase(), pl = planDe(yo), pago = !pl.marca, des = pl.id === "desarrollos";
-  return Object.keys(cfg).filter((k) => yo.admin || cfg[k].modo === "todos" || (cfg[k].modo === "pago" && pago) || (cfg[k].modo === "desarrollos" && des) || (cfg[k].modo === "probadores" && cfg[k].probadores.includes(correo)));
+  const pasa = (k) => cfg[k].modo === "todos" || (cfg[k].modo === "pago" && pago) || (cfg[k].modo === "desarrollos" && des) || (cfg[k].modo === "probadores" && cfg[k].probadores.includes(correo));
+  const pt = cfg["prueba-todo"], deLicencia = (k) => !SIN_PRUEBA.includes(k) && (cfg[k].modo === "pago" || cfg[k].modo === "desarrollos");
+  const estrellas = {};
+  // El dueño las ve mientras la función sigue en su Laboratorio (para revisar cómo quedan); abierta, solo la cuenta de prueba
+  if (pt && (yo.admin ? pt.modo === "yo" || pt.modo === "probadores" : pl.marca && pasa("prueba-todo"))) {
+    Object.keys(cfg).filter(deLicencia).forEach((k) => { estrellas[k] = cfg[k].modo === "pago" ? "pro" : "desarrollos"; });
+    estrellas.lotificacion = "desarrollos";
+  }
+  const lab = Object.keys(cfg).filter((k) => yo.admin || pasa(k) || (estrellas[k] && k !== "prueba-todo"));
+  return { lab, estrellas, todo: !yo.admin && !!estrellas.lotificacion };
 }
+async function labDe(env, yo) { return (await labCon(env, yo)).lab; }
 
 // Novedades: anuncios de herramientas nuevas que cada cuenta ve UNA vez (se anota en su perfil, no en el navegador)
 //   novedades/<id>.json  { id, titulo, texto, media, mediaTipo, boton, destino, publico, activa, creada, publicada, vistas }
@@ -1169,7 +1186,7 @@ async function admin(request, env, partes, yo) {
 
 async function api(request, env, partes, yo) {
   const m = request.method, uid = yo.uid, plan = planDe(yo);
-  if (partes[1] === "yo" && m === "GET") return json({ email: yo.email, nombre: yo.nombre, foto: yo.foto, admin: !!yo.admin, vendedor: !yo.admin && await esVendedor(env, yo), plan, lab: await labDe(env, yo), guias: yo.guiasVistas || [], bienvenida: !!yo.bienvenida });
+  if (partes[1] === "yo" && m === "GET") return json({ email: yo.email, nombre: yo.nombre, foto: yo.foto, admin: !!yo.admin, vendedor: !yo.admin && await esVendedor(env, yo), plan, ...(({ lab, estrellas }) => ({ lab, estrellas }))(await labCon(env, yo)), guias: yo.guiasVistas || [], bienvenida: !!yo.bienvenida });
   // Desde el celular: «Mándame el link a mi correo» para abrir Mozari en la compu (una vez cada 10 minutos)
   if (partes[1] === "yo" && partes[2] === "link-compu" && partes.length === 3 && m === "POST") {
     const clave = "cuentas/" + yo.uid + "/perfil.json", o = await env.R2.get(clave); if (!o) return error(404, "Sin cuenta");
@@ -1397,8 +1414,9 @@ async function apiTour(request, env, partes, yo, id, miembro) {
   }
 
   if (partes[3] === "estados" && partes.length === 4 && m === "PATCH") {
-    if (!yo.admin && plan.id !== "desarrollos") return error(403, "Cambiar la disponibilidad desde el celular es de la licencia Desarrollos");
-    if (!(await labDe(env, yo)).includes("lotes-movil")) return error(403, "Función del Laboratorio");
+    const lm = await labCon(env, yo); // la cuenta de prueba con todo («prueba-todo») también la usa, con su estrellita
+    if (!yo.admin && plan.id !== "desarrollos" && !lm.todo) return error(403, "Cambiar la disponibilidad desde el celular es de la licencia Desarrollos");
+    if (!lm.lab.includes("lotes-movil")) return error(403, "Función del Laboratorio");
     const c = await request.json().catch(() => ({}));
     const cambios = (Array.isArray(c.cambios) ? c.cambios : []).slice(0, 50).map((x) => ({ mz: String((x && x.mz) || "").slice(0, 40), num: String((x && x.num) || "").slice(0, 40), estado: String((x && x.estado) || "").slice(0, 40) })).filter((x) => x.num && x.estado);
     if (!cambios.length) return error(400, "Sin cambios");
@@ -1506,7 +1524,7 @@ async function apiTour(request, env, partes, yo, id, miembro) {
     // (Gratis siempre; un tour con lotes sin el plan Desarrollos). Lo decide el servidor, no la página.
     p.proyecto.marcaMozari = !!plan.marca || (!plan.lotificacion && usaLotificacion(p));
     // Estadísticas (Laboratorio): el tour publicado solo cuenta visitas si su dueño tiene la función activa
-    const lab = await labDe(env, yo);
+    const { lab, todo } = await labCon(env, yo);
     p.proyecto.estadisticas = lab.includes("estadisticas");
     // Pantalla de carga con el logo del proyecto (Laboratorio): el servidor la arma al servir el tour
     p.proyecto.cargaPropia = lab.includes("carga-logo");
@@ -1543,7 +1561,8 @@ async function apiTour(request, env, partes, yo, id, miembro) {
     // Vendedores en el tour (Laboratorio «vendedores-tour»): únicamente del plan Desarrollos (pedido de Amar), aunque la
     // función se abra a más cuentas. Sin ella el tour publicado no los trae; con ella va solo lo que se ve en el tour
     // (nombre y WhatsApp de cada uno) y a dónde lleva su link
-    if (!lab.includes("vendedores-tour") || !(yo.admin || plan.id === "desarrollos")) delete p.proyecto.vendedores;
+    // La cuenta de prueba con todo («prueba-todo») también los publica (su tour sale con marca de agua)
+    if (!lab.includes("vendedores-tour") || !(yo.admin || plan.id === "desarrollos" || todo)) delete p.proyecto.vendedores;
     else if (p.proyecto.vendedores && typeof p.proyecto.vendedores === "object") p.proyecto.vendedores = vendedoresPublicos(p.proyecto.vendedores);
     // Asesor con IA (Laboratorio «asesor-ia»): con licencia (Pro o Desarrollos). Se anota quién paga sus créditos.
     p.proyecto.asesorIA = !!(lab.includes("asesor-ia") && !plan.marca && p.skin && p.skin.asesor && p.skin.asesor.mostrar);

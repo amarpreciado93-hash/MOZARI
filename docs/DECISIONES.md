@@ -945,3 +945,25 @@
 - Probado con El Mirador en la Mac de Amar, viendo directo hacia abajo.
 - Revisión completa: 139 de 140. La que falló («El tour abre sin esperar a bajar toda la esfera en alta, 4G») es de tiempos
   y pasó al repetirla sola.
+
+## 28 nov 2026 · Cuenta de prueba con todo, con estrellita (Laboratorio «prueba-todo», nace Solo yo)
+
+- Pedido de Amar: «Necesito que todas las herramientas las puedan usar las cuentas gratuitas, pero que tenga
+  literalmente un color distinto tal vez o cuando vayan a usar esa herramienta que tenga una estrellita para que sepan».
+- Con la función abierta, la cuenta de prueba recibe también las herramientas que en el Laboratorio están en «Pro y
+  Desarrollos» o «Solo Desarrollos» (hoy: Reel, Disponibilidad desde el celular, Equipo, Vendedores del tour y estilos
+  del número de lote; Reencuadrar y animar en cuanto se abra). No hay lista aparte que mantener: lo que se abra a
+  licencias después, entra solo.
+- Cada una lleva su estrellita: azul «Viene con Pro», dorada «Viene con Desarrollos» (los colores de cada licencia en el
+  Panel de dueño). Lote y Manzana también (la lotificación es de Desarrollos). Dentro de Reel, Reencuadrar y animar y
+  Equipo hay un renglón que dice de qué licencia viene y un botón «Obtener Pro / Desarrollos».
+- Lo que saca sigue con la marca «Hecho con Mozari» y su tour se publica con marca de agua, como siempre.
+- NO entra lo que cuesta dinero cada vez que se usa: voces de IA y asesor con IA (regla de Amar: «que yo no pague nada
+  nunca»). Tampoco cambian los topes de la cuenta de prueba (5 esferas por tour, 2 GB) ni la descarga para hosting propio.
+- Mini tutorial «La estrellita: herramientas de licencia», la primera vez que hay una a la vista.
+- En el celular, la tarjeta «Disponibilidad» le sale a la cuenta de prueba solo si su tour ya tiene lotes, para no tapar
+  la bienvenida (es lo primero que ve quien llega de un anuncio).
+- Mientras está en «Solo yo», las estrellitas las ve Amar en su estudio (para revisar cómo quedan); a las cuentas de
+  prueba no les cambia nada. Al abrirla a «Todos», Amar deja de verlas y las ven solo las cuentas de prueba.
+- Las cuentas Pro quedan igual (sin estrellitas y sin lo que es solo de Desarrollos).
+- Revisión completa: 141 de 141 pruebas pasaron (incluye la nueva de la cuenta de prueba con todo).

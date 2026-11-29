@@ -1546,6 +1546,17 @@
   .pub-cliente .cli-cambios { margin-top: 6px; display: grid; gap: 3px; }
   .pub-cliente .cli-cambios b { font-size: 12px; color: var(--mz-texto); }
   .pub-cliente .cli-cambios div { font-size: 12.5px; color: var(--mz-tenue); }
+  /* solo-estudio:inicio */
+  /* Estrellita de las herramientas de licencia en la cuenta de prueba (Laboratorio «prueba-todo»): azul Pro, dorada Desarrollos */
+  .estr { display: inline-grid !important; place-items: center; width: 15px; height: 15px; margin: 0 0 0 6px !important; padding: 0 !important; vertical-align: -2px; color: #6DB4FF !important; flex: none !important; opacity: 1 !important; }
+  .estr svg { width: 100% !important; height: 100% !important; display: block; stroke: none !important; }
+  .estr.estr-desarrollos { color: #F5BE4E !important; }
+  .estr-nota { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 12px; border-radius: 12px; font-size: 12px; line-height: 1.45; color: var(--mz-texto, #fff); background: rgba(109, 180, 255, 0.08); border: 1px solid rgba(109, 180, 255, 0.35); }
+  .estr-nota:has(.estr-desarrollos) { background: rgba(245, 190, 78, 0.08); border-color: rgba(245, 190, 78, 0.38); }
+  .estr-nota .estr { margin-left: 0 !important; width: 17px; height: 17px; }
+  .estr-nota > span:not(.estr) { flex: 1 1 220px; min-width: 0; }
+  .estr-nota .btn-sec { flex: none; }
+  /* solo-estudio:fin */
   .pub-hosting-aviso { flex-basis: 100%; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #F2A900; }
   /* Vendedores en el tour (Laboratorio «vendedores-tour»): cada vendedor con su nombre, su WhatsApp y su link */
   .pub-vend > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
@@ -2551,7 +2562,7 @@
               <p class="nota">Hacia dónde mira la cámara al entrar y su recorrido se definen en Panoramas → Piloto automático.</p>
             </section>
             <section class="tarjeta" id="p-equipo" hidden>
-              <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>Equipo</h2>
+              <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>Equipo<span id="p-equipo-estr"></span></h2>
               <div id="p-equipo-cuerpo"></div>
             </section>
             <section class="tarjeta" id="p-bv" hidden>
@@ -3001,6 +3012,14 @@
   // Laboratorio: herramientas nuevas que solo ve quien las tiene activas (el dueño siempre; luego probadores o todos)
   const LAB = new Set(MODO === "nube" && Array.isArray(NUBE.lab) ? NUBE.lab : []);
   const enLab = (clave) => LAB.has(clave);
+  // Cuenta de prueba con todo (Laboratorio «prueba-todo», pedido de Amar 28 nov 2026): la cuenta de prueba también usa las
+  // herramientas de licencia y cada una lleva una estrellita del color de su licencia (azul Pro, dorada Desarrollos).
+  // El servidor manda cuáles en «estrellas» { clave: "pro" | "desarrollos" }; sin eso no sale ninguna.
+  const ESTRELLAS = MODO === "nube" && NUBE.estrellas && typeof NUBE.estrellas === "object" ? NUBE.estrellas : {};
+  const LIC_ESTR = { pro: "Pro", desarrollos: "Desarrollos" };
+  const estrella = (clave) => { const l = ESTRELLAS[clave]; return LIC_ESTR[l] ? '<span class="estr estr-' + l + '" data-estr="' + clave + '" title="Viene con ' + LIC_ESTR[l] + '" role="img" aria-label="Viene con la licencia ' + LIC_ESTR[l] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6 6.6.95-4.78 4.66 1.13 6.57L12 17.47l-5.9 3.11 1.13-6.57L2.45 9.35l6.6-.95z" fill="currentColor"/></svg></span>' : ""; };
+  // El renglón que sale dentro de la herramienta: de qué licencia viene y qué pasa en la cuenta de prueba
+  const notaEstrella = (clave, texto) => { const l = ESTRELLAS[clave]; return LIC_ESTR[l] ? '<p class="estr-nota" data-estr-nota="' + clave + '">' + estrella(clave) + "<span><b>Viene con " + LIC_ESTR[l] + ".</b> " + texto + "</span>" + (NUBE.admin ? "" : '<button class="btn-sec" type="button" data-comprar="' + l + '">Obtener ' + LIC_ESTR[l] + "</button>") + "</p>" : ""; };
   // La etiqueta LAB solo la ves tú (el dueño): para tus usuarios, una función liberada es una función normal
   // Ya sin etiqueta «LAB» en ningún lado (nov 2026): las funciones salieron a Pro y Desarrollos y se ven como cualquier otra
   const CHIP_LAB = "";
@@ -3929,7 +3948,7 @@
   const SIN_ESFERAS = ["mejora/esferas", "panoramas/mapa", "panoramas/capas", "panoramas/piloto", "panoramas/terreno", "skin/h", "skin/v"];
   if (enLab("estadisticas")) SECCIONES.find((x) => x.id === "publicar").subs.push(["estadisticas", "Estadísticas"]);
   if (MODO === "nube" && enLab("landing")) SECCIONES.find((x) => x.id === "publicar").subs.splice(1, 0, ["landing", "Landing"]);
-  if (MODO === "nube" && enLab("reel-tour")) { const sb = SECCIONES.find((x) => x.id === "publicar").subs; sb.splice(sb.findIndex((x) => x[0] === "compartir") + 1, 0, ["reel", "Reel"]); }
+  if (MODO === "nube" && enLab("reel-tour")) { const sb = SECCIONES.find((x) => x.id === "publicar").subs; sb.splice(sb.findIndex((x) => x[0] === "compartir") + 1, 0, ["reel", "Reel" + estrella("reel-tour")]); }
   if (MODO === "nube" && enLab("ubicacion")) SECCIONES.find((x) => x.id === "media").subs.push(["ubicacion", "Ubicación"]);
   // Secciones de «Próximo bloque» que ya existen en el Laboratorio: [función, sección]
   const LAB_VISTAS = { "media/planos": ["planos", "v-planos"], "media/audios": ["narracion", "v-audios"] };
@@ -4057,11 +4076,11 @@
       '<div class="vend-info">' + infoVend(v) + "</div></div>";
   }
   // Únicamente del plan Desarrollos (pedido de Amar, 27 nov 2026), aunque la función del Laboratorio se abra a más cuentas
-  const conVendedores = () => MODO === "nube" && enLab("vendedores-tour") && !!(NUBE.admin || (PLAN && PLAN.id === "desarrollos"));
+  const conVendedores = () => MODO === "nube" && enLab("vendedores-tour") && !!(NUBE.admin || (PLAN && PLAN.id === "desarrollos") || ESTRELLAS["vendedores-tour"]);
   function cajaVendedores() {
     if (!conVendedores()) return "";
     const V = VD();
-    return '<div class="pub-hosting pub-vend" id="pub-vend"><div><b>Vendedores del tour</b><span>Un link para cada vendedor, para su anuncio o su WhatsApp. Con su link, el botón de contacto y el de las fichas le escriben a él, con su nombre; el tour y los lotes son los mismos. En Estadísticas ves sus visitas y sus contactos.</span>' +
+    return '<div class="pub-hosting pub-vend" id="pub-vend"><div><b>Vendedores del tour' + estrella("vendedores-tour") + '</b><span>Un link para cada vendedor, para su anuncio o su WhatsApp. Con su link, el botón de contacto y el de las fichas le escriben a él, con su nombre; el tour y los lotes son los mismos. En Estadísticas ves sus visitas y sus contactos.</span>' +
       (conLandingVend() && V.lista.length ? '<div class="vend-dest"><small>Sus links abren</small><div class="estados">' + [["tour", "El tour 360"], ["landing", "La landing"]].map(([k, tx]) => '<button type="button" data-vend-dest="' + k + '" aria-pressed="' + ((V.destino === "landing" ? "landing" : "tour") === k) + '">' + tx + "</button>").join("") + "</div></div>" : "") +
       (V.lista.length ? '<div class="vend-lista">' + V.lista.map(filaVend).join("") + "</div>" : "") +
       '<div class="vend-aviso">' + avisoVend() + "</div>" +
@@ -5566,8 +5585,26 @@
       texto: "En una manzana doble, la fila de atrás puede llevar <b>otro número de lotes</b> y recorrerse con <b>Desfase de atrás</b> para que no coincida con la de enfrente." }], () => esVisible('[data-mz="nB"]'));
   }
   // Las demás: la ficha del lote, las estadísticas y el logo en la carga
+  // La estrellita de la cuenta de prueba (Laboratorio «prueba-todo»): sale la primera vez que hay una a la vista
+  const ESTR_G = (x, y, r, col, op) => '<path transform="translate(' + x + " " + y + ") scale(" + (r / 12).toFixed(3) + ')" d="M0 -9.6l2.95 6 6.6.95-4.78 4.66 1.13 6.57L0 5.47l-5.9 3.11 1.13-6.57L-9.55 -2.65l6.6-.95z" fill="' + col + '"' + (op === undefined ? "" : ' opacity="' + op + '"') + "/>";
+  function animEstrella(svg, t) {
+    const AZ = "#6DB4FF", DO = "#F5BE4E", fila = (y, txt, col, on) => '<rect x="16" y="' + y + '" width="150" height="26" rx="13" fill="' + (on ? "rgba(255,255,255,.1)" : "rgba(255,255,255,.04)") + '" stroke="' + (on ? col : "rgba(255,255,255,.2)") + '"/><text x="30" y="' + (y + 17) + '" fill="#fff" font-size="9" font-weight="600">' + txt + "</text>" + ESTR_G(150, y + 13, 7, col);
+    const uno = t > 0.7 && t < 2.5, dos = t > 2.9 && t < 4.6, fin = t >= 4.6, m = sv((t - 4.7) / 0.5);
+    let h = '<rect width="360" height="200" fill="#161a12"/>' + fila(22, "Reel", AZ, uno) + fila(58, "Reencuadrar y animar", AZ, false) + fila(94, "Vendedores del tour", DO, dos) + fila(130, "Lote", DO, false);
+    const globo = (y, txt, col) => '<rect x="176" y="' + (y + 2) + '" width="' + (txt.length * 4.6 + 16).toFixed(0) + '" height="22" rx="7" fill="#0b0c0a" stroke="' + col + '"/><text x="184" y="' + (y + 17) + '" fill="' + col + '" font-size="8.5" font-weight="700">' + txt + "</text>";
+    if (uno) h += globo(22, "Viene con Pro", AZ);
+    if (dos) h += globo(94, "Viene con Desarrollos", DO);
+    // lo que sale: con la marca
+    h += '<g opacity="' + (fin ? m.toFixed(2) : 0) + '"><clipPath id="estr-recorte"><rect x="252" y="16" width="86" height="148" rx="12"/></clipPath><g clip-path="url(#estr-recorte)"><rect x="252" y="16" width="86" height="148" fill="#3d6a8c"/><rect x="252" y="98" width="86" height="66" fill="#5f8a4a"/></g><rect x="252" y="16" width="86" height="148" rx="12" fill="none" stroke="rgba(255,255,255,.4)"/><text x="295" y="154" fill="#fff" font-size="7" font-weight="600" text-anchor="middle">Hecho con Mozari</text></g>';
+    const [cx, cy] = camino([[0, 330, 190], [0.7, 150, 37], [2.5, 150, 37], [2.9, 150, 109], [4.6, 150, 109], [5.2, 230, 186], [6, 330, 190]], t);
+    h += CURSOR_G(cx, cy) + pieG(fin ? "En tu cuenta de prueba las usas todas" : dos ? "Dorada: viene con Desarrollos" : uno ? "Azul: viene con Pro" : "La estrellita marca las herramientas de licencia", fin);
+    svg.innerHTML = h;
+  }
+  const estrVisible = () => { const e = [...document.querySelectorAll(".estr")].find((x) => esVisible(x) && !x.closest(".estr-nota")); return e ? e.closest("button, h2, h3, b, .grupo") || e : null; };
   function guiasDeSeccion(clave) {
     if (MODO !== "nube") return;
+    if (Object.keys(ESTRELLAS).length) guiaNueva("nuevo-estrella", () => (estrVisible() ? [{ el: estrVisible, titulo: "La estrellita: herramientas de licencia", anim: animEstrella, dur: 6,
+      texto: "Las herramientas con <b>estrellita</b> vienen con la licencia: <b>azul</b>, Pro; <b>dorada</b>, Desarrollos. En tu cuenta de prueba <b>las puedes usar todas</b>. Lo que publiques o descargues lleva la marca «Hecho con Mozari»; con tu licencia sale limpio." }] : []));
     if (clave === "panoramas/capas") guiaCapasNuevas();
     /* solo-estudio:inicio */
     if (clave === "mejora/esferas" && enLab("animar-esfera")) guiaNueva("nuevo-animar", () => [esVisible("#mj-animar") && { el: "#mj-animar", titulo: "Nuevo: reencuadra y anima tu esfera", anim: animAnimar, dur: 7.6,
@@ -6929,7 +6966,7 @@
       pintarLinks();
     }
     // Disponibilidad desde el celular (Laboratorio «lotes-movil»): solo licencias de pago
-    if (enLab("lotes-movil") && (NUBE.admin || (PLAN && PLAN.id === "desarrollos")) && matchMedia("(max-width: 960px)").matches) setTimeout(lotesMovil, 0);
+    if (enLab("lotes-movil") && (NUBE.admin || (PLAN && PLAN.id === "desarrollos") || ESTRELLAS["lotes-movil"]) && matchMedia("(max-width: 960px)").matches) setTimeout(lotesMovil, 0);
     // Desde el cel: se manda el link para abrirlo en la compu (WhatsApp, correo…) o se copia
     $("mv-link").addEventListener("click", async () => {
       const link = location.origin + "/";
@@ -6955,14 +6992,17 @@
   const estadosLM = () => (LM.d && Array.isArray(LM.d.lotesEstados) && LM.d.lotesEstados.length ? LM.d.lotesEstados : ESTADOS_DEF);
   const termLM = () => { const t = (LM.d && LM.d.proyecto && LM.d.proyecto.terminos) || {}; return { lote: t.lote || TERMINOS_DEF.lote, manzana: t.manzana || TERMINOS_DEF.manzana }; };
   async function lotesMovil() {
-    const c = $("mv-lotes"); c.hidden = false;
+    // En la cuenta de prueba (Laboratorio «prueba-todo») la tarjeta sale solo si su tour ya tiene lotes: sin ellos
+    // taparía la bienvenida del celular, que es lo primero que ve quien llega de un anuncio
+    const c = $("mv-lotes"), prueba = !!ESTRELLAS["lotes-movil"] && !NUBE.admin; c.hidden = prueba;
     document.querySelector(".movil .logo-m").after(c); // arriba de todo: es lo que se usa con prisa
-    c.innerHTML = "<h2>Disponibilidad</h2><p class=\"nota\">Cargando tus tours…</p>";
+    c.innerHTML = "<h2>Disponibilidad" + estrella("lotes-movil") + "</h2><p class=\"nota\">Cargando tus tours…</p>";
     const r = await fetch("api/tours", { cache: "no-store" }).catch(() => null), d = r && r.ok ? await r.json().catch(() => ({})) : {};
     LM.tours = d.tours || [];
     let ult = ""; try { ult = localStorage.getItem("mz-lm-tour") || ""; } catch (e) { /* sin almacenamiento */ }
     LM.id = LM.tours.some((t) => t.id === ult) ? ult : (LM.tours[0] || {}).id || "";
     if (LM.id) await abrirLM(LM.id); else pintarLM();
+    if (prueba) { if (!(LM.d && lotesDeTour(LM.d).length)) return; c.hidden = false; }
     guiaNueva("nuevo-lotes-movil", pasosLM, () => !$("mv-lotes").hidden);
   }
   async function abrirLM(id) {
@@ -6974,7 +7014,7 @@
   }
   function pintarLM(cargando) {
     const c = $("mv-lotes"), T = termLM(), E = estadosLM();
-    let h = "<h2>Disponibilidad</h2><p class=\"nota\">Vendiste o apartaste algo? Márcalo aquí y tu tour publicado cambia al momento.</p>";
+    let h = "<h2>Disponibilidad" + estrella("lotes-movil") + "</h2><p class=\"nota\">Vendiste o apartaste algo? Márcalo aquí y tu tour publicado cambia al momento.</p>";
     if (!LM.tours.length) { c.innerHTML = h + '<div class="lm-vacio">Aún no tienes tours.</div>'; return; }
     h += '<select id="lm-tour" aria-label="Tour">' + LM.tours.map((t) => '<option value="' + esc(t.id) + '"' + (t.id === LM.id ? " selected" : "") + ">" + esc(t.nombre || "Tour") + "</option>").join("") + "</select>";
     if (cargando || !LM.d) { c.innerHTML = h + '<div class="lm-vacio">' + (cargando ? "Cargando…" : "No se pudo abrir este tour.") + "</div>"; return; }
@@ -7254,8 +7294,9 @@
     const caja = $("p-equipo"), d = EQ.d;
     caja.hidden = !(MODO === "nube" && d && (d.puedeInvitar || !d.soyDueno || d.miembros.length)); if (caja.hidden) return;
     const lista = d.miembros.map((x) => "<li><span>" + esc(x.email) + "</span>" + (d.soyDueno ? '<button class="mini" type="button" data-eq-quitar="' + esc(x.email) + '">Quitar</button>' : "") + "</li>").join("");
+    $("p-equipo-estr").innerHTML = d.soyDueno ? estrella("equipo") : "";
     $("p-equipo-cuerpo").innerHTML = (d.soyDueno
-      ? '<p class="nota">Invita con su correo a quien te ayuda con este tour (hasta ' + d.max + "). Entra a Mozari con su propia cuenta y le sale en Mis Tours → «Compartidos contigo». Lo edita y publica con tu licencia, pero no puede borrarlo ni invitar a otros.</p>" +
+      ? notaEstrella("equipo", "En tu cuenta de prueba puedes invitar a quien te ayuda con el tour.") + '<p class="nota">Invita con su correo a quien te ayuda con este tour (hasta ' + d.max + "). Entra a Mozari con su propia cuenta y le sale en Mis Tours → «Compartidos contigo». Lo edita y publica con tu licencia, pero no puede borrarlo ni invitar a otros.</p>" +
         (d.puedeInvitar && d.miembros.length < d.max ? '<form class="eq-invitar" id="eq-invitar"><input class="entrada" type="email" name="email" placeholder="correo@ejemplo.com" maxlength="120" required aria-label="Correo de quien invitas"><button class="btn-prim" type="submit">Invitar</button></form>' : "")
       : '<p class="nota">Este tour es de <b>' + esc(d.dueno.nombre) + "</b>. Lo trabajas con su licencia; puede quitarte del equipo cuando quiera.</p>") +
       (lista ? '<ul class="eq-lista">' + lista + "</ul>" : "") +
@@ -9082,7 +9123,7 @@
       '<p class="nota">El piso de la esfera visto desde arriba, con <b>corrector puntual</b> y <b>tampón de clonar</b>.</p></div>' +
       '<div class="grupo" id="mj-borrar"><b>Borrar objetos</b><button class="btn-sec" type="button" id="mj-borrar-aqui">' + ICO_CORRECTOR + "<span>Borrar algo de esta vista</span></button>" +
       '<p class="nota">Gira la esfera hasta dejar <b>al centro</b> lo que quieres borrar (una persona, un coche, un cable) y pulsa el botón. Se abre esa parte de la esfera con las mismas herramientas.</p></div>' +
-      (MODO === "nube" && enLab("animar-esfera") ? '<div class="grupo" id="mj-animar"><b>Reencuadrar y animar</b><button class="btn-sec" type="button" id="mj-animar-abrir">' + ICO_ANIMAR + "<span>Abrir</span></button>" +
+      (MODO === "nube" && enLab("animar-esfera") ? '<div class="grupo" id="mj-animar"><b>Reencuadrar y animar' + estrella("animar-esfera") + "</b>" + '<button class="btn-sec" type="button" id="mj-animar-abrir">' + ICO_ANIMAR + "<span>Abrir</span></button>" +
         '<p class="nota">Saca de esta esfera una <b>foto</b> o un <b>video para redes</b>: planeta, paneos y fotogramas clave, en 9:16, 4:5, 1:1 o 16:9.</p></div>' : "");
     mejoraPrevia();
   }
@@ -11257,7 +11298,7 @@ void main(){
     RL.ids = lista.map((e) => e.id).filter((id) => RL.ids.includes(id));
     if (RL.titulo === null) RL.titulo = P().nombre || "";
     const conVoz = RL.voz && !!vz;
-    let h = '<fieldset class="rl-campos"' + (ocupado ? " disabled" : "") + ">";
+    let h = notaEstrella("reel-tour", "En tu cuenta de prueba puedes crear tu reel: sale con la marca «Hecho con Mozari».") + '<fieldset class="rl-campos"' + (ocupado ? " disabled" : "") + ">";
     h += '<section class="comp-tarjeta"><h3>Esferas</h3><p>Elige cuáles salen. Cada una gira despacio, con sus lotes y rótulos, desde la vista con que abre en el tour.</p><div class="rl-esferas">' +
       (lista.length ? lista.map((e) => { const n = RL.ids.indexOf(e.id); return '<label class="rl-esf"><input type="checkbox" data-rl-esf="' + esc(e.id) + '"' + (n >= 0 ? " checked" : "") + '><img src="' + esc(thumbDe(e.id)) + '" alt="" loading="lazy">' + (n >= 0 ? "<b>" + (n + 1) + "</b>" : "") + "<span>" + esc(nombreDe(e.id)) + "</span></label>"; }).join("") : '<p class="nota">Primero sube tus esferas en Panoramas.</p>') +
       '</div><label class="fe-si"><input type="checkbox" data-rl-op="planeta"' + (RL.planeta ? " checked" : "") + "> Empezar y terminar en planeta</label>" +
@@ -11516,7 +11557,7 @@ void main(){
     const lleva = ((est.capas[A.id] || []).length ? '<label class="fe-si"><input type="checkbox" data-an-op="lotes"' + (A.lotes ? " checked" : "") + (A.ocupado ? " disabled" : "") + "> Lotes y rótulos</label>" : "") +
       (musicaUrl ? '<label class="fe-si"><input type="checkbox" data-an-op="musica"' + (A.musica ? " checked" : "") + (A.ocupado ? " disabled" : "") + "> La música del tour (en el video)</label>" : "");
     if (lleva) h += '<div class="grupo"><b>Qué lleva</b>' + lleva + "</div>";
-    h += '<div class="grupo" id="an-exportar"><b>Exportar</b>' + (A.ocupado
+    h += '<div class="grupo" id="an-exportar"><b>Exportar' + estrella("animar-esfera") + "</b>" + notaEstrella("animar-esfera", "En tu cuenta de prueba la foto y el video salen con la marca «Hecho con Mozari».") + (A.ocupado
       ? '<p id="an-paso">' + esc(A.paso) + '</p><div class="rl-barra"><i id="an-avance" style="width:' + Math.round(A.avance * 100) + '%"></i></div><button type="button" class="btn-sec" data-an="cancelar">Cancelar</button>'
       : '<button type="button" class="btn-prim" data-an="video"' + no + '>Exportar video</button><button type="button" class="btn-sec" data-an="foto"' + no + '>Exportar foto de esta vista</button><button type="button" class="mini" data-an="foto360">Foto 360 completa</button>' +
         (A.hecho ? '<p class="nota">Listo: <a id="an-descargar" href="' + A.hecho.url + '" download="' + esc(A.hecho.nombre) + '">' + esc(A.hecho.nombre) + "</a> · " + (A.hecho.peso / 1048576).toFixed(1) + " MB</p>" : '<p class="nota">El video dura lo que tu línea de tiempo y sale en MP4, listo para redes.</p>')) + "</div>";
@@ -14044,6 +14085,7 @@ void main(){
   $("add-pol").addEventListener("click", () => { const era = motorEd.dibujo && motorEd.dibujo.tipo; if (motorEd.dibujo) terminarDibujo(false); if (era !== "poligono") guiaCapa("poligono", () => empezarDibujo("poligono")); });
   $("add-lote").addEventListener("click", () => { if (sinLotif() && !avisoLotes) { avisoLotes = true; avisar("Prueba la lotificación libremente. Al publicar, un tour con lotes sale con marca de agua hasta que tengas Desarrollos."); } }, true);
   $("add-lote").addEventListener("click", () => { const era = motorEd.dibujo && motorEd.dibujo.tipo; if (motorEd.dibujo) terminarDibujo(false); if (era !== "lote") guiaCapa("lote", () => empezarDibujo("lote")); });
+  if (ESTRELLAS.lotificacion) ["add-lote", "add-manzana"].forEach((id) => $(id).insertAdjacentHTML("beforeend", estrella("lotificacion")));
   $("add-manzana").addEventListener("click", () => { if (sinLotif() && !avisoLotes) { avisoLotes = true; avisar("Prueba la lotificación libremente. Al publicar, un tour con lotes sale con marca de agua hasta que tengas Desarrollos."); } }, true);
   $("add-manzana").addEventListener("click", () => {
     const era = motorEd.dibujo && motorEd.dibujo.tipo; if (motorEd.dibujo) terminarDibujo(false);
@@ -15438,7 +15480,7 @@ void main(){
       const textos = [["0", "Completo", "completo"]].concat(hayE ? [["siglas", "Siglas", "siglas"], ["numero", "Solo número", "numero"]] : []).concat(hayC ? [["1", "Corto y grande", "corto"]] : []);
       $("lt-rotulo-texto").innerHTML = textos.map(([v, n, f]) => B("lt-rotulo", v, n, fm === f)).join("");
       $("lt-rotulo-estilo").hidden = !hayE;
-      $("lt-rotulo-estilo").innerHTML = hayE ? [["texto", "Texto"], ["circulo", "Círculo"], ["insignia", "Insignia"]].map(([v, n]) => B("lt-estilo", v, n, es === v)).join("") : "";
+      $("lt-rotulo-estilo").innerHTML = hayE ? [["texto", "Texto"], ["circulo", "Círculo"], ["insignia", "Insignia"]].map(([v, n]) => B("lt-estilo", v, n, es === v)).join("") + estrella("rotulo-estilos") : "";
       const conArea = P().rotuloArea !== false; $("lt-rotulo-area").hidden = !(hayE && es !== "texto");
       $("lt-rotulo-area").innerHTML = hayE && es !== "texto" ? [["1", "Con superficie", conArea], ["0", "Sin superficie", !conArea]].map(([v, n, on]) => B("lt-area", v, n, on)).join("") : "";
       const ej = { lote: { numero: "9", manzana: "3", estado: "disponible" } }, ins = insigniaDe(ej), cz = rotuloCortoDe(ej);
