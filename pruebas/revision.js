@@ -7217,6 +7217,74 @@ async function capasPesadas(p) {
         await n.context().close();
       }
     });
+    // Panel de dueño → Pagos (Amar, 29 nov 2026): «que juntes todos los pagos y que me puedas ayudar a identificar,
+    // independientemente si es domingo o no es domingo, si sí o no cayó. Ya sea con nuestro panel».
+    await paso("Panel de dueño → Pagos: todos los pagos juntos (Stripe, PayPal y Mercado Pago), cada uno confirmado con quien lo cobró; se distingue el cobrado del que solo abrió el pago, se busca por correo y solo el dueño lo ve", async () => {
+      const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
+      const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
+      const sello = Date.now(), cSi = "pago-si-" + sello + "@prueba.mx", cNo = "pago-no-" + sello + "@prueba.mx";
+      const n = await pagina(DUENO), u = await pagina(cSi), v = await pagina(cNo); let cel = null;
+      try {
+        // 1) Una persona paga Pro con tarjeta; otra abre el pago de Desarrollos por PayPal y no lo termina
+        const si = await api(u, "api/pagos/checkout", J("POST", { plan: "pro", metodo: "stripe" }));
+        exige(si.s === 200 && si.d.ref, "no se pudo abrir el pago con tarjeta: " + si.s);
+        await u.goto(si.d.url); await u.waitForTimeout(2500);
+        exige(JSON.stringify(await u.evaluate(() => fetch("api/yo").then((r) => r.json()))).includes('"pro"'), "el pago de prueba no activó Pro");
+        const no = await api(v, "api/pagos/checkout", J("POST", { plan: "desarrollos", metodo: "paypal" }));
+        exige(no.s === 200 && no.d.ref, "no se pudo abrir el pago con PayPal: " + no.s);
+        // 2) Solo el dueño lo ve
+        exige((await api(u, "api/pagos/admin")).s === 403 && (await api(u, "api/pagos/admin/" + si.d.ref, { method: "POST" })).s === 403, "una cuenta que no es el dueño puede ver los pagos");
+        // 3) La lista trae los dos, con quién, qué, cuánto y por dónde
+        let l = (await api(n, "api/pagos/admin?dias=7")).d;
+        const de = (ref) => (l.pagos || []).find((x) => x.ref === ref);
+        exige(de(si.d.ref) && de(si.d.ref).estado === "aprobado" && de(si.d.ref).email === cSi && de(si.d.ref).plan === "pro" && de(si.d.ref).metodo === "stripe" && de(si.d.ref).monto > 0, "el pago cobrado no sale bien en la lista: " + JSON.stringify(de(si.d.ref)));
+        exige(de(no.d.ref) && de(no.d.ref).estado === "creado" && de(no.d.ref).email === cNo && de(no.d.ref).metodo === "paypal" && de(no.d.ref).moneda === "USD", "el intento sin pagar no sale bien en la lista: " + JSON.stringify(de(no.d.ref)));
+        // 4) Al revisarlos con quien cobra: uno cobrado, el otro no; revisar no cambia la licencia de nadie
+        let r = await api(n, "api/pagos/admin/" + si.d.ref, { method: "POST" });
+        exige(r.s === 200 && r.d.pago.cobro && r.d.pago.cobro.estado === "cobrado" && r.d.pago.aplicado && !r.d.activada, "el cobrado no se confirma: " + JSON.stringify(r.d).slice(0, 200));
+        r = await api(n, "api/pagos/admin/" + no.d.ref, { method: "POST" });
+        exige(r.s === 200 && r.d.pago.cobro && r.d.pago.cobro.estado === "no" && !r.d.pago.aplicado, "el intento sin pagar no sale como no cobrado: " + JSON.stringify(r.d).slice(0, 200));
+        exige(!JSON.stringify(await v.evaluate(() => fetch("api/yo").then((x) => x.json()))).includes('"desarrollos"'), "revisar un pago sin cobrar activó la licencia");
+        exige((await api(n, "api/pagos/admin/mz-noexiste123", { method: "POST" })).s === 404, "revisar una orden que no existe no avisa");
+        // 5) En el panel: la pestaña Pagos con el resumen y cada pago con su estado en claro
+        await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n);
+        await n.click("#ver-cuentas"); await n.waitForTimeout(1500);
+        await n.click('[data-dueno="pagos"]'); await n.waitForSelector("#pg-lista .pg-fila", { timeout: 15000 });
+        await n.waitForFunction(() => !document.getElementById("pg-revisando").textContent, null, { timeout: 60000 });
+        const fila = (ref) => n.$eval('[data-pg="' + ref + '"]', (e) => ({ clase: e.className, txt: e.innerText.replace(/\s+/g, " ") })).catch(() => null);
+        let f = await fila(si.d.ref);
+        exige(f && /pg-si/.test(f.clase) && /Cobrado/.test(f.txt) && f.txt.includes(cSi) && /Pro/.test(f.txt) && /Stripe/.test(f.txt), "el pago cobrado no se ve como Cobrado: " + JSON.stringify(f));
+        f = await fila(no.d.ref);
+        exige(f && /pg-no/.test(f.clase) && /No se cobró/.test(f.txt) && /no lo terminó/.test(f.txt) && f.txt.includes(cNo) && /Desarrollos/.test(f.txt) && /PayPal/.test(f.txt) && /USD/.test(f.txt), "el intento sin pagar no se ve como No se cobró: " + JSON.stringify(f));
+        const res = (await n.textContent("#pg-resumen")).replace(/\s+/g, " ");
+        exige(/Cobrados/.test(res) && /Sin cobrar/.test(res) && /MXN/.test(res), "el resumen no trae cobrados y sin cobrar: " + res.slice(0, 160));
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "pagos-panel.png") });
+        // filtros y búsqueda
+        await n.click('[data-pg-filtro="no"]'); await n.waitForTimeout(300);
+        exige(!(await n.$('[data-pg="' + si.d.ref + '"]')) && await n.$('[data-pg="' + no.d.ref + '"]'), "«Sin cobrar» no deja solo los que no se cobraron");
+        await n.click('[data-pg-filtro="si"]'); await n.waitForTimeout(300);
+        exige(await n.$('[data-pg="' + si.d.ref + '"]') && !(await n.$('[data-pg="' + no.d.ref + '"]')), "«Cobrados» no deja solo los cobrados");
+        await n.click('[data-pg-filtro="todos"]'); await n.waitForTimeout(300);
+        await n.fill("#pg-buscar", cNo.slice(0, 14)); await n.waitForTimeout(300);
+        exige((await n.$$("#pg-lista .pg-fila")).length === 1 && await n.$('[data-pg="' + no.d.ref + '"]'), "buscar por correo no deja solo a esa persona");
+        // «Revisar» vuelve a preguntar y la fila queda igual
+        await n.click('[data-pg-revisar="' + no.d.ref + '"]');
+        await n.waitForFunction((ref) => { const b = document.querySelector('[data-pg-revisar="' + ref + '"]'); return b && !b.disabled && !document.getElementById("pg-revisando").textContent; }, no.d.ref, { timeout: 20000 });
+        f = await fila(no.d.ref); exige(f && /No se cobró/.test(f.txt), "después de Revisar la fila cambió: " + JSON.stringify(f));
+        // En el celular (Amar sin su compu): la misma pestaña, sin salirse de la pantalla
+        cel = await pagina(DUENO, Object.assign({}, devices["iPhone 13"])); await cel.waitForTimeout(2500);
+        await pasarGuias(cel); await cel.waitForTimeout(400); await pasarGuias(cel);
+        await cel.click('[data-dueno="pagos"]'); await cel.waitForSelector("#pg-lista .pg-fila", { timeout: 15000 });
+        await cel.waitForFunction(() => !document.getElementById("pg-revisando").textContent, null, { timeout: 60000 });
+        const mv = await cel.evaluate((ref) => ({ sobra: Math.round(Math.max(...[...document.querySelectorAll("#pg-lista .pg-fila, #pg-resumen, .pg-barra, .pg-fila *")].map((e) => e.getBoundingClientRect().right)) - document.documentElement.clientWidth), txt: (document.querySelector('[data-pg="' + ref + '"]') || {}).innerText || "" }), si.d.ref);
+        exige(mv.sobra <= 1, "en el celular Pagos se sale " + mv.sobra + " px de la pantalla");
+        exige(/Cobrado/.test(mv.txt) && mv.txt.includes(cSi), "en el celular no se lee el pago cobrado: " + mv.txt.replace(/\s+/g, " ").slice(0, 160));
+        if (process.env.CAPTURAS) { await cel.evaluate(() => document.getElementById("pg-lista").scrollIntoView()); await cel.waitForTimeout(300); await cel.screenshot({ path: path.join(process.env.CAPTURAS, "pagos-panel-celular.png") }); }
+        exige(!n.errs.length && !u.errs.length && !v.errs.length && !cel.errs.length, "errores: " + n.errs.concat(u.errs, v.errs, cel.errs).join(" | ").slice(0, 200));
+      } finally {
+        for (const p of [n, u, v, cel]) if (p) await p.context().close().catch(() => {});
+      }
+    });
     await paso("Sin errores de JavaScript en el estudio", async () => { exige(!a.errs.length && !g.errs.length, (a.errs.concat(g.errs)).join(" | ").slice(0, 200)); });
     await navegador.close();
   } catch (e) {

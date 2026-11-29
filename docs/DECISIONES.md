@@ -967,3 +967,24 @@
   prueba no les cambia nada. Al abrirla a «Todos», Amar deja de verlas y las ven solo las cuentas de prueba.
 - Las cuentas Pro quedan igual (sin estrellitas y sin lo que es solo de Desarrollos).
 - Revisión completa: 141 de 141 pruebas pasaron (incluye la nueva de la cuenta de prueba con todo).
+
+## 29 nov 2026 · Panel de dueño → Pagos: todos los pagos juntos y confirmados con quien los cobró
+
+- Pedido de Amar (un domingo, con un cliente que decía «ya pagué» y Stripe sin mandar correo hasta el día hábil):
+  «que juntes todos los pagos y que me puedas ayudar a identificar, independientemente si es domingo o no es domingo, si
+  sí o no cayó. Ya sea con nuestro panel».
+- Pestaña nueva «Pagos» (solo el dueño, en compu y en celular). Junta las órdenes de Stripe, PayPal y Mercado Pago de los
+  últimos 7, 30 o 90 días: fecha, quién, qué compró, cuánto, por dónde y su estado en claro.
+- Cada orden se le pregunta en vivo a quien la cobró, sea el día que sea, y la respuesta se guarda en la orden:
+  «Cobrado» (con lo que queda después de la comisión y cuándo está disponible para irse al banco), «No se cobró» (con el
+  porqué: abrió el pago y no lo terminó, tarjeta rechazada, PayPal no lo cobró…), «Pendiente» (OXXO o transferencia),
+  «Devuelto», «En disputa» o «Revisar».
+- También salen los intentos que no se terminaron: sirve para contestar en un segundo cuando alguien dice «ya pagué».
+- Al abrir la pestaña se confirman solos los de los últimos 7 días y los cobrados sin confirmar. Botón «Revisar» por pago.
+- Aquí NUNCA se cobra nada: solo se consulta. Si quien cobra dice que sí está pagado y la licencia no se había activado
+  (cerró la página antes de regresar a Mozari), se activa en ese momento con las mismas revisiones de siempre (monto,
+  moneda y orden) y avisa.
+- Regla que queda: «Cobrado» = el dinero ya es de Amar; al banco llega en días hábiles (Stripe y PayPal no depositan en
+  fin de semana). Los correos de Stripe son por depósito, no por pago: por eso no sirven para saber si alguien pagó hoy.
+- Revisión completa: 142 de 142 pruebas pasaron (en dos tandas: la máquina de pruebas se reinició en la prueba 133 y las 9
+  que faltaban se corrieron después; ninguna falló).

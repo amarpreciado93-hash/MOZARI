@@ -89,7 +89,12 @@ async function capturarPayPal(env, orden) {
     const link = (r.d && r.d.links || []).find((l) => l.rel === "payer-action" || l.rel === "approve");
     if (link) return Object.assign({}, orden, { reintentar: link.href });
   }
-  const o = r.d || {}, pu = (o.purchase_units || [])[0] || {}, cap = ((pu.payments || {}).captures || [])[0];
+  return cerrarPayPal(env, orden, r.d);
+}
+// Con la orden de PayPal ya consultada: si quedó cobrada por lo correcto, activa la licencia. Aquí no se cobra nada.
+async function cerrarPayPal(env, orden, datos) {
+  if (orden.aplicado) return orden;
+  const o = datos || {}, pu = (o.purchase_units || [])[0] || {}, cap = ((pu.payments || {}).captures || [])[0];
   if (o.status === "COMPLETED" && cap && cap.status === "COMPLETED") {
     const ok = (pu.custom_id || pu.reference_id) === orden.ref && cap.amount && cap.amount.currency_code === "USD" && Math.abs(+cap.amount.value - orden.monto) < 0.01;
     if (!ok) { orden.estado = "revisar"; orden.nota = "Monto, moneda u orden no coinciden"; await guardar(env, ordenClave(orden.ref), orden); return orden; }
@@ -197,11 +202,102 @@ const conDescuento = (monto, pct, moneda) => Math.max(1, Math.round(monto * (1 -
 // Un cupón de descuento no se suma a la promoción de la beta: se cobra lo que salga más barato
 const precioConCupon = (cuenta, plan, moneda, pct) => { const lista = montoLicencia(cuenta, plan, moneda, true), hoy = montoLicencia(cuenta, plan, moneda); return lista ? Math.min(conDescuento(lista, pct, moneda), hoy) : lista; };
 
+// ---------- Panel de dueño → Pagos (pedido de Amar, 29 nov 2026) ----------
+// «Que juntes todos los pagos y que me puedas ayudar a identificar, independientemente si es domingo o no es domingo, si
+// sí o no cayó. Ya sea con nuestro panel.» Cada orden se le pregunta en vivo a quien la cobró (Stripe, PayPal o Mercado
+// Pago) y la respuesta se guarda en la orden («cobro»). Aquí NUNCA se cobra: solo se consulta y, si el cobro ya existe y
+// la licencia no se había activado, se activa con las mismas revisiones de siempre (monto, moneda y orden).
+const fechaSeg = (seg) => (seg ? new Date(seg * 1000).toISOString() : "");
+const filaPago = (o) => ({ ref: o.ref, creado: o.creado || "", aplicado: o.aplicado || "", estado: o.estado || "creado", motivo: o.motivo || "", medio: o.medio || "", nota: o.nota || "",
+  email: o.email || "", plan: o.plan, monto: o.monto, moneda: o.moneda || "MXN", metodo: o.metodo || "mercadopago", cupon: o.cupon || "", cobro: o.cobro || null });
+async function consultarCobro(env, orden) {
+  // estado: cobrado · pendiente · no · devuelto · disputa · desconocido. «detalle» es el porqué, en clave corta.
+  const c = { cuando: new Date().toISOString(), estado: "desconocido", detalle: "" };
+  const prueba = (hay) => { if (hay) return false; if (env.DEV === "1") { c.estado = orden.aplicado ? "cobrado" : "no"; c.detalle = orden.aplicado ? "simulado" : "sin-terminar"; } else c.detalle = "sin-llave"; return true; };
+  try {
+    if (orden.metodo === "stripe") {
+      if (prueba(!!env.STRIPE_SECRET_KEY)) return { c };
+      if (!/^cs_[A-Za-z0-9_]{8,200}$/.test(orden.stripe || "")) { c.estado = "no"; c.detalle = "sin-terminar"; return { c }; }
+      // Con el detalle del cobro (comisión y cuándo queda disponible); si la llave no alcanza para verlo, al menos si se pagó
+      let r = await stripe(env, "/checkout/sessions/" + orden.stripe + "?expand%5B%5D=payment_intent.latest_charge.balance_transaction");
+      if (!r.ok) r = await stripe(env, "/checkout/sessions/" + orden.stripe);
+      if (!r.ok) { c.detalle = "sin-respuesta-" + r.status; return { c }; }
+      const s = r.d || {}, obj = (x) => (x && typeof x === "object" ? x : null), pi = obj(s.payment_intent), ch = pi && obj(pi.latest_charge), bt = ch && obj(ch.balance_transaction);
+      if (s.payment_status === "paid") {
+        c.estado = ch && ch.disputed ? "disputa" : ch && +ch.amount_refunded > 0 ? "devuelto" : "cobrado";
+        if (ch && +ch.amount_refunded > 0) c.devuelto = ch.amount_refunded / 100;
+        if (bt) { c.neto = bt.net / 100; c.comision = bt.fee / 100; c.monedaNeto = String(bt.currency || "").toUpperCase(); c.banco = fechaSeg(bt.available_on); }
+      } else if (s.status === "complete") { c.estado = "pendiente"; c.detalle = "oxxo"; } // OXXO o transferencia: se acredita cuando lo paga
+      else { c.estado = "no"; const e = pi && pi.last_payment_error; c.detalle = e ? "rechazada" + (e.decline_code || e.code ? ":" + String(e.decline_code || e.code).slice(0, 40) : "") : s.status === "expired" ? "vencio" : "sin-terminar"; }
+      return { c, activar: c.estado === "cobrado" ? () => revisarStripe(env, orden) : null };
+    }
+    if (orden.metodo === "paypal") {
+      if (prueba(!!(env.PAYPAL_CLIENT_ID && env.PAYPAL_SECRET))) return { c };
+      if (!/^[A-Z0-9]{8,40}$/.test(orden.paypal || "")) { c.estado = "no"; c.detalle = "sin-terminar"; return { c }; }
+      const r = await paypal(env, "/v2/checkout/orders/" + orden.paypal);
+      if (!r.ok) { if (r.status === 404) { c.estado = "no"; c.detalle = "vencio"; } else c.detalle = "sin-respuesta-" + r.status; return { c }; }
+      const o = r.d || {}, pu = (o.purchase_units || [])[0] || {}, pg = pu.payments || {}, cap = (pg.captures || [])[0];
+      if (cap) {
+        const dev = (pg.refunds || []).reduce((t, x) => t + (+((x.amount || {}).value) || 0), 0), sb = cap.seller_receivable_breakdown || {};
+        c.estado = cap.status === "COMPLETED" ? (dev > 0 ? "devuelto" : "cobrado") : cap.status === "PENDING" ? "pendiente" : cap.status === "REFUNDED" || cap.status === "PARTIALLY_REFUNDED" ? "devuelto" : "no";
+        if (dev > 0) c.devuelto = dev;
+        if (cap.status === "PENDING") c.detalle = "paypal-revisa" + (cap.status_details && cap.status_details.reason ? ":" + String(cap.status_details.reason).slice(0, 40) : "");
+        if (c.estado === "no") c.detalle = "rechazada";
+        if (sb.net_amount) { c.neto = +sb.net_amount.value; c.comision = +((sb.paypal_fee || {}).value) || 0; c.monedaNeto = sb.net_amount.currency_code; }
+      } else { c.estado = "no"; c.detalle = o.status === "APPROVED" ? "aprobo-sin-cobro" : "sin-terminar"; if (orden.motivo) c.detalle += ":" + orden.motivo; }
+      return { c, activar: c.estado === "cobrado" ? () => cerrarPayPal(env, orden, o) : null };
+    }
+    if (orden.metodo === "mercadopago" || !orden.metodo) {
+      if (prueba(!!env.MP_ACCESS_TOKEN)) return { c };
+      let pago = /^\d{1,20}$/.test(String(orden.pago || "")) ? await mp(env, "/v1/payments/" + orden.pago).catch(() => null) : null;
+      if (!pago) { const b = await mp(env, "/v1/payments/search?external_reference=" + encodeURIComponent(orden.ref) + "&sort=date_created&criteria=desc&limit=10").catch(() => null), l = (b && b.results) || []; pago = l.find((x) => x.status === "approved") || l[0] || null; }
+      if (!pago) { c.estado = "no"; c.detalle = "sin-terminar"; return { c }; }
+      const st = pago.status, td = pago.transaction_details || {};
+      c.estado = st === "approved" ? "cobrado" : st === "refunded" ? "devuelto" : st === "charged_back" ? "disputa" : st === "pending" || st === "in_process" || st === "authorized" ? "pendiente" : "no";
+      if (+pago.transaction_amount_refunded > 0) { c.devuelto = +pago.transaction_amount_refunded; if (c.estado === "cobrado") c.estado = "devuelto"; }
+      if (c.estado === "no") c.detalle = "rechazada" + (pago.status_detail ? ":" + String(pago.status_detail).slice(0, 40) : "");
+      if (c.estado === "pendiente") c.detalle = "espera:" + String(pago.payment_type_id || pago.status_detail || "").slice(0, 30);
+      if (st === "approved") { if (+td.net_received_amount) { c.neto = +td.net_received_amount; c.comision = Math.max(0, +pago.transaction_amount - c.neto); c.monedaNeto = pago.currency_id || "MXN"; } if (pago.money_release_date) c.banco = new Date(pago.money_release_date).toISOString(); }
+      const id = pago.id;
+      return { c, activar: c.estado === "cobrado" ? () => revisarPago(env, id) : null };
+    }
+  } catch (e) { c.detalle = "error:" + String((e && e.message) || e).slice(0, 60); }
+  return { c };
+}
+async function apiPagosAdmin(request, env, partes, url) {
+  const m = request.method;
+  if (partes.length === 3 && m === "GET") {
+    const dias = Math.max(1, Math.min(120, +url.searchParams.get("dias") || 30)), desde = Date.now() - dias * 864e5;
+    let cursor, objs = [];
+    do { const l = await env.R2.list({ prefix: "pagos/", limit: 1000, cursor }); objs = objs.concat(l.objects); cursor = l.truncated ? l.cursor : null; } while (cursor && objs.length < 6000);
+    // «uploaded» es la última vez que se escribió la orden (al crearla o al cambiar): sirve para no leerlas todas
+    const rec = objs.filter((o) => +new Date(o.uploaded) >= desde).sort((a, b) => +new Date(b.uploaded) - +new Date(a.uploaded)).slice(0, 500), ords = [];
+    for (let i = 0; i < rec.length; i += 25) ords.push(...(await Promise.all(rec.slice(i, i + 25).map((o) => leer(env, o.key).catch(() => null)))));
+    const lista = ords.filter((o) => o && REF.test(o.ref || "") && +o.monto > 0 && o.metodo !== "cupon" && +new Date(o.creado || 0) >= desde).map(filaPago).sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+    return json({ dias, pagos: lista, hayMas: rec.length === 500, llaves: { stripe: !!env.STRIPE_SECRET_KEY, paypal: !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_SECRET), mercadopago: !!env.MP_ACCESS_TOKEN } });
+  }
+  if (partes.length === 4 && m === "POST" && REF.test(partes[3] || "")) {
+    let orden = await leer(env, ordenClave(partes[3]));
+    if (!orden) return error(404, "No existe esa orden");
+    const r = await consultarCobro(env, orden);
+    // Cobrado y sin licencia (se cerró la página antes de regresar a Mozari y el aviso no llegó): se activa ahora
+    let activada = false;
+    if (r.activar && !orden.aplicado) { const o2 = await r.activar().catch(() => null); if (o2 && o2.ref === orden.ref) { orden = o2; activada = !!o2.aplicado; } else orden = (await leer(env, ordenClave(partes[3]))) || orden; }
+    // Se vuelve a leer justo antes de guardar: si en ese instante llegó el aviso del cobro, no se pisa
+    orden = (await leer(env, ordenClave(partes[3]))) || orden;
+    orden.cobro = r.c;
+    await guardar(env, ordenClave(orden.ref), orden);
+    return json({ pago: filaPago(orden), activada });
+  }
+  return error(404, "Ruta desconocida");
+}
+
 const resumen = (o) => ({ ref: o.ref, plan: o.plan, periodo: o.periodo, monto: o.monto, estado: o.estado, vence: o.vence || null, reintentar: o.reintentar || undefined, motivo: o.motivo || undefined });
 
 // /api/pagos/... (con sesión)
 export async function apiPagos(request, env, partes, yo) {
   const m = request.method, url = new URL(request.url);
+  if (partes[2] === "admin") return yo.admin ? apiPagosAdmin(request, env, partes, url) : error(403, "Solo el dueño");
   if (partes[2] === "precios" && m === "GET") {
     const pais = (request.cf && request.cf.country) || "";
     const precios = (mon) => ({ pro: montoLicencia(yo, "pro", mon), desarrollos: montoLicencia(yo, "desarrollos", mon), espacio: montoLicencia(yo, "espacio", mon), creditos: montoLicencia(yo, "creditos", mon) });
