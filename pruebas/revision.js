@@ -7285,6 +7285,112 @@ async function capasPesadas(p) {
         for (const p of [n, u, v, cel]) if (p) await p.context().close().catch(() => {});
       }
     });
+    // Pedido de Amar (30 nov 2026, su video de Loom «Integración de video en hotspots»): el «vendedor virtual». Un video normal
+    // (la persona hablando, grabada desde el mismo punto que la esfera) pegado a la esfera por sus 4 esquinas, con los bordes
+    // difuminados; arranca al llegar a la esfera o al tocarlo. Nace en el Laboratorio «Solo yo».
+    await paso("Vendedor virtual (Laboratorio, nace Solo yo): un video pegado a la esfera por sus 4 esquinas, con los bordes difuminados; arranca al llegar o al tocarlo (editor, vista previa y publicado)", async () => {
+      // Un MP4 de prueba: 20 s (que no se acabe a media prueba), 640×360, con imagen que se mueve y un tono
+      const mp4 = path.join(os.tmpdir(), "mz-vendedor-" + Date.now() + ".mp4");
+      require("child_process").execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=12:duration=20", "-f", "lavfi", "-i", "sine=frequency=440:duration=20", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "30", "-c:a", "aac", "-b:a", "48k", "-movflags", "+faststart", mp4]);
+      const video = fs.readFileSync(mp4); fs.unlinkSync(mp4);
+      const n = await pagina(DUENO); await nuevoTour(n, "Casa con vendedor virtual");
+      await n.click('#subtabs button:has-text("Capas")'); await n.waitForTimeout(1800); await cerrarGuia(n);
+      exige(await n.isVisible("#add-vv"), "no sale el botón «Vendedor virtual» en Capas");
+      await n.click("#add-vv"); await n.waitForTimeout(500);
+      exige(/vendedor virtual/i.test(await n.textContent(".guia-tarjeta").catch(() => "")), "la primera vez no sale el mini tutorial del vendedor virtual");
+      if (process.env.CAPTURAS) { await n.waitForTimeout(5200); await n.screenshot({ path: path.join(process.env.CAPTURAS, "tutorial-vendedor.png") }); }
+      await pasarGuias(n);
+      await n.setInputFiles("#add-vv-archivo", { name: "vendedor.mp4", mimeType: "video/mp4", buffer: video });
+      for (let i = 0; i < 40; i++) { await n.waitForTimeout(500); if (/Vendedor virtual/.test(await n.textContent("#props-titulo"))) break; }
+      exige(/Vendedor virtual/.test(await n.textContent("#props-titulo")), "no se creó la capa del vendedor virtual");
+      await n.waitForTimeout(600);
+      // Dónde cae en pantalla cada esquina del video (su transformación real) y dónde están sus 4 puntos
+      const medir = (pg, raiz) => pg.evaluate((raiz) => {
+        const k = document.querySelector(raiz + " .cp-vv"), v = k && k.querySelector("video"); if (!v) return null;
+        const r0 = k.closest(".capas").getBoundingClientRect(), M = new DOMMatrix(getComputedStyle(k).transform), w = k.offsetWidth, h = k.offsetHeight;
+        const P = (x, y) => { const q = M.transformPoint(new DOMPoint(x, y, 0, 1)); return [q.x / q.w, q.y / q.w]; };
+        const verts = [...document.querySelectorAll(raiz + " .cp-vert")].map((c) => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
+        return { esq: [P(0, 0), P(w, 0), P(w, h), P(0, h)], verts, visible: getComputedStyle(k).display !== "none", w, h, mascara: k.style.maskImage || k.style.webkitMaskImage || "", pausado: v.paused, mudo: v.muted, t: v.currentTime, caja: [r0.x, r0.y] };
+      }, raiz);
+      const cerca = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.5;
+      let m = await medir(n, "#ed-stage");
+      exige(m && m.visible && m.verts.length === 4 && m.esq.every((e, i) => cerca(e, m.verts[i])), "el video no cae dentro de sus 4 puntos: " + JSON.stringify(m));
+      const ancho = Math.hypot(m.verts[1][0] - m.verts[0][0], m.verts[1][1] - m.verts[0][1]), alto = Math.hypot(m.verts[3][0] - m.verts[0][0], m.verts[3][1] - m.verts[0][1]);
+      exige(Math.abs(ancho / alto - 640 / 360) < 0.03 && Math.abs(m.w / m.h - 640 / 360) < 0.01, "la capa no nace con la proporción del video: " + ancho.toFixed(0) + "×" + alto.toFixed(0));
+      exige(/linear-gradient/.test(m.mascara) && / 12%/.test(m.mascara), "el video no nace con los bordes difuminados: " + m.mascara);
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "vendedor-editor.png") });
+      // Se jala una esquina: el video se deforma con ella y las otras 3 no se mueven
+      const v1 = m.verts[1];
+      await n.mouse.move(m.caja[0] + v1[0], m.caja[1] + v1[1]); await n.mouse.down(); await n.mouse.move(m.caja[0] + v1[0] + 40, m.caja[1] + v1[1] - 30, { steps: 6 }); await n.mouse.up(); await n.waitForTimeout(700);
+      const m2 = await medir(n, "#ed-stage");
+      exige(m2.verts.length === 4 && Math.hypot(m2.verts[1][0] - v1[0] - 40, m2.verts[1][1] - v1[1] + 30) < 3 && [0, 2, 3].every((i) => cerca(m2.verts[i], m.verts[i])), "al jalar una esquina no se movió solo esa: " + JSON.stringify(m2.verts));
+      exige(m2.visible && m2.esq.every((e, i) => cerca(e, m2.verts[i])), "al jalar una esquina el video no la siguió: " + JSON.stringify(m2));
+      // Doble clic en un punto no lo quita: el video siempre lleva sus 4 esquinas
+      await n.mouse.dblclick(m.caja[0] + m2.verts[2][0], m.caja[1] + m2.verts[2][1]); await n.waitForTimeout(500);
+      exige((await medir(n, "#ed-stage")).verts.length === 4, "el doble clic le quitó una esquina al video");
+      // Difuminar bordes: se ve al momento y el video no se vuelve a cargar
+      await n.evaluate(() => { document.querySelector("#ed-stage .cp-vv video").__mismo = true; });
+      await n.$eval('#props input[data-k="vv.difuminado"]', (e) => { e.value = "0.3"; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); }); await n.waitForTimeout(600);
+      m = await medir(n, "#ed-stage");
+      exige(/ 30%/.test(m.mascara) && (await n.evaluate(() => document.querySelector("#ed-stage .cp-vv video").__mismo === true)), "el difuminado no cambió al momento o el video se volvió a cargar: " + m.mascara);
+      // Probar: se reproduce ahí mismo y se pausa
+      await n.click('#props [data-vv="probar"]'); await n.waitForTimeout(1300);
+      m = await medir(n, "#ed-stage");
+      exige(!m.pausado && m.t > 0.3 && /Pausar/.test(await n.textContent('#props [data-vv="probar"]')), "«Probar» no reproduce el video en el editor: " + JSON.stringify([m.pausado, m.t]));
+      await n.click('#props [data-vv="probar"]'); await n.waitForTimeout(300);
+      exige((await medir(n, "#ed-stage")).pausado, "«Pausar» no detuvo el video");
+      // No es un polígono cualquiera: sin relleno, sin acción y sin «convertir en lote»
+      exige(!(await n.$('#props [data-acc="a-lote"]')) && !(await n.$('#props [data-k="relleno.color"]')) && !(await n.$('#props [data-k="accion"]')), "al vendedor virtual le salen los controles de un polígono");
+      const id = await idTour(n), leer = () => n.evaluate((id) => fetch("api/tours/" + id).then((x) => x.json()), id);
+      await n.waitForTimeout(1500);
+      const d = await leer(), c = Object.values(d.capas).flat().find((x) => x.vv);
+      exige(c && c.puntos.length === 4 && c.vv.difuminado === 0.3 && c.vv.inicio === "llegar" && d.media.videos.some((v) => v.id === c.video && v.tipo === "archivo" && v.ancho === 640 && v.poster), "el vendedor virtual no se guardó completo: " + JSON.stringify(c));
+      // Vista previa: arranca solo al llegar a la esfera; un toque lo pausa y su botón lo sigue; gira con la esfera
+      await n.click('button:has-text("Vista previa")'); await n.waitForTimeout(4500);
+      let t = await medir(n, "#previa");
+      exige(t && t.visible && !t.pausado && t.t > 0.2, "en la vista previa el vendedor no arranca solo al llegar a la esfera: " + JSON.stringify(t));
+      if (t.mudo) { exige(await n.isVisible("#previa .vv-bt.son"), "arrancó callado y no sale «Activar sonido»"); await n.click("#previa .vv-bt.son"); await n.waitForTimeout(600); t = await medir(n, "#previa"); }
+      exige(!t.mudo && !(await n.isVisible("#previa .vv-bt")), "el vendedor no quedó con sonido o le quedó un botón encima: " + JSON.stringify(t));
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "vendedor-previa.png") });
+      await n.mouse.click(t.caja[0] + (t.esq[0][0] + t.esq[2][0]) / 2, t.caja[1] + (t.esq[0][1] + t.esq[2][1]) / 2); await n.waitForTimeout(500);
+      t = await medir(n, "#previa");
+      exige(t.pausado && (await n.isVisible("#previa .vv-bt:not(.son)")), "un toque sobre el vendedor no lo pausa (o no sale el botón de reproducir)");
+      await n.click("#previa .vv-bt"); await n.waitForTimeout(700);
+      t = await medir(n, "#previa");
+      exige(!t.pausado, "el botón de reproducir no lo sigue");
+      await n.mouse.move(t.caja[0] + 160, t.caja[1] + 520); await n.mouse.down(); await n.mouse.move(t.caja[0] + 400, t.caja[1] + 540, { steps: 8 }); await n.mouse.up(); await n.waitForTimeout(700);
+      const girado = await medir(n, "#previa");
+      exige(girado.visible && Math.abs(girado.esq[0][0] - t.esq[0][0]) > 100, "al girar la esfera el video no gira con ella: " + JSON.stringify([t.esq[0], girado.esq[0]]));
+      await n.keyboard.press("Escape"); await n.waitForTimeout(600);
+      exige(await n.evaluate(() => [...document.querySelectorAll("video")].every((v) => v.paused)), "al cerrar la vista previa el video sigue sonando");
+      // «Al tocarlo», publicado: espera el toque con su botón y entonces habla con sonido
+      await n.click('#props [data-k="vv.inicio"][data-v="clic"]'); await n.waitForTimeout(1500);
+      exige((await n.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), id)) === 200, "no se pudo publicar");
+      const p = await pagina(null); await p.goto(TOURS + "/" + id + "/"); await p.waitForSelector("#previa .cp-vv video", { state: "attached", timeout: 15000 }); await p.waitForTimeout(3500);
+      let q = await medir(p, "#previa");
+      exige(q.visible && q.pausado && q.t === 0 && (await p.isVisible("#previa .vv-bt:not(.son)")), "publicado con «Al tocarlo»: el video no espera el toque: " + JSON.stringify(q));
+      await p.click("#previa .vv-bt"); await p.waitForTimeout(1500);
+      q = await medir(p, "#previa");
+      exige(!q.pausado && !q.mudo && q.t > 0.4 && !(await p.isVisible("#previa .vv-bt")), "publicado: al tocarlo no se reproduce con sonido: " + JSON.stringify(q));
+      if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, "vendedor-publicado.png") });
+      // En el celular: el botón de reproducir sale sobre el vendedor y con un toque habla
+      const ctx = await navegador.newContext(Object.assign({}, devices["iPhone 13"])), cel = await ctx.newPage(); cel.errs = []; cel.on("pageerror", (e) => cel.errs.push(e.message));
+      await cel.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      await cel.goto(TOURS + "/" + id + "/"); await cel.waitForSelector("#previa .cp-vv video", { state: "attached", timeout: 15000 }); await cel.waitForTimeout(3500);
+      exige(await cel.isVisible("#previa .vv-bt:not(.son)"), "en el celular no sale el botón de reproducir sobre el vendedor");
+      await cel.tap("#previa .vv-bt"); await cel.waitForTimeout(1500);
+      const qc = await medir(cel, "#previa");
+      exige(qc.visible && !qc.pausado && !qc.mudo && qc.t > 0.4, "en el celular, al tocarlo no se reproduce con sonido: " + JSON.stringify(qc));
+      if (process.env.CAPTURAS) await cel.screenshot({ path: path.join(process.env.CAPTURAS, "vendedor-celular.png") });
+      exige(!cel.errs.length, "errores en el celular: " + cel.errs.join(" | ").slice(0, 160));
+      await ctx.close();
+      // Nace «Solo yo»: otra cuenta no ve la herramienta
+      const u = await pagina("sin-vendedor-" + Date.now() + "@prueba.mx"); await u.waitForTimeout(1200);
+      exige(await u.evaluate(() => { const b = document.querySelector("#add-vv"); return !!b && b.hidden; }), "una cuenta sin el Laboratorio ve el botón «Vendedor virtual»");
+      exige(!p.errs.length, "errores en el tour: " + p.errs.join(" | ").slice(0, 160));
+      exige(!n.errs.length, "errores: " + n.errs.join(" | ").slice(0, 160));
+      await u.context().close(); await p.context().close(); await n.context().close();
+    });
     await paso("Sin errores de JavaScript en el estudio", async () => { exige(!a.errs.length && !g.errs.length, (a.errs.concat(g.errs)).join(" | ").slice(0, 200)); });
     await navegador.close();
   } catch (e) {

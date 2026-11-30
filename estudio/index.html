@@ -1117,6 +1117,13 @@
   .cp-sel { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 5 4; pointer-events: none; }
   .cp-vert { fill: var(--mz-negro); stroke: var(--mz-lima); stroke-width: 2; pointer-events: all; cursor: grab; }
   .cp-vert:hover { fill: var(--mz-lima); }
+  /* Vendedor virtual: el video pegado a la esfera por sus 4 esquinas y su botón (reproducir / activar sonido) */
+  .cp-vv { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+  .cp-vv video { display: block; width: 100%; height: 100%; object-fit: fill; }
+  .vv-bt { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; border: 0; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(11, 11, 11, 0.55); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 600 14px var(--mz-texto-ui); white-space: nowrap; }
+  .vv-bt[hidden] { display: none; }
+  .vv-bt svg { width: 28px; height: 28px; margin-left: 3px; }
+  .vv-bt.son { width: auto; height: auto; padding: 10px 16px; border-radius: 10px; background: var(--hs-color, #fff); color: var(--hs-sobre, #0b0b0b); }
   .cp-borrador.abierto { fill: none; }
   .cp-borrador { fill: rgba(213, 255, 64, 0.18); stroke: var(--mz-lima); stroke-width: 2; stroke-dasharray: 6 4; pointer-events: none; }
   .cp-borrador-pt { fill: var(--mz-lima); pointer-events: none; }
@@ -2773,6 +2780,10 @@
             <button id="add-cota" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15h16M4 11.5v7M20 11.5v7"/><path d="M8 15v-2M12 15v-3M16 15v-2" stroke-opacity=".6"/></svg>Cota</button>
             <button id="add-img" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16.5 9.5 19 20 15.5V5L9.5 8.5 4 6z"/><path d="m4 13 4-2.5 4 3 3-2 5 2.5" stroke-opacity=".6"/></svg>Imagen 3D</button>
             <input type="file" id="add-img-archivo" accept="image/png,image/jpeg,image/webp" hidden>
+            <!-- solo-estudio:inicio -->
+            <button id="add-vv" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M18 4.5v5l4-2.5z" fill="currentColor" stroke="none"/></svg>Vendedor virtual</button>
+            <input type="file" id="add-vv-archivo" accept="video/mp4" hidden>
+            <!-- solo-estudio:fin -->
           </div>
         </header>
         <ul class="lista" id="lista" role="listbox" aria-label="Capas del panorama"></ul>
@@ -4958,6 +4969,10 @@
       texto: "<b>Arrástralo</b> en la esfera a su lugar y aquí a la derecha escribe el <b>texto</b>, su tamaño, color y fondo." }] }),
     cota: (repite) => ({ dibuja: true, pasos: [{ el: "#add-cota", titulo: "Nuevo: cotas en las paredes", dur: 5.4, boton: repite ? "Entendido" : "A medir", anim: animCota,
       texto: "Toca el <b>inicio y el final del muro</b>, abajo donde toca el piso, y Mozari calcula su largo. Para una <b>altura</b>: un punto en el piso y otro justo arriba. Si tienes la medida del plano, la escribes a la derecha y manda esa." }] }),
+    /* solo-estudio:inicio */
+    vv: (repite) => ({ pasos: [{ el: "#add-vv", titulo: "Nuevo: vendedor virtual", dur: 8.4, boton: repite ? "Entendido" : "Subir mi video", anim: animVV,
+      texto: "Graba un video <b>desde el mismo punto que la esfera</b> (tú hablando, sin mover la cámara) y súbelo en MP4. Queda encima de la esfera: <b>jala sus 4 puntos</b> hasta que la pared y el piso empaten, <b>difumina los bordes</b> y elige si arranca al llegar o al tocarlo. En el tour el vendedor se ve vivo dentro del 360." }] }),
+    /* solo-estudio:fin */
     interes: () => ({ pasos: [{ el: "#props", titulo: "Tu punto de interés ya está en la esfera", dur: 4.5,
       anim: animColocar({ figura: '<circle cx="-30" cy="22" r="5" fill="#D5FF40"/><path d="M-26 18 L-6 -6 L40 -6" fill="none" stroke="#D5FF40" stroke-width="2"/><text x="-2" y="-12" fill="#fff" font-size="11" font-weight="700">Escuela · 5 min</text>', destino: [230, 80], pasos: "Arrástralo sobre el lugar", final: "Escribe su nombre y distancia a la derecha" }),
       texto: "<b>Arrástralo</b> sobre el lugar real (la escuela, la gasolinera…) y escribe aquí su <b>nombre</b> y el dato (tiempo o distancia)." }] }),
@@ -5529,6 +5544,34 @@
     return [{ el: "#mz-modo", titulo: "Nuevo: Lotes o Curvas", anim: animMzModo, dur: 5.2,
       texto: "Para que los puntos no se encimen: en <b>Lotes</b> mueves los puntos verdes (esquinas y divisiones de los lotes). En <b>Curvas</b> salen solo las <b>manijas rojas</b>, para curvar la calle y redondear las esquinas." }];
   }
+  /* solo-estudio:inicio */
+  // Vendedor virtual: el video cae sobre la esfera más chico y corrido (su puerta y su piso no coinciden con los de la
+  // esfera); se jalan sus puntos hasta que empata, se difuminan los bordes y el vendedor habla
+  function animVV(svg, t) {
+    const u = (a, b) => sv((t - a) / (b - a)), cae = u(0.6, 1.4), jx = u(2.1, 3.3), jy = u(3.5, 4.7), dif = u(5.1, 6.1), habla = t > 6.5;
+    const escena = '<path d="M0 0h360v120H0z" fill="#5f7a52"/><path d="M0 120h360v80H0z" fill="#8a7462"/><path d="M148 44h64v76h-64z" fill="#4a3b2e"/><path d="M0 120h360" stroke="#3c4a34" stroke-width="2"/>';
+    const X0 = 108, Y0 = 28, X1 = 252, Y1 = 166, cx = 180, cy = 97;
+    const sx = 0.68 + 0.32 * jx, sy = 0.68 + 0.32 * jy, dx = -20 * (1 - jx), dy = 14 * (1 - jy) - 26 * (1 - cae);
+    const P = (x, y) => [cx + dx + (x - cx) * sx, cy + dy + (y - cy) * sy], Q = [P(X0, Y0), P(X1, Y0), P(X1, Y1), P(X0, Y1)];
+    let h = '<rect width="360" height="200" fill="#1a2014"/>' + escena;
+    if (cae > 0) {
+      const mano = habla ? 6 * Math.sin(t * 7) : 0;
+      h += '<defs><clipPath id="vv-rec"><path d="M' + X0 + " " + Y0 + "H" + X1 + "V" + Y1 + "H" + X0 + 'z"/></clipPath></defs>' +
+        '<g opacity="' + cae.toFixed(2) + '"><g transform="translate(' + (cx + dx).toFixed(1) + " " + (cy + dy).toFixed(1) + ") scale(" + sx.toFixed(3) + " " + sy.toFixed(3) + ") translate(" + -cx + " " + -cy + ')"><g clip-path="url(#vv-rec)">' + escena +
+        '<rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '" fill="#fff" opacity="' + (0.2 * (1 - dif)).toFixed(3) + '"/>' +
+        '<path d="M173 128v22M187 128v22" stroke="#e2b48c" stroke-width="6" stroke-linecap="round"/><path d="M165 114h30v15h-30z" fill="#f2f2f2"/><path d="M162 116c0-15 7-23 18-23s18 8 18 23z" fill="#161616"/>' +
+        '<path d="M196 102l12 ' + (-6 + mano).toFixed(1) + '" stroke="#e2b48c" stroke-width="5" stroke-linecap="round"/><circle cx="180" cy="81" r="10" fill="#e2b48c"/>' +
+        (habla ? '<path d="M176.5 85.5h7" stroke="#7a3b2e" stroke-width="' + (1.4 + 1.8 * Math.abs(Math.sin(t * 9))).toFixed(1) + '" stroke-linecap="round"/>' : "") + "</g></g>" +
+        (dif < 1 ? '<g opacity="' + (1 - dif).toFixed(2) + '"><path d="M' + Q.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + 'Z" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+          Q.map((q) => '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="5" fill="#0b0b0b" stroke="#D5FF40" stroke-width="2"/>').join("") + "</g>" : "") + "</g>";
+    }
+    if (habla) h += [0, 1, 2].map((i) => '<path d="M' + (198 + i * 7) + " " + (74 - i * 4) + "q" + (5 + i * 2) + " " + (7 + i * 4) + " 0 " + (14 + i * 8) + '" fill="none" stroke="#D5FF40" stroke-width="2" stroke-linecap="round" opacity="' + (0.35 + 0.65 * Math.abs(Math.sin(t * 5 - i))).toFixed(2) + '"/>').join("");
+    const ir = (de, a, k) => [de[0] + (a[0] - de[0]) * k, de[1] + (a[1] - de[1]) * k];
+    const c = t < 3.3 ? ir([306, 182], Q[1], u(1.5, 2.1)) : t < 4.7 ? ir(Q[1], Q[3], u(3.3, 3.5)) : ir(Q[3], [306, 182], u(4.7, 5.3));
+    h += CURSOR_G(c[0], c[1]) + pieG(habla ? "En el tour el vendedor habla dentro del 360" : t > 4.9 ? "Difumina los bordes: ya no se nota el corte" : t > 1.9 ? "Jala sus puntos hasta que empate con la esfera" : "Sube tu video: cae sobre la esfera", habla);
+    svg.innerHTML = h;
+  }
+  /* solo-estudio:fin */
   // Cotas: 2 puntos en la base del muro dan el largo; piso y arriba, la altura
   function animCota(svg, t) {
     let h = '<rect width="360" height="200" fill="#1a2014"/><path d="M60 30 L300 30 L300 140 L60 140Z" fill="#cfc8bd"/><path d="M0 0 L60 30 L60 140 L0 186Z" fill="#b8b0a4"/><path d="M360 0 L300 30 L300 140 L360 186Z" fill="#b8b0a4"/><path d="M0 186 L60 140 L300 140 L360 186Z" fill="#8a7462"/>';
@@ -7799,6 +7842,8 @@
       path.setAttribute("marker-end", k.flecha ? "url(#fl-" + c.id + ")" : "");
     }
     function estiloPoligono(path, c) {
+      // Vendedor virtual: en el tour el polígono no se ve (solo recibe el toque); en el editor, un contorno tenue para encontrarlo
+      if (c.vv) { const o = editable ? 0.55 : 0; [["--f", "#fff"], ["--fo", 0], ["--s", "#fff"], ["--so", o], ["--sw", 1], ["--hf", "#fff"], ["--hfo", 0], ["--hs", "#fff"], ["--hso", o], ["--hsw", 1]].forEach(([k, v]) => path.style.setProperty(k, v)); return; }
       if (c.camino) return estiloCamino(path, c);
       if (c.lote) {
         // Lote: el color sale de su estado (Disponible, Apartado, Vendido)
@@ -7822,10 +7867,101 @@
       s.setProperty("--hs", ro.trazo.color); s.setProperty("--hso", ro.trazo.opacidad ?? 1); s.setProperty("--hsw", ro.trazo.grosor);
     }
 
+    // =================== VENDEDOR VIRTUAL (Laboratorio «vendedor-virtual», pedido de Amar 30 nov 2026) ===================
+    // «Quiero que podamos lograr esta integración en nuestro Mozari»: un video normal (la persona hablando, grabado desde
+    // el mismo punto que la esfera) pegado a la esfera por sus 4 esquinas. Es un polígono de 4 puntos (c.vv) que lleva
+    // encima el <video>: en cada cuadro se acomoda con la misma perspectiva de la esfera, así que al girar no «nada».
+    // Sus bordes se difuminan para que no se note el corte. Arranca al llegar a la esfera o al tocarlo. Si el navegador
+    // no deja sonar sin un toque, arranca callado y sale «Activar sonido». Un toque sobre el vendedor lo pausa o lo sigue.
+    const vvVideo = (c) => ((est.media || {}).videos || []).find((v) => v.id === c.video && v.archivo);
+    // Al soltar los videos de la esfera anterior el tour se entera (la música vuelve a su volumen y la presentación sigue)
+    const vvSoltar = (m) => { m.forEach((vd) => { vd.pause(); vd.removeAttribute("src"); vd.load(); }); if (m.size && opciones.alVideo) opciones.alVideo(false, false); };
+    const vvQuiere = (n) => n.c.vv.sonido !== false;
+    const vvMudo = () => !!(opciones.sinSonido && opciones.sinSonido());
+    function vvEstilo(n) {
+      const vd = n.vv.vd, d = Math.max(0, Math.min(0.45, +n.c.vv.difuminado || 0)) * 100, s = n.vv.caja.style;
+      const g = (a) => "linear-gradient(" + a + "deg,transparent,#000 " + d + "%,#000 " + (100 - d) + "%,transparent)";
+      s.webkitMaskImage = s.maskImage = d ? g(90) + "," + g(180) : "none";
+      s.webkitMaskComposite = "source-in"; s.maskComposite = "intersect";
+      vd.loop = !!n.c.vv.repetir;
+    }
+    function vvPintar(n) {
+      const vd = n.vv.vd, b = n.vv.bt; if (!b) return;
+      const son = !vd.paused && vd.muted && vvQuiere(n) && !vvMudo();
+      b.hidden = !vd.paused && !son;
+      b.className = "vv-bt" + (son ? " son" : "");
+      b.innerHTML = son ? "Activar sonido" : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+      b.setAttribute("aria-label", son ? "Activar el sonido del video" : "Reproducir el video");
+    }
+    function vvSonar(n) {
+      const vd = n.vv.vd;
+      try { vd.currentTime = 0; } catch (e) { /* aún sin datos */ }
+      vd.muted = !vvQuiere(n) || vvMudo();
+      const p = vd.play();
+      if (p) p.catch(() => { if (!vd.muted) { vd.muted = true; vd.play().catch(() => {}); } });
+    }
+    function vvToque(n) {
+      const vd = n.vv.vd;
+      if (!vd.paused && vd.muted && vvQuiere(n)) { vd.muted = false; vd.currentTime = 0; }
+      else if (vd.paused) { vd.muted = !vvQuiere(n); if (vd.ended) vd.currentTime = 0; vd.play().catch(() => {}); }
+      else vd.pause();
+    }
+    function vvCrear(n, el, antes, encima, arriba) {
+      const c = n.c, v = vvVideo(c); if (!v) return;
+      const src = urlArchivo(v.archivo);
+      let vd = antes.get(c.id);
+      if (vd && vd.dataset.src === src) antes.delete(c.id);
+      else {
+        vd = document.createElement("video"); vd.dataset.src = src; vd.playsInline = true; vd.disablePictureInPicture = true;
+        vd.preload = editable || opciones.alVideo ? "auto" : "none";
+        if (v.poster) vd.poster = urlArchivo(v.poster);
+        vd.src = src;
+        ["play", "pause", "ended", "volumechange"].forEach((e) => vd.addEventListener(e, () => {
+          const m = nodos.get(c.id); if (!m || !m.vv || m.vv.vd !== vd) return;
+          vvPintar(m); if (opciones.alVideo) opciones.alVideo(!vd.paused && !vd.ended && !vd.muted, vd.loop);
+        }));
+      }
+      // La perspectiva y el difuminado van en una caja que envuelve al video (una máscara directa sobre <video> falla en algunos Safari)
+      const w = 720, h = Math.round(w * (v.alto || 9) / (v.ancho || 16)), caja = document.createElement("div");
+      caja.className = "cp-vv"; caja.style.width = w + "px"; caja.style.height = h + "px"; caja.appendChild(vd);
+      n.vv = { vd, caja, w, h, bt: null };
+      vvEstilo(n);
+      if (editable) { el.insertBefore(caja, n.svg); return; }
+      // En el tour va encima de los polígonos (así no los obliga a ser capas pesadas en el iPhone) y su botón, hasta arriba
+      encima.push(caja);
+      const cb = document.createElement("div"), bt = document.createElement("button");
+      cb.className = "cp"; bt.type = "button"; cb.appendChild(bt); arriba.push(cb);
+      n.vv.bt = bt; vvPintar(n);
+      const toque = (ev) => { ev.stopPropagation(); vvToque(n); };
+      bt.addEventListener("click", toque);
+      n.path.classList.add("con-accion"); n.path.addEventListener("click", toque);
+    }
+    // Las 4 esquinas van a la pantalla en coordenadas homogéneas (x·w, y·w, w): el navegador recorta solo lo que queda
+    // detrás de la cámara y el video no «brinca» cuando una esquina sale de la vista
+    function vvColocar(n, cam, q) {
+      const k = n.vv, s = k.caja.style, b = k.bt && k.bt.parentNode;
+      const fuera = () => { s.display = "none"; if (b) b.style.display = "none"; };
+      if (q.length !== 4 || q.every((p) => p.z <= CERCA)) return fuera();
+      const S = q.map((p) => [cam.f * p.x + (cam.W / 2) * p.z, (cam.H / 2) * p.z - cam.f * p.y, p.z]);
+      const det = (a, e, c) => a[0] * (e[1] * c[2] - e[2] * c[1]) - a[1] * (e[0] * c[2] - e[2] * c[0]) + a[2] * (e[0] * c[1] - e[1] * c[0]);
+      const D = det(S[1], S[3], S[0]), A = -det(S[1], S[3], S[2]) / D, B = det(S[2], S[3], S[0]) / D, G = det(S[1], S[2], S[0]) / D;
+      // Un cuadrilátero torcido (esquinas cruzadas) no tiene perspectiva posible: no se pinta hasta que lo acomoden
+      if (!(Math.abs(D) > 1e-12) || !(A > 0 && B > 0 && G > 0)) return fuera();
+      const h3 = S[0].map((x) => x * A), h1 = S[1].map((x, i) => x * B - h3[i]), h2 = S[3].map((x, i) => x * G - h3[i]);
+      const N = Math.max(Math.abs(h3[2]), Math.abs(h1[2] + h3[2]), Math.abs(h2[2] + h3[2]), Math.abs(S[2][2])) || 1;
+      s.display = "";
+      s.transform = "matrix3d(" + [h1[0] / k.w, h1[1] / k.w, 0, h1[2] / k.w, h2[0] / k.h, h2[1] / k.h, 0, h2[2] / k.h, 0, 0, N, 0, h3[0], h3[1], 0, h3[2]].map((x) => +(x / N).toFixed(10)).join(",") + ")";
+      if (!b) return;
+      const P = h3.map((x, i) => x + h1[i] * 0.5 + h2[i] * (k.bt.classList.contains("son") ? 0.86 : 0.5));
+      b.style.display = P[2] > 0 ? "" : "none";
+      if (P[2] > 0) b.style.transform = "translate(" + (P[0] / P[2]).toFixed(1) + "px," + (P[1] / P[2]).toFixed(1) + "px)";
+    }
     function construir() {
+      const vvAntes = new Map();
+      nodos.forEach((n) => { if (n.vv) vvAntes.set(n.c.id, n.vv.vd); });
       capasEl.innerHTML = "";
       nodos.clear();
-      if (!actual) return;
+      if (!actual) { vvSoltar(vvAntes); return; }
       const fuentesPendientes = new Set();
       // Rótulos y medidas de los lotes van en su propia capa, encima de todos los rellenos
       const capaEtq = document.createElement("div"), svgEtq = document.createElementNS(SVGNS, "svg");
@@ -7883,6 +8019,7 @@
             cota = { sombra, tics, et };
           }
           nodos.set(c.id, { el, c, svg, path, etq, planos, toque, cota });
+          if (c.vv) vvCrear(nodos.get(c.id), el, vvAntes, imagenes, arriba);
           if (!editable && accionDe(c) !== "ninguna" && loteTocable(c)) { path.classList.add("con-accion"); path.addEventListener("click", (ev) => { ev.stopPropagation(); ejecutar(c); }); }
           // Reporte (27 nov 2026, «no funciona la función rollover»): un polígono con rollover y sin acción («Nada») nunca se
           // iluminaba, porque al pasar el mouse solo se buscaban los que hacen algo al tocarlos. Ahora se ilumina; al tocarlo no hace nada.
@@ -7945,6 +8082,7 @@
       imagenes.forEach((el) => capasEl.appendChild(el));
       capasEl.appendChild(capaEtq);
       arriba.forEach((el) => capasEl.appendChild(el));
+      vvSoltar(vvAntes);
       render();
       // Al llegar una tipografía nueva, los rótulos se vuelven a medir con ella
       if (fuentesPendientes.size) Promise.all([...fuentesPendientes].map(cargarFuente)).then(() => { nodos.forEach((n) => { if (n.planos) n.planos.med = null; }); render(); });
@@ -8353,6 +8491,7 @@
           if (n.toque) n.toque.setAttribute("d", d);
           if (n.etq) etiquetasLote(n, cam, enCam, rec);
           if (n.cota) pintarCota(n, cam, enCam, d);
+          if (n.vv) vvColocar(n, cam, enCam);
           n.svg.querySelectorAll(".cp-sel, .cp-vert").forEach((x) => x.remove());
           if (editable && motor.modo === "capas" && id === motor.elegida && d && !c.deManzana && !c.mzPlano) {
             const sel = document.createElementNS(SVGNS, "path");
@@ -8371,6 +8510,7 @@
               v.addEventListener("pointerdown", (ev) => { const k = asaCercana(ev); if (k && k.extra !== undefined && motor.elegida === c.id) { empezarExtra(ev, c, k.extra); return; } tomar(ev, c, "vertice", i); });
               v.addEventListener("dblclick", (ev) => {
                 ev.stopPropagation();
+                if (c.vv) return; // el video siempre lleva sus 4 esquinas
                 if (c.manzana) { const F = c.manzana.nFrente; if (i < F ? F <= 2 : c.puntos.length - F <= 2) return; if (i < F) c.manzana.nFrente--; c.puntos.splice(i, 1); opciones.alCambiar(); return; }
                 if (c.puntos.length > (c.camino ? 2 : 3)) { c.puntos.splice(i, 1); opciones.alCambiar(); }
               });
@@ -9011,7 +9151,14 @@
         setTimeout(seguir, 750);
       },
       setModo(m) { motor.modo = m; capasEl.classList.toggle("solo-ver", m === "piloto"); render(); },
-      construir, render: programar, estiloPoligono: (id, c) => { const n = nodos.get(id); if (n && n.path) estiloPoligono(n.path, c); },
+      construir, render: programar, estiloPoligono: (id, c) => { const n = nodos.get(id); if (n && n.path) estiloPoligono(n.path, c); if (n && n.vv) vvEstilo(n); },
+      // Vendedor virtual: al llegar a la esfera arrancan los que no esperan un toque; «Activar sonido» les da voz desde el inicio
+      vvLlegar() { nodos.forEach((n) => { if (n.vv && n.c.vv.inicio !== "clic") vvSonar(n); }); },
+      vvActivar() { nodos.forEach((n) => { const vd = n.vv && n.vv.vd; if (vd && !vd.paused && vd.muted && vvQuiere(n)) { vd.muted = false; vd.currentTime = 0; } }); },
+      /* solo-estudio:inicio */
+      // En el editor: «Probar» lo reproduce o lo pausa ahí mismo. Devuelve si quedó sonando
+      vvProbar(id) { const n = nodos.get(id), vd = n && n.vv && n.vv.vd; if (!vd) return false; if (!vd.paused) { vd.pause(); return false; } vd.muted = !vvQuiere(n); if (vd.ended) vd.currentTime = 0; vd.play().catch(() => {}); return true; },
+      /* solo-estudio:fin */
       view: () => actual && actual.view,
       coords: (ev) => (actual ? coordsEn(ev) : null),
       marcas: null, objetivo: null,
@@ -9033,6 +9180,7 @@
         ro.disconnect();
         if (editable) { window.removeEventListener("pointermove", alMover); window.removeEventListener("pointerup", alSoltar); }
         if (lupa) lupa.v.destroy();
+        const vvFin = new Map(); nodos.forEach((n) => { if (n.vv) vvFin.set(n.c.id, n.vv.vd); }); vvSoltar(vvFin); // un video fuera de la página seguiría sonando
         viewer.destroy();
         stage.innerHTML = "";
       },
@@ -14270,6 +14418,50 @@ void main(){
     img.onerror = () => avisar("No se pudo leer esa imagen. Usa PNG, JPG o WebP.");
     img.src = URL.createObjectURL(f);
   }
+  /* solo-estudio:inicio */
+  // Vendedor virtual (Laboratorio «vendedor-virtual», pedido de Amar 30 nov 2026): se sube un MP4 (la persona hablando, grabada
+  // desde el mismo punto que la esfera) y queda como una capa de 4 puntos frente a la vista. Se jalan los puntos hasta que el
+  // video empata con la esfera, se difuminan los bordes y se elige si arranca al llegar o al tocarlo.
+  if (enLab("vendedor-virtual")) $("add-vv").hidden = false;
+  $("add-vv").addEventListener("click", () => {
+    if (motorEd.dibujo) terminarDibujo(false);
+    if (MODO !== "nube") { avisar("El vendedor virtual se activa en la nube"); return; }
+    guiaCapa("vv", () => $("add-vv-archivo").click());
+  });
+  $("add-vv-archivo").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    avisar("Subiendo tu video…", 60000);
+    const v = await subirVideo(f, (x) => avisar("Subiendo tu video… " + Math.round(x * 100) + "%", 60000));
+    if (v) vvNueva(v);
+  });
+  // La capa nace al centro de la vista, con la proporción del video
+  function vvNueva(v) {
+    const st = $("ed-stage"), W = st.clientWidth, H = st.clientHeight, pr = (v.ancho || 16) / (v.alto || 9), vista = motorEd.view();
+    let h = H * 0.56, w = h * pr;
+    if (w > W * 0.8) { w = W * 0.8; h = w / pr; }
+    const puntos = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const k = vista.screenToCoordinates({ x: W / 2 + (a * w) / 2, y: H / 2 + (b * h) / 2 }); return [+k.yaw.toFixed(5), +k.pitch.toFixed(5)]; });
+    const c = {
+      id: nuevoId(), tipo: "poligono", nombre: "Vendedor virtual", visible: true, puntos, video: v.id,
+      vv: { difuminado: 0.12, inicio: "llegar", repetir: false, sonido: true },
+      relleno: { color: BLANCO, opacidad: 0 }, trazo: { color: BLANCO, grosor: 1, opacidad: 0 }, rollover: { activo: false, relleno: { color: BLANCO, opacidad: 0 }, trazo: { color: BLANCO, grosor: 1, opacidad: 0 } },
+    };
+    cs().push(c); motorEd.elegida = c.id; cambio();
+    avisar("Video listo: jala sus 4 puntos hasta que empate con la esfera", 5000);
+  }
+  $("props").addEventListener("click", (ev) => {
+    const b = ev.target.closest('[data-vv="probar"]'); if (!b || !motorEd.elegida) return;
+    b.textContent = motorEd.vvProbar(motorEd.elegida) ? "❚❚ Pausar" : "▶ Probar";
+  });
+  $("props").addEventListener("change", async (ev) => {
+    const k = ev.target.dataset.vv, c = motorEd.elegida && buscar(motorEd.elegida); if (!k || !c || !c.vv) return;
+    if (k === "elegir") { if (ev.target.value) { c.video = ev.target.value; cambio(); } return; }
+    if (k !== "subir") return;
+    const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    avisar("Subiendo tu video…", 60000);
+    const v = await subirVideo(f, (x) => avisar("Subiendo tu video… " + Math.round(x * 100) + "%", 60000));
+    if (v && cs().includes(c)) { c.video = v.id; cambio(); }
+  });
+  /* solo-estudio:fin */
   if (enLab("cotas")) $("add-cota").hidden = false;
   $("add-cota").addEventListener("click", () => { const era = motorEd.dibujo && motorEd.dibujo.tipo; if (motorEd.dibujo) terminarDibujo(false); if (era !== "cota") guiaCapa("cota", () => empezarDibujo("cota")); });
   $("add-hs").addEventListener("click", () => {
@@ -14291,6 +14483,7 @@ void main(){
     texto: '<svg class="tipo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg>',
     hotspot: '<svg class="tipo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" stroke-opacity=".5"/></svg>',
     imagen: '<svg class="tipo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16.5 9.5 19 20 15.5V5L9.5 8.5 4 6z"/><path d="m4 13 4-2.5 4 3 3-2 5 2.5" stroke-opacity=".6"/></svg>',
+    vv: '<svg class="tipo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M3.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M18 4.5v5l4-2.5z" fill="currentColor" stroke="none"/></svg>',
   };
   const OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const OJO_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/></svg>';
@@ -14326,7 +14519,7 @@ void main(){
     if (!l.length) { ul.innerHTML = '<li class="vacio" role="presentation">Este panorama no tiene capas. ' + (acorLimpio() ? "Toca «+ Agregar» para poner un lote, un polígono, un texto o un hotspot." : "Agrega un polígono, un texto o un hotspot.") + "</li>"; return; }
     const fila = (c, o = {}) => '<li role="option" draggable="' + !o.hijo + '" data-id="' + c.id + '" aria-selected="' + (c.id === motorEd.elegida || (seleccion.size > 1 && seleccion.has(c.id))) + '" class="' + [c.visible ? "" : "oculta", o.carpeta ? "carpeta" : "", o.abierta ? "abierta" : "", o.hijo ? "hijo" : ""].join(" ").trim() + '">' +
       (o.carpeta ? '<button class="carp-flecha" data-carpeta="' + c.id + '" aria-expanded="' + !!o.abierta + '" aria-label="' + (o.abierta ? "Cerrar" : "Abrir") + ' la carpeta de lotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>' : "") +
-      (c.lote ? ICONOS.lote : c.manzana || c.mzPlano ? ICONOS.manzana : c.cota ? ICONOS.cota : c.camino ? ICONOS.camino : ICONOS[c.tipo]) + "<span>" + (c.lote ? '<i class="punto-estado" style="background:' + estadoDe(c).color + '"></i>' + esc(nombreLote(c)) : esc(c.tipo === "interes" ? (piDe(c).nombre || "Punto de interés") + (piDe(c).dato ? " · " + piDe(c).dato : "") : c.nombre)) + (c.vinculo ? ICO_VINC : "") + (o.carpeta ? "<small>" + (c.manzana && c.manzana.union && partesMz(c).length > 1 ? "parte " + (partesMz(c).indexOf(c) + 1) + " · " : "") + o.n + " " + (o.n === 1 ? terminos().lote : plural(terminos().lote)).toLowerCase() + "</small>" : "") + '</span>' + (enLab("candado") ? '<button class="ojo candado' + (c.bloqueada ? " puesto" : "") + '" data-candado="' + c.id + '" aria-pressed="' + !!c.bloqueada + '" aria-label="' + (c.bloqueada ? "Quitar el candado a " : "Poner candado a ") + esc(c.nombre) + '" title="' + (c.bloqueada ? "Quitar candado" : "Poner candado: no se mueve por error") + '">' + (c.bloqueada ? CANDADO : CANDADO_NO) + "</button>" : "") + '<button class="ojo" data-ojo="' + c.id + '" aria-label="' + (c.visible ? "Ocultar " : "Mostrar ") + esc(c.nombre) + '">' + (c.visible ? OJO : OJO_NO) + "</button></li>";
+      (c.lote ? ICONOS.lote : c.vv ? ICONOS.vv : c.manzana || c.mzPlano ? ICONOS.manzana : c.cota ? ICONOS.cota : c.camino ? ICONOS.camino : ICONOS[c.tipo]) + "<span>" + (c.lote ? '<i class="punto-estado" style="background:' + estadoDe(c).color + '"></i>' + esc(nombreLote(c)) : esc(c.tipo === "interes" ? (piDe(c).nombre || "Punto de interés") + (piDe(c).dato ? " · " + piDe(c).dato : "") : c.nombre)) + (c.vinculo ? ICO_VINC : "") + (o.carpeta ? "<small>" + (c.manzana && c.manzana.union && partesMz(c).length > 1 ? "parte " + (partesMz(c).indexOf(c) + 1) + " · " : "") + o.n + " " + (o.n === 1 ? terminos().lote : plural(terminos().lote)).toLowerCase() + "</small>" : "") + '</span>' + (enLab("candado") ? '<button class="ojo candado' + (c.bloqueada ? " puesto" : "") + '" data-candado="' + c.id + '" aria-pressed="' + !!c.bloqueada + '" aria-label="' + (c.bloqueada ? "Quitar el candado a " : "Poner candado a ") + esc(c.nombre) + '" title="' + (c.bloqueada ? "Quitar candado" : "Poner candado: no se mueve por error") + '">' + (c.bloqueada ? CANDADO : CANDADO_NO) + "</button>" : "") + '<button class="ojo" data-ojo="' + c.id + '" aria-label="' + (c.visible ? "Ocultar " : "Mostrar ") + esc(c.nombre) + '">' + (c.visible ? OJO : OJO_NO) + "</button></li>";
     if (!enCarpetas()) { ul.innerHTML = l.slice().reverse().map((c) => fila(c)).join(""); return; }
     // Carpetas (Laboratorio «carpetas», pedido de Amar 10 nov 2026): cada manzana guarda sus lotes, como un grupo de
     // Photoshop. Cerrada de inicio; se abre con su flechita o sola al elegir uno de sus lotes en la esfera.
@@ -14694,7 +14887,7 @@ void main(){
       if ($("dn-grupo")) guiaNueva("nuevo-dia-noche", () => (esVisible("#dn-grupo") ? pasosDiaNoche() : []), () => esVisible("#dn-grupo"));
       return;
     }
-    $("props-titulo").textContent = c.lote ? nombreLote(c) : c.edificio ? "Edificio " + (c.edificio.torre || "") : c.manzana || c.mzPlano ? terminos().manzana + " " + ((c.manzana || c.mzPlano).mz || "") : c.cota ? c.nombre || "Cota" : c.camino ? "Ruta" : c.tipo === "interes" ? "Punto de interés" : { poligono: "Polígono", texto: "Texto", hotspot: "Hotspot", imagen: "Imagen en 3D" }[c.tipo];
+    $("props-titulo").textContent = c.lote ? nombreLote(c) : c.edificio ? "Edificio " + (c.edificio.torre || "") : c.manzana || c.mzPlano ? terminos().manzana + " " + ((c.manzana || c.mzPlano).mz || "") : c.vv ? "Vendedor virtual" : c.cota ? c.nombre || "Cota" : c.camino ? "Ruta" : c.tipo === "interes" ? "Punto de interés" : { poligono: "Polígono", texto: "Texto", hotspot: "Hotspot", imagen: "Imagen en 3D" }[c.tipo];
     const multi = seleccionadas().length > 1 ? seleccionadas() : null;
     if (multi) $("props-titulo").textContent = multi.length + (c.lote ? " lotes" : " capas") + " seleccionados";
     let h = (multi ? '<div class="sel-multi"><b>' + multi.length + ' seleccionados.</b> Lo que cambies aquí se aplica a todos' + (c.lote ? ": manzana, estado, precio, superficie y estilo. Para los números usa «Numerar desde»." : ".") + ' <button class="mini" data-acc="sel-una">Solo este</button></div>' : "") +
@@ -14802,6 +14995,24 @@ void main(){
         interruptor("Animación al aparecer (en el tour)", "pi.animar", !!p.animar) +
         '<p class="nota">Arrastra el punto o la etiqueta para clavarlo sobre el lugar.</p></div>';
     }
+    /* solo-estudio:inicio */
+    else if (c.vv) {
+      const v = est.media.videos.find((x) => x.id === c.video && x.archivo), otros = est.media.videos.filter((x) => x.tipo === "archivo");
+      h += '<div class="grupo" id="vv-grupo"><b>Video</b>' +
+        (v ? '<div class="img-accion">' + (v.poster ? '<img src="' + esc(urlArchivo(v.poster)) + '" alt="El video de esta capa">' : "") + '<button class="mini" data-vv="probar">▶ Probar</button></div>'
+          : '<p class="nota">Esta capa se quedó sin video. Elige uno o sube otro.</p>') +
+        (otros.length > (v ? 1 : 0) ? campo("Video", '<select data-vv="elegir">' + (v ? "" : '<option value="">Elige un video…</option>') + otros.map((x) => '<option value="' + x.id + '"' + (x.id === c.video ? " selected" : "") + ">" + esc(x.nombre) + "</option>").join("") + "</select>") : "") +
+        '<label class="mini">Subir otro video<input type="file" accept="video/mp4" data-vv="subir" hidden></label>' +
+        (v ? '<p class="nota">MP4 · ' + ((v.peso || 0) / 1048576).toFixed(1) + " MB" + (v.duracion ? " · " + Math.round(v.duracion) + " s" : "") + (v.peso > 30 * 1048576 ? ". Pesa mucho: en celular tardará en arrancar. Lo ideal son menos de 20 MB (720p)." : "") + "</p>" : "") + "</div>";
+      h += '<div class="grupo"><b>Empatar con la esfera</b>' + campo("Difuminar bordes", campoRango("vv.difuminado", c.vv.difuminado || 0, 0, 0.45, 0.01, pct)) +
+        '<p class="nota">Jala los <b>4 puntos</b> del video hasta que lo de atrás (la pared, la puerta, el piso) quede igual que en la esfera. Luego difumina los bordes para que no se note el corte.</p>' +
+        '<button class="mini tr-como" data-guia-capa="vv">▶ ¿Cómo se usa? Ver animación</button></div>';
+      h += '<div class="grupo"><b>En el tour</b><div class="campo"><span>Empieza</span><div class="hs-estilos" style="grid-template-columns:repeat(2,1fr)">' +
+        [["llegar", "Al llegar a la esfera"], ["clic", "Al tocarlo"]].map(([k, n]) => '<button class="hs-estilo" data-k="vv.inicio" data-v="' + k + '" aria-pressed="' + ((c.vv.inicio || "llegar") === k) + '">' + n + "</button>").join("") + "</div></div>" +
+        interruptor("Con sonido", "vv.sonido", c.vv.sonido !== false) + interruptor("Repetir al terminar", "vv.repetir", !!c.vv.repetir) +
+        '<p class="nota">Si el navegador de tu cliente no deja sonar sin un toque, el video arranca callado y sale el botón «Activar sonido».</p></div>';
+    }
+    /* solo-estudio:fin */
     else if (c.cota) {
       const v = cotaAuto(c, motorEd.actual.id), aqui = motorEd.actual.id;
       h += '<div class="grupo"><b>Cota</b>' + campo("Medida", '<input type="text" maxlength="20" data-k="cota.medida" placeholder="' + (v ? v.toFixed(2) + " m" : "Ej. 4.20 m") + '" value="' + esc(c.cota.medida || "") + '">') +
@@ -14864,10 +15075,10 @@ void main(){
       }
       h += grupo3d(c);
     }
-    if (!c.edificio) h += grupoAccion(c); // el edificio solo enmarca sus departamentos: no se clona ni tiene acción
+    if (!c.edificio && !c.vv) h += grupoAccion(c); // el edificio solo enmarca sus departamentos: no se clona ni tiene acción
     // Las manzanas pasan a otras esferas con sus lotes (Laboratorio); sin él no se ofrece, porque sus lotes no viajaban
     const labMz = enLab("manzanas-esferas"), mzDe = c.deManzana && buscar(c.deManzana);
-    if ((c.tipo === "poligono" || c.tipo === "texto") && !c.edificio && (labMz || !(c.manzana || c.mzPlano))) {
+    if ((c.tipo === "poligono" || c.tipo === "texto") && !c.edificio && !c.vv && (labMz || !(c.manzana || c.mzPlano))) {
       const aqui = motorEd.actual.id, listas = trIds().filter(trLista);
       h += '<div class="grupo"><b>Terreno</b>';
       if (labMz && mzDe) h += '<p class="nota">' + (mzDe.vinculo ? "Está en todas las esferas con su manzana." : "Para pasarlo a las otras esferas, selecciona su manzana y prende " + (trFacil() ? "Pasar a las esferas amarradas." : "Aplicar a todas las esferas.")) + '</p><div class="orden"><button class="mini" data-acc="ir-manzana">Ir a la manzana</button></div>';
@@ -17290,6 +17501,7 @@ void main(){
       if (!pop.hidden) { tQuieto = Date.now(); return; }
       if ((escena(actualId).presentacion || "avanza") !== "avanza") return;
       if (o.narrar && vozSonando() && VOZ.id !== VOZ_TOUR) { tQuieto = Date.now(); return; } // deja terminar la narración de la esfera (la voz del tour acompaña todo el recorrido)
+      if (vvHabla) { tQuieto = Date.now(); return; } // deja terminar de hablar al vendedor virtual (uno que se repite no detiene la presentación)
       const pl = escena(actualId).piloto, dPiloto = pl && pl.activo && pl.puntos.length ? pl.puntos.reduce((t, p) => t + (+p.viaje || 0) + (+p.pausa || 0), 1.5) : 0;
       if (Date.now() - tQuieto < Math.max(pr.segundos || 60, dPiloto) * 1000) return; // deja terminar el piloto automático
       const sig = siguientePresentacion(actualId);
@@ -17374,9 +17586,24 @@ void main(){
       api.escena = (id) => { e0(id); mini.escena(id); if (!enEspera) voz.escena(id); dn.escena(id); }; api.vista = (v) => { v0(v); mini.vista(v); };
       if (actualId) api.escena(actualId); if (motor) api.vista(motor.view()); };
     pintar(o.orientacion);
+    // Vendedor virtual: sus videos arrancan cuando ya se ve la esfera (no debajo de la pantalla de carga ni de la bienvenida)
+    let vvT = 0, vvE = 0, vvBaja = false, vvHabla = false;
+    const vvYa = () => {
+      clearTimeout(vvE);
+      if (!o.narrar || enEspera || !motor) return;
+      const t0 = Date.now(), ir = () => { if (!motor) return; if (!$("pv-carga").hidden && Date.now() - t0 < 12000) { vvE = setTimeout(ir, 250); return; } motor.vvLlegar(); };
+      ir();
+    };
     motor = crearMotor(stage, {
       editable: false,
-      alMostrar: (id) => { actualId = id; statsEsfera(id); vigiaEsfera(id); tQuieto = Date.now(); api.escena(id); api.vista(motor.view()); arrancarPiloto(id); if (!o.sinPrecarga) precarga.alrededor(id); if (o.alEscena) o.alEscena(id); },
+      alMostrar: (id) => { actualId = id; statsEsfera(id); vigiaEsfera(id); tQuieto = Date.now(); api.escena(id); api.vista(motor.view()); arrancarPiloto(id); if (!o.sinPrecarga) precarga.alrededor(id); if (o.alEscena) o.alEscena(id); vvYa(); },
+      // Vendedor virtual: si el visitante eligió «Sin sonido», arranca callado; mientras habla, la narración se pausa y la música baja
+      sinSonido: () => SON.mudo,
+      alVideo: o.narrar ? (suena, repite) => {
+        clearTimeout(vvT); vvHabla = suena && !repite;
+        if (suena) { if (vozSonando()) vozTour.pause(); vvT = setTimeout(() => { vvBaja = true; musicaPorVoz(true); }, 80); }
+        else if (vvBaja) { vvBaja = false; musicaPorVoz(false); }
+      } : null,
       alPreparar: (id) => (o.sinPrecarga ? Promise.resolve() : transInmersiva() ? precarga.ligera(id) : precarga.ya(id)),
       inmersiva: transInmersiva(),
       alInteractuar: () => { if (piloto) piloto.interrumpir(true); },
@@ -17417,13 +17644,15 @@ void main(){
         fovBase = null;
         arrancarPiloto(actualId, true);
         if (vozRef) vozRef.escena(actualId);
+        vvYa();
       },
+      vvSonido: () => { if (motor) motor.vvActivar(); },
       destruir() {
         cancelAnimationFrame(giro); giro = 0;
         if (piloto) piloto.detener();
         if (despierto) despierto.quitar();
         ui.removeEventListener("keydown", teclaPiloto);
-        clearInterval(reloj); EVENTOS.forEach((e) => zona.removeEventListener(e, tocar));
+        clearInterval(reloj); clearTimeout(vvT); clearTimeout(vvE); if (vvBaja) musicaPorVoz(false); EVENTOS.forEach((e) => zona.removeEventListener(e, tocar));
         motor.destruir(); motor = null; ui.innerHTML = ""; ui.onclick = null; pop.remove();
       },
     };
@@ -18322,7 +18551,7 @@ void main(){
       v.onerror = () => { clearTimeout(t); fin({}); };
     });
   }
-  async function subirVideo(f) {
+  async function subirVideo(f, alAvance) {
     if (!f) return;
     if (!/\.mp4$/i.test(f.name) && f.type !== "video/mp4") { avisar("Sube el video en MP4 (H.264)"); return; }
     if (f.size > 95 * 1048576) { avisar("El video pesa " + mb(f.size) + ". El máximo es 95 MB: compáctalo o súbelo a YouTube y pega el link."); return; }
@@ -18330,10 +18559,12 @@ void main(){
     const id = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ruta = "archivos/video-" + id + ".mp4";
     const z = $("videos-zona");
     try {
-      await subirConAvance(ruta, f, (x) => { if (z) z.querySelector("b").textContent = "Subiendo " + Math.round(x * 100) + "%"; });
+      await subirConAvance(ruta, f, (x) => { if (z) z.querySelector("b").textContent = "Subiendo " + Math.round(x * 100) + "%"; if (alAvance) alAvance(x); });
       const poster = d.cv ? await medio(d.cv, "image/jpeg", 0.82, "poster").catch(() => "") : "";
-      est.media.videos.push({ id, nombre: f.name.replace(/\.[a-z0-9]+$/i, "").slice(0, 60), tipo: "archivo", archivo: ruta, poster, peso: f.size, ancho: d.ancho || 0, alto: d.alto || 0, duracion: d.duracion || 0 });
+      const nuevo = { id, nombre: f.name.replace(/\.[a-z0-9]+$/i, "").slice(0, 60), tipo: "archivo", archivo: ruta, poster, peso: f.size, ancho: d.ancho || 0, alto: d.alto || 0, duracion: d.duracion || 0 };
+      est.media.videos.push(nuevo);
       guardar(); pintarVideos(); avisar("Video listo");
+      return nuevo;
     } catch (err) { avisar(err.message); pintarVideos(); }
   }
   $("videos-lista").addEventListener("change", (ev) => { if (ev.target.id === "videos-archivo") { subirVideo(ev.target.files[0]); ev.target.value = ""; } });
@@ -18691,8 +18922,10 @@ void main(){
           SON.mudo = false; musicaSilenciada = false;
           if (musicaUrl && audioTour.paused) audioTour.play().then(pintarBotonMusica).catch(() => {});
           if (VOZ.estado === "espera") vozTour.play().catch(() => {});
+          if (tourPv && tourPv.vvSonido) tourPv.vvSonido(); // el vendedor virtual que arrancó callado
         } else {
           SON.mudo = true; musicaSilenciada = true; audioTour.pause();
+          document.querySelectorAll("#previa .cp-vv video").forEach((v) => { v.muted = true; });
           if (vozSonando()) vozTour.pause();
           pintarBotonMusica();
         }

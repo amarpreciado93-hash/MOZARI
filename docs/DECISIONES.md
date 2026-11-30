@@ -988,3 +988,39 @@
   fin de semana). Los correos de Stripe son por depósito, no por pago: por eso no sirven para saber si alguien pagó hoy.
 - Revisión completa: 142 de 142 pruebas pasaron (en dos tandas: la máquina de pruebas se reinició en la prueba 133 y las 9
   que faltaban se corrieron después; ninguna falló).
+
+## 30 nov 2026 · Vendedor virtual (Laboratorio, nace «Solo yo»): un video pegado a la esfera por sus 4 esquinas
+
+- Pedido de Amar (su video de Loom «Integración de video en hotspots», hecho en 3DVista): «Quiero que podamos lograr esta
+  integración en nuestro Mozari… Únicamente ahorita en mi propio laboratorio». En el video sube un MP4 de él hablando
+  (recortado del mismo punto que la esfera), lo pone sobre la zona, estira sus puntos en modo libre hasta que empata, le sube
+  el «Blending» para difuminar los bordes y elige que se reproduzca al llegar a la esfera o al darle clic.
+- En Capas → «Vendedor virtual»: se sube un MP4 (hasta 95 MB, se guarda en Media → Videos) y nace una capa de 4 puntos al
+  centro de la vista, con la proporción del video. Se jalan los puntos hasta que el fondo del video (pared, puerta, piso)
+  queda igual que en la esfera. «Difuminar bordes» (0 a 45 %) quita el corte. «Probar» lo reproduce en el editor.
+- En el tour: «Al llegar a la esfera» (arranca solo, cuando ya se ve la esfera) o «Al tocarlo» (sale un botón de
+  reproducir sobre el vendedor). Con o sin sonido; «Repetir al terminar». Un toque sobre el vendedor lo pausa o lo sigue.
+- Sonido: si el navegador del cliente no deja sonar sin un toque, el video arranca callado y sale «Activar sonido» sobre
+  el vendedor (al tocarlo vuelve a empezar con voz). Si el visitante eligió «Sin sonido», arranca callado. Mientras el
+  vendedor habla la música baja y la narración se pausa; el modo presentación espera a que termine (uno que se repite no
+  lo detiene). Al cambiar de esfera o cerrar el tour el video se calla.
+- Cómo está hecho (para quien siga): es un polígono de 4 puntos con `c.vv` (difuminado, inicio, repetir, sonido) y
+  `c.video` (el id del video en `est.media.videos`). Así hereda mover, jalar esquinas, candado, copiar, duplicar y orden.
+  El <video> va en una caja que cada cuadro recibe una `matrix3d` calculada con las 4 esquinas en coordenadas homogéneas
+  (x·w, y·w, w): es la perspectiva exacta de la esfera y el navegador recorta solo lo que queda detrás de la cámara, así
+  que no «brinca» al girar. Comprobado con una esfera de cuadrícula y un video recortado de ella: empata sin costura.
+  Un cuadrilátero torcido (esquinas cruzadas) no se pinta hasta que lo acomoden. Doble clic no le quita esquinas.
+- El video debe ser un recorte normal (rectilíneo) tomado desde el mismo punto que la esfera, sin mover la cámara. Con 4
+  puntos el empate es exacto en ese caso. Mientras más ligero, más rápido arranca en celular: lo ideal son menos de 20 MB
+  (720p); arriba de 30 MB el estudio lo avisa.
+- Mini tutorial la primera vez (y en «¿Cómo se usa?»): el video cae chico y corrido, se jalan sus puntos hasta que empata,
+  se difuminan los bordes y el vendedor habla.
+- La página del .zip («Descargar para otro hosting») quedó en 1,248,621 caracteres de un tope de 1,250,000: lo del
+  estudio (botón, propiedades, tutorial) va en bloques solo-estudio. La siguiente función que toque el tour va a necesitar
+  subir ese tope o aligerar algo.
+- Falta (cuando Amar lo pida): abrirlo a más cuentas con su «Actualización» y video; que salga en el Reel y en la foto 360;
+  recorte con pantalla verde (chroma).
+- Revisión completa: 143 de 143 pruebas pasaron (de corrido, sin reintentos). La prueba nueva cubre el editor (las 4
+  esquinas del video caen en sus puntos, jalar una esquina, difuminar sin recargar el video, Probar), la vista previa
+  (arranca solo, toque para pausar, gira con la esfera, se calla al cerrar), el tour publicado «Al tocarlo» en compu y
+  en celular, y que otra cuenta no ve la herramienta.
