@@ -950,6 +950,89 @@ async function capasPesadas(p) {
       exige(frente.horizonte && frente.horizonte.display !== "none" && frente.horizonte.w > 20, "al mirarlo de frente, el punto del horizonte no regresó: " + JSON.stringify(frente));
       exige(suelo.capas <= MAX_CAPAS_GRANDES && frente.capas <= MAX_CAPAS_GRANDES, "demasiadas capas grandes para un iPhone: " + suelo.capas + " / " + frente.capas);
     });
+    // Reporte de KANO OFICIAL (1 dic 2026): una laptop con Windows y la escala al 150 % mide 911×434. Mozari le ponía la
+    // pantalla del celular («Mozari se usa en computadora», «Mándame el link a mi correo»): abría el link de su correo en la
+    // misma compu y volvía a la misma pantalla, sin poder entrar. La pantalla del celular ahora es solo para pantallas táctiles.
+    await paso("En una compu con la pantalla chica (911×434) abre el estudio, no la pantalla del celular, y avisa cómo alejar el zoom", async () => {
+      const u = await pagina("chica-" + Date.now() + "@prueba.mx", { viewport: { width: 911, height: 434 } });
+      await u.waitForTimeout(1500); await pasarGuias(u);
+      const ver = () => u.evaluate(() => {
+        const v = (q) => { const e = document.querySelector(q); return !!(e && e.getClientRects().length && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden"); };
+        return { app: v(".app"), movil: v(".movil"), compu: v("#mv-compu"), aviso: v("#aviso-zoom"), txt: (document.getElementById("aviso-zoom-t") || {}).textContent || "", ancho: Math.round(document.querySelector(".app").getBoundingClientRect().width), nuevo: v("#nuevo-tour input") };
+      });
+      let r = await ver();
+      if (process.env.CAPTURAS) await u.screenshot({ path: path.join(process.env.CAPTURAS, "pantalla-chica.png") });
+      exige(r.app && !r.movil && !r.compu, "en una compu con la pantalla chica sale la pantalla del celular: " + JSON.stringify(r));
+      exige(r.aviso && /zoom/.test(r.txt) && /Ctrl/.test(r.txt), "no sale el aviso para alejar el zoom: " + JSON.stringify(r));
+      exige(r.ancho >= 960 && r.nuevo, "el estudio quedó apachurrado o no deja crear un tour: " + JSON.stringify(r));
+      // «Entendido» quita el aviso y ya puede crear su primer tour ahí mismo
+      await u.click("#aviso-zoom-ok"); await u.waitForTimeout(300);
+      exige(!(await ver()).aviso, "«Entendido» no quitó el aviso del zoom");
+      await nuevoTour(u, "Pantalla chica");
+      exige(await idTour(u), "con la pantalla chica no pudo crear su primer tour");
+      exige(!u.errs.length, "errores con la pantalla chica: " + u.errs.join(" | ").slice(0, 160));
+      await u.context().close();
+      // Con la ventana grande no sale el aviso
+      const g = await pagina("grande-" + Date.now() + "@prueba.mx"); await g.waitForTimeout(1200);
+      exige(await g.isVisible(".app") && !(await g.isVisible("#aviso-zoom")), "con la ventana grande sale el aviso del zoom");
+      await g.setViewportSize({ width: 1000, height: 600 }); await g.waitForTimeout(400);
+      exige(await g.isVisible("#aviso-zoom"), "al achicar la ventana de la compu no salió el aviso del zoom");
+      await g.context().close();
+      // En el teléfono sigue su pantalla de siempre, sin el aviso del zoom
+      const cel = await pagina("chica-cel-" + Date.now() + "@prueba.mx", Object.assign({}, devices["iPhone 13"], { acceptDownloads: false })); await cel.waitForTimeout(1200);
+      exige(await cel.isVisible("#mv-compu") && await cel.isVisible("#mv-mail") && !(await cel.isVisible(".app")) && !(await cel.isVisible("#aviso-zoom")), "en el teléfono cambió su pantalla (o le sale el aviso del zoom)");
+      await cel.context().close();
+    });
+    // Reporte de Diego Ponce (1 dic 2026, tour «Diucas»): en el celular, al mover con el dedo después del piloto, la página
+    // se recargaba sola. Sus logos en 3D (más de 1,000 px) quedaban sin verse, estirados miles de píxeles a un lado de la
+    // pantalla: la regla de «casi de lado» solo miraba el centro. Ahora lo que queda todo fuera de la pantalla no se dibuja.
+    await paso("Una imagen y un texto en 3D que quedan fuera de la pantalla no se dibujan y vuelven al mirarlos (celular)", async () => {
+      link = link || TOURS + "/" + tour + "/";
+      const leer = () => a.evaluate((id) => fetch("api/tours/" + id).then((r) => r.json()), tour);
+      const guardar = (d) => a.evaluate(([id, d]) => fetch("api/tours/" + id, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), [tour, d]);
+      const publicar = () => a.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), tour);
+      const original = await leer();
+      const esc = original.proyecto.escenaInicial || (original.escenas[0] || {}).id;
+      const yaw = ((original.escenas.find((e) => e.id === esc) || {}).vista || {}).yaw || 0;
+      const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+      // Como en el tour del reporte: un logo grande (520) en el cielo y un rótulo de calle girado, a 60° a la derecha
+      const nuevas = [
+        { id: "img-cielo", tipo: "imagen", nombre: "Logo en el cielo", visible: true, yaw, pitch: -1.14, en3d: true, foto: PNG, proporcion: 0.6371, tamano: 520, opacidad: 1 },
+        { id: "txt-lado", tipo: "texto", nombre: "Texto", visible: true, en3d: true, yaw: yaw + 1.05, pitch: 0, texto: "CALLE DE CIRCULACION", tamano: 30, peso: 800, color: "#FFFFFF", fondo: { activo: false, color: "#0B0B0B" }, t3d: { inclinar: 0, girar: 0, rotar: -55, ancho: 1, alto: 1 } },
+      ];
+      const probar = async (vista) => {
+        const d = JSON.parse(JSON.stringify(original)), e = d.escenas.find((x) => x.id === esc);
+        e.vista = Object.assign({}, e.vista, vista, { fov: 1.14 }); delete e.piloto;
+        d.proyecto.presentacion = { activa: false };
+        d.capas[esc] = (d.capas[esc] || []).concat(nuevas);
+        exige((await guardar(d)) === 200 && (await publicar()) === 200, "no se pudo preparar el tour de prueba");
+        const m = await pagina(null, Object.assign({}, devices["iPhone 13"], { acceptDownloads: false }));
+        await m.goto(link); await m.waitForTimeout(5000);
+        const r = await m.evaluate(() => {
+          const W = innerWidth, H = innerHeight;
+          const de = (el) => { if (!el) return null; const s = getComputedStyle(el.closest(".cp")), b = el.getBoundingClientRect(); return { display: s.display, w: Math.round(b.width), h: Math.round(b.height), dentro: b.left < W && b.right > 0 && b.top < H && b.bottom > 0 }; };
+          return { img: de(document.querySelector(".cp-img")), txt: de([...document.querySelectorAll(".cp-texto")].find((x) => x.textContent.includes("CALLE DE CIRCULACION"))) };
+        });
+        const cp = await capasPesadas(m);
+        exige(!m.errs.length, "errores en celular: " + m.errs.join(" | ").slice(0, 160));
+        await m.context().close();
+        return Object.assign(r, { capas: cp.n });
+      };
+      let horizonte, alLogo, aMedias, alTexto;
+      try {
+        horizonte = await probar({ yaw, pitch: 0 }); // el logo queda 65° arriba y el texto 60° a la derecha: ninguno se ve
+        alLogo = await probar({ yaw, pitch: -1.14 }); // de frente al logo
+        aMedias = await probar({ yaw, pitch: -0.55 }); // el logo entra a medias por arriba: se tiene que ver
+        alTexto = await probar({ yaw: yaw + 1.05, pitch: 0 }); // de frente al texto
+      } finally { await guardar(original); await publicar(); } // el tour regresa a como estaba
+      console.log("    al horizonte: " + JSON.stringify(horizonte) + " · al logo: " + JSON.stringify(alLogo) + " · a medias: " + JSON.stringify(aMedias) + " · al texto: " + JSON.stringify(alTexto));
+      exige(horizonte.img && horizonte.img.display === "none", "mirando al horizonte, el logo del cielo (fuera de pantalla) sigue dibujado: " + JSON.stringify(horizonte));
+      exige(horizonte.txt && horizonte.txt.display === "none", "mirando al horizonte, el texto de la derecha (fuera de pantalla) sigue dibujado: " + JSON.stringify(horizonte));
+      exige(alLogo.img && alLogo.img.display !== "none" && alLogo.img.dentro && alLogo.img.w > 200, "de frente, el logo no regresó: " + JSON.stringify(alLogo));
+      exige(aMedias.img && aMedias.img.display !== "none" && aMedias.img.dentro, "el logo que entra a medias en la pantalla desapareció: " + JSON.stringify(aMedias));
+      exige(alTexto.txt && alTexto.txt.display !== "none" && alTexto.txt.dentro && alTexto.txt.w > 60, "de frente, el texto no regresó: " + JSON.stringify(alTexto));
+      exige([horizonte, alLogo, aMedias, alTexto].every((x) => x.capas <= MAX_CAPAS_GRANDES), "demasiadas capas grandes para un iPhone: " + [horizonte, alLogo, aMedias, alTexto].map((x) => x.capas).join(" / "));
+    });
     // Reporte de un usuario (27 nov 2026, «no funciona la función rollover»): un polígono normal (sin acción ni lote)
     // con Rollover no se iluminaba en el tour, porque el tour solo buscaba debajo del mouse los que abren algo.
     // Ahora se ilumina al pasar el mouse (o al tocarlo en el celular), no pone la mano y tocarlo no abre nada.

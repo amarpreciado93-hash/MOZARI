@@ -1068,3 +1068,46 @@
   precios de espacio y de créditos de IA.
 - Revisión completa (con el arreglo del sonido y la salida de beta juntos): 144 de 144 pruebas pasaron. La primera corrida
   se cortó en la prueba 25 porque la máquina de pruebas se reinició; se volvió a correr completa desde el inicio.
+
+## 1 dic 2026 · En el tour, una capa en 3D que queda toda fuera de la pantalla ya no se dibuja (el celular recargaba la página)
+
+- Reporte de Diego Ponce (1 dic, con video de iPhone, tour «Diucas»): en el celular, cuando termina el piloto y se mueve
+  con el dedo, «se actualiza la web entera». Dice que le pasa en Android y en iOS, con el link y con el .zip; en compu no.
+- Causa: el tour tiene 4 imágenes en 3D, dos de ellas logos muy grandes (tamaño 520 y 353; en 3D se dibujan 2.5 veces
+  más grandes, 1,300 px y 882 px), más 8 textos en 3D. Uno de los logos está en el cielo. La regla que ya existía
+  (MAMAP, nov 2026) oculta lo que está «casi de lado», pero solo mira el CENTRO de la capa: con un logo tan grande, el
+  centro puede estar a 65° y su orilla ya pasó de 85°. Medido con la prueba nueva en una pantalla de iPhone 13:
+  mirando al horizonte, ese logo (que no se ve) ocupaba 16,296 × 13,078 px fuera de la pantalla. El piloto siempre
+  mira al suelo (ahí la regla vieja sí lo ocultaba); al terminar deja la cámara acercada y, cuando la persona sube la
+  vista con el dedo, el logo entra en esa franja y el celular se queda sin memoria y recarga la página.
+- Arreglo: en el tour (no en el editor), cada imagen, texto y hotspot fijo en 3D revisa las 4 esquinas de su caja
+  (con holgura) con la misma transformación que usa el navegador; si las 4 quedan del mismo lado de la pantalla, o
+  detrás de la cámara, no se dibuja. En cuanto una parte entra a la pantalla vuelve a dibujarse. No cambia nada de lo
+  que se ve. Los puntos de interés siguen con su regla anterior (su contenido no cabe en una caja fija).
+- No se pudo probar en un celular real desde aquí: quedó comprobado con la pantalla de iPhone de las pruebas. Falta
+  que Diego (o Amar con su iPhone) confirme con el tour «Diucas».
+- Lo que sigue siendo pesado en celular y no se tocó: un logo gigante que SÍ se está viendo a medias (el del cielo
+  mide 66° de ancho). Si vuelve a pasar, lo siguiente es ponerle tope al tamaño de las imágenes en 3D.
+- Del mismo correo, ideas de Diego (no se hicieron): «duplicar» un tour ya hecho, e importar un KMZ/KML de un loteo
+  para ponerlo sobre la foto y solo ajustar las esquinas.
+- La página del .zip quedó en 1,249,864 caracteres de un tope de 1,250,000 (quedan 136): la próxima función que toque
+  el tour necesita subir ese tope o aligerar algo.
+- Revisión completa (con el arreglo de Diego y el de KANO juntos): 146 de 146 pruebas pasaron.
+
+## 1 dic 2026 · Una compu con la pantalla chica ya no se trata como celular (no dejaba entrar al estudio)
+
+- Reporte de KANO OFICIAL (1 dic, cuenta de prueba, Windows, Chrome, pantalla 911×434): «ya revisé mi correo y me manda a
+  este link, no he podido hacer nada porque me sigue saliendo la pantalla de enviar link».
+- Causa: Mozari mostraba la pantalla del celular («Mozari se usa en computadora», «Mándame el link a mi correo») a
+  cualquier ventana de 960 px de ancho o menos. Una laptop de 1366 px con la escala de Windows al 150 % mide 911 px: él
+  abría el link de su correo en la misma compu y volvía a la misma pantalla. No podía entrar de ninguna forma (salvo
+  alejando el zoom, que nadie le decía). Es una configuración muy común en laptops con Windows.
+- Arreglo: la pantalla del celular ahora es solo para pantallas táctiles (`pointer: coarse`: teléfono o tableta). En una
+  compu con la ventana chica se ve el estudio (mínimo 960 px; si no cabe se recorre a lo ancho) y sale un aviso verde
+  abajo: «Tu pantalla se ve muy grande. Para trabajar cómodo, aleja el zoom del navegador: Ctrl y − (dos o tres veces)»
+  (Cmd en Mac), con «Entendido». El aviso sale si la ventana mide menos de 1100 de ancho o 560 de alto, se quita solo
+  cuando ya cabe y no vuelve a salir en esa sesión después de «Entendido».
+- El Panel de dueño, los links de la vendedora y «Disponibilidad» del celular usan la misma regla (EN_CEL).
+- En el teléfono nada cambia (lo cubren las pruebas de celular y la prueba nueva).
+- A KANO se le dejó respuesta en borrador en el hilo: mientras sale la actualización, entra alejando el zoom a 67 %.
+- Revisión completa (con el arreglo de Diego y el de KANO juntos): 146 de 146 pruebas pasaron.

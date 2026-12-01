@@ -2476,10 +2476,21 @@
   @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
   @keyframes carga { to { width: 100%; } }
 
-  /* Pantallas chicas: el estudio es de escritorio; el teléfono muestra el proyecto y la vista previa. */
+  /* Pantallas chicas: el estudio es de escritorio; el teléfono muestra el proyecto y la vista previa.
+     Solo en pantallas táctiles (pointer: coarse). Reporte de KANO OFICIAL (1 dic 2026): una laptop con Windows y la
+     escala al 150 % mide 911 px de ancho; Mozari la trataba como celular («Mozari se usa en computadora») y no lo
+     dejaba entrar. En una compu con la ventana chica se ve el estudio (se recorre a lo ancho) y un aviso para alejar el zoom. */
   .movil { display: none; }
   @media (max-width: 1080px) { .nav button { padding-inline: 12px; font-size: 14px; } .marca-app b { display: none; } }
-  @media (max-width: 960px) {
+  @media (max-width: 960px) and (pointer: fine), (max-width: 960px) and (pointer: none) { body { overflow-x: auto; } .app { min-width: 960px; } }
+  /* solo-estudio:inicio */
+  .aviso-zoom { position: fixed; z-index: 400; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 9px 10px 9px 16px; border-radius: 14px; background: var(--mz-lima); color: #0B0B0B; font: 500 13px/1.35 var(--mz-texto-ui); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+  .aviso-zoom[hidden] { display: none; }
+  .aviso-zoom b { font-weight: 700; }
+  .aviso-zoom kbd { font: 700 12px var(--mz-texto-ui); background: #0B0B0B; color: #fff; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+  .aviso-zoom button { flex: none; border: 0; border-radius: 10px; background: #0B0B0B; color: #fff; font: 600 12px var(--mz-texto-ui); padding: 8px 12px; cursor: pointer; }
+  /* solo-estudio:fin */
+  @media (max-width: 960px) and (pointer: coarse) {
     .app { display: none; }
     .movil { display: grid; gap: 18px; align-content: start; height: 100%; overflow: auto; box-sizing: border-box; padding-block: calc(env(safe-area-inset-top, 0px) + 20px) 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
     .movil .logo-m { display: flex; align-items: center; gap: 10px; }
@@ -2951,6 +2962,9 @@
   </main>
 </div>
 
+<!-- solo-estudio:inicio -->
+<div class="aviso-zoom" id="aviso-zoom" role="status" hidden><span id="aviso-zoom-t"></span><button type="button" id="aviso-zoom-ok">Entendido</button></div>
+<!-- solo-estudio:fin -->
 <!-- ======================= MÓVIL ======================= -->
 <div class="movil">
   <div class="logo-m"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg><b>MOZARI</b></div>
@@ -7098,6 +7112,7 @@
   });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.id === "dp-cupon-txt") { ev.preventDefault(); aplicarCupon(ev.target.value); } });
   // En el celular: el plan y su pago también están a la mano (el estudio es de compu)
+  const EN_CEL = "(max-width: 960px) and (pointer: coarse)"; // la misma regla que la pantalla .movil
   if (MODO === "nube" && PLAN) {
     const mp = $("mv-plan"), btnPlan = NUBE.admin ? "" : PLAN.vencido ? '<button class="btn-prim" data-comprar="pro">Obtener licencia</button>' : PLAN.id === "gratis" ? '<button class="btn-sec" data-comprar="pro">Licencias para entregar sin marca</button>'
       : PLAN.id === "pro" ? '<button class="btn-prim" data-comprar="desarrollos">Subir a Desarrollos</button>' : '<button class="btn-sec" data-comprar="espacio">+10 GB</button>';
@@ -7122,7 +7137,7 @@
       b.disabled = false; b.textContent = "Mándame el link a mi correo"; avisar(d.error || "No se pudo mandar. Usa «Compartir el link».");
     });
     // Amar sin su compu (nov 2026): en el celular el dueño tiene su Panel completo (cuentas, reportes, links…)
-    if (NUBE.admin && matchMedia("(max-width: 960px)").matches) {
+    if (NUBE.admin && matchMedia(EN_CEL).matches) {
       const dn = document.createElement("section");
       dn.className = "mv-dueno"; dn.innerHTML = '<div class="cuentas" id="cuentas"></div>';
       document.querySelector(".movil .logo-m").after(dn);
@@ -7130,14 +7145,14 @@
       pintarCuentas();
     }
     // La vendedora también crea links desde el celular
-    else if (NUBE.vendedor && matchMedia("(max-width: 960px)").matches) {
+    else if (NUBE.vendedor && matchMedia(EN_CEL).matches) {
       const dn = document.createElement("section");
       dn.className = "mv-dueno"; dn.innerHTML = '<div class="cuentas" id="cuentas"></div>';
       document.querySelector(".movil .logo-m").after(dn);
       pintarLinks();
     }
     // Disponibilidad desde el celular (Laboratorio «lotes-movil»): solo licencias de pago
-    if (enLab("lotes-movil") && (NUBE.admin || (PLAN && PLAN.id === "desarrollos") || ESTRELLAS["lotes-movil"]) && matchMedia("(max-width: 960px)").matches) setTimeout(lotesMovil, 0);
+    if (enLab("lotes-movil") && (NUBE.admin || (PLAN && PLAN.id === "desarrollos") || ESTRELLAS["lotes-movil"]) && matchMedia(EN_CEL).matches) setTimeout(lotesMovil, 0);
     // Desde el cel: se manda el link para abrirlo en la compu (WhatsApp, correo…) o se copia
     $("mv-link").addEventListener("click", async () => {
       const link = location.origin + "/";
@@ -7145,6 +7160,19 @@
       try { await navigator.clipboard.writeText(link); avisar("Link copiado: " + link); } catch (e) { avisar(link); }
     });
   }
+  /* solo-estudio:inicio */
+  // Compu con la pantalla chica (laptop con la escala de Windows al 125 o 150 %, o el zoom del navegador muy arriba): el
+  // estudio se ve, pero apretado. Se le dice cómo alejar el zoom. Se quita solo cuando ya cabe, o con «Entendido».
+  if (MODO === "nube") {
+    const az = $("aviso-zoom"), fina = matchMedia("(pointer: coarse)");
+    let visto = false; try { visto = sessionStorage.getItem("mz-aviso-zoom") === "1"; } catch (e) { /* sin almacenamiento */ }
+    const tecla = /Mac/i.test(navigator.platform || navigator.userAgent) ? "Cmd" : "Ctrl";
+    $("aviso-zoom-t").innerHTML = "<b>Tu pantalla se ve muy grande.</b> Para trabajar cómodo, aleja el zoom del navegador: <kbd>" + tecla + "</kbd> y <kbd>−</kbd> (dos o tres veces).";
+    const revisar = () => { az.hidden = visto || fina.matches || !(innerWidth < 1100 || innerHeight < 560); };
+    $("aviso-zoom-ok").addEventListener("click", () => { visto = true; try { sessionStorage.setItem("mz-aviso-zoom", "1"); } catch (e) { /* sin almacenamiento */ } revisar(); });
+    addEventListener("resize", revisar); revisar();
+  }
+  /* solo-estudio:fin */
   // =================== DISPONIBILIDAD DESDE EL CELULAR (Laboratorio «lotes-movil», pedido de Amar 11 nov 2026) ===================
   // Vendiste un lote y no estás en la compu: aquí eliges el tour, tocas el lote y lo marcas apartado o vendido.
   // Se cambia en el borrador y en el tour publicado al momento (el servidor lo hace con PATCH …/estados).
@@ -8085,12 +8113,41 @@
       vvSoltar(vvAntes);
       render();
       // Al llegar una tipografía nueva, los rótulos se vuelven a medir con ella
-      if (fuentesPendientes.size) Promise.all([...fuentesPendientes].map(cargarFuente)).then(() => { nodos.forEach((n) => { if (n.planos) n.planos.med = null; }); render(); });
+      if (fuentesPendientes.size) Promise.all([...fuentesPendientes].map(cargarFuente)).then(() => { nodos.forEach((n) => { n.r3 = 0; if (n.planos) n.planos.med = null; }); render(); });
+    }
+    // Fijo en la esfera y completamente fuera de la pantalla: en el tour no se pinta. Reporte de Diego Ponce (1 dic
+    // 2026, tour «Diucas»): en el celular, al mover con el dedo después del piloto, la página se recargaba sola. Sus
+    // logos en 3D miden más de 1,000 px; sin verse quedaban estirados miles de píxeles a un lado de la pantalla y cada
+    // uno era una capa enorme (la regla de «casi de lado» solo mira el centro, y el de un logo grande no llega tan
+    // lejos). Se toman las 4 esquinas de su caja (con holgura para sombras, nombre y latido) con la misma
+    // transformación que va a usar el navegador: si las 4 quedan del mismo lado de la pantalla, no se dibuja.
+    // La caja se mide una sola vez (medir y las tipografías la invalidan).
+    const HOLGURA3 = { imagen: [1.15, 60], texto: [1.3, 40], hotspot: [2.5, 320] };
+    function fuera3(n, c, cam, tr) {
+      const g = !editable && HOLGURA3[c.tipo], i = g ? tr.indexOf("perspective(") : -1;
+      if (i < 0) return false;
+      if (!n.r3) {
+        if (n.el.style.display === "none") n.el.style.display = "";
+        const w = n.el.offsetWidth, h = n.el.offsetHeight;
+        if (!w || !h) return false;
+        n.r3 = [(w / 2) * g[0] + g[1], (h / 2) * g[0] + g[1]];
+      }
+      let M;
+      try { M = new DOMMatrix(tr.slice(i)); } catch (e) { return false; }
+      // Cada esquina en coordenadas homogéneas (x, y, w), con el centro de la pantalla en 0: también sirve si queda detrás
+      const lx = cam.W / 2, ly = cam.H / 2, [a, b] = n.r3;
+      let der = 0, izq = 0, aba = 0, arr = 0, atras = 0;
+      for (let k = 0; k < 4; k++) {
+        const p = M.transformPoint({ x: k === 1 || k === 2 ? a : -a, y: k > 1 ? b : -b });
+        if (p.x > lx * p.w) der++; if (-p.x > lx * p.w) izq++; if (p.y > ly * p.w) aba++; if (-p.y > ly * p.w) arr++; if (p.w <= 0) atras++;
+      }
+      return der === 4 || izq === 4 || aba === 4 || arr === 4 || atras === 4;
     }
     // Tamaño de textos y hotspots. En 3D se dibujan 2.5 veces más grandes y más lejos:
     // se ven del mismo tamaño pero quedan nítidos al acercarse.
     function medir(n) {
       const c = n.c, k = es3d(c) ? K3 : 1;
+      n.r3 = 0;
       n.el.classList.toggle("en3d", es3d(c));
       if (c.tipo === "interes") return;
       // La imagen siempre guarda su proporción: solo cambia el tamaño, nunca se deforma
@@ -8524,16 +8581,19 @@
           // perspectiva lo estira muchísimo, no se ve y en el iPhone cada uno es una capa enorme que se repinta con su
           // latido. Pasó en MAMAP (nov 2026): el piloto miraba al suelo y los puntos del horizonte cerraban el tour.
           const s3 = es3d(c) && aPantalla(cam, pc), lim3 = 2 * Math.max(cam.W, cam.H);
-          const lejos = !!s3 && (pc.z < 0.2 || Math.abs(s3.x - cam.W / 2) > lim3 || Math.abs(s3.y - cam.H / 2) > lim3);
+          let lejos = !!s3 && (pc.z < 0.2 || Math.abs(s3.x - cam.W / 2) > lim3 || Math.abs(s3.y - cam.H / 2) > lim3), tr3 = "";
+          if (s3 && !lejos) {
+            // Pegado a la esfera: perspectiva real, crece al acercarse y se puede inclinar
+            const t = t3(c);
+            tr3 = actual.view.coordinatesToPerspectiveTransform({ yaw: c.yaw, pitch: c.pitch }, R3,
+              "rotateX(" + t.inclinar + "deg) rotateY(" + t.girar + "deg) rotateZ(" + t.rotar + "deg)" + (c.tipo === "interes" ? "" : " scale(" + t.ancho + "," + t.alto + ")"));
+            lejos = fuera3(n, c, cam, tr3);
+          }
           n.el.style.display = lejos ? "none" : "";
           if (lejos) return;
           n.el.style.visibility = "";
-          if (es3d(c)) {
-            // Pegado a la esfera: perspectiva real, crece al acercarse y se puede inclinar
-            const t = t3(c);
-            n.el.style.transform = actual.view.coordinatesToPerspectiveTransform({ yaw: c.yaw, pitch: c.pitch }, R3,
-              "rotateX(" + t.inclinar + "deg) rotateY(" + t.girar + "deg) rotateZ(" + t.rotar + "deg)" + (c.tipo === "interes" ? "" : " scale(" + t.ancho + "," + t.alto + ")"));
-          } else {
+          if (es3d(c)) n.el.style.transform = tr3;
+          else {
             const s = aPantalla(cam, pc);
             n.el.style.transform = "translate(" + s.x.toFixed(1) + "px," + s.y.toFixed(1) + "px)";
           }
@@ -8911,6 +8971,9 @@
       } else if (motor.elegida) opciones.alSeleccionar(null);
     });
 
+    // Cuando termina de llegar una tipografía los textos cambian de ancho: sus cajas en 3D se vuelven a medir (fuera3)
+    const alFuentes = () => { nodos.forEach((n) => { n.r3 = 0; }); programar(); };
+    if (!editable && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", alFuentes);
     const ro = new ResizeObserver(programar);
     ro.observe(stage);
     // Avisa cuando la esfera visible ya cargó todas sus piezas (Marzipano: renderComplete estable)
@@ -9178,6 +9241,7 @@
       destruir() {
         MOTORES.delete(motor);
         ro.disconnect();
+        if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", alFuentes);
         if (editable) { window.removeEventListener("pointermove", alMover); window.removeEventListener("pointerup", alSoltar); }
         if (lupa) lupa.v.destroy();
         const vvFin = new Map(); nodos.forEach((n) => { if (n.vv) vvFin.set(n.c.id, n.vv.vd); }); vvSoltar(vvFin); // un video fuera de la página seguiría sonando
