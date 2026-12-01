@@ -30,7 +30,7 @@ const PAUSADA = `<!doctype html><html lang="es"><head><meta charset="utf-8"><met
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B0B0B;color:#F2F5EC;font:15px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}p{color:#9CA38F;max-width:420px}a{color:#F2F5EC}</style></head>
 <body><div><h1 style="font-weight:600;letter-spacing:.2em">MOZARI</h1><p>Tu cuenta está en pausa. Si crees que es un error, escríbenos a <a href="mailto:hola@mozari.app">hola@mozari.app</a>.</p></div></body></html>`;
 
-// Cupo de cuentas: cuántas cuentas puede tener Mozari por ahora (beta). Quien entra para comprar una licencia
+// Cupo de cuentas: cuántas cuentas puede tener Mozari por ahora. Quien entra para comprar una licencia
 // o con un link de regalo pasa siempre. El dueño lo cambia en el Panel (config/cupo.json). Al llenarse, quien
 // llega queda en la lista de espera (lista-espera/<correo>.json) y ve «Cupo lleno», con la opción de comprar.
 export const CUPO_INICIAL = 300;

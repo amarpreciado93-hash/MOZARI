@@ -199,7 +199,7 @@ function motivoCupon(cupon, plan, uid) {
   return "";
 }
 const conDescuento = (monto, pct, moneda) => Math.max(1, Math.round(monto * (1 - pct / 100)));
-// Un cupón de descuento no se suma a la promoción de la beta: se cobra lo que salga más barato
+// Un cupón de descuento no se suma a una promoción con fecha (PROMO): se cobra lo que salga más barato
 const precioConCupon = (cuenta, plan, moneda, pct) => { const lista = montoLicencia(cuenta, plan, moneda, true), hoy = montoLicencia(cuenta, plan, moneda); return lista ? Math.min(conDescuento(lista, pct, moneda), hoy) : lista; };
 
 // ---------- Panel de dueño → Pagos (pedido de Amar, 29 nov 2026) ----------

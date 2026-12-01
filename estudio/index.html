@@ -66,7 +66,7 @@
   .marca-app { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; flex: none; }
   .marca-app svg { width: 24px; height: 24px; color: var(--mz-lima); }
   .marca-app b { font-weight: 300; font-size: 13px; letter-spacing: 0.42em; }
-  /* Beta: Mozari mejora cada semana; un clic abre "Reportar un error" */
+  /* El sello BETA se quitó el 1 dic 2026 (Mozari salió de beta); queda su estilo por si vuelve a usarse en otra etiqueta */
   .beta { display: inline-flex; align-items: center; font: 600 9px var(--mz-texto-ui); letter-spacing: 0.14em; color: var(--mz-tinta); background: var(--mz-lima); border: 0; border-radius: 999px; padding: 3px 7px; cursor: pointer; line-height: 1; }
   .beta:hover { filter: brightness(0.92); }
   .nav { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; flex: 1; justify-content: center; scrollbar-width: none; }
@@ -2547,7 +2547,7 @@
 <!-- ======================= ESTUDIO ======================= -->
 <div class="app" id="app">
   <header class="barra">
-    <div class="marca-app"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg><b>MOZARI</b><button class="beta" data-reportar title="Mozari está en beta: mejora cada semana. Si algo falla, repórtalo aquí.">BETA</button><button class="nov-btn" id="nov-btn" hidden title="Actualizaciones de Mozari" aria-label="Actualizaciones de Mozari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button></div>
+    <div class="marca-app"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg><b>MOZARI</b><button class="nov-btn" id="nov-btn" hidden title="Actualizaciones de Mozari" aria-label="Actualizaciones de Mozari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button></div>
     <nav class="nav" id="nav" aria-label="Ventanas"></nav>
     <div class="barra-der">
       <span class="estado"><i></i><span id="b-estado">Guardado</span></span>
@@ -2953,7 +2953,7 @@
 
 <!-- ======================= MÓVIL ======================= -->
 <div class="movil">
-  <div class="logo-m"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg><b>MOZARI</b><span class="beta">BETA</span></div>
+  <div class="logo-m"><svg viewBox="0 0 613 613" aria-hidden="true"><use href="#iso"/></svg><b>MOZARI</b></div>
   <div class="tarjeta lm" id="mv-lotes" hidden></div>
   <div class="tarjeta" id="mv-compu" hidden>
     <h2 style="margin:0;font-size:18px" id="mv-compu-tit">Mozari se usa en computadora</h2>
@@ -6285,7 +6285,7 @@
     pintarLaboratorio();
   });
   // =================== NOVEDADES ===================
-  // Cada anuncio se ve una vez por cuenta (se anota en el servidor). El botón ✦ junto a BETA los vuelve a abrir.
+  // Cada anuncio se ve una vez por cuenta (se anota en el servidor). El botón ✦ junto al logo los vuelve a abrir.
   const DESTINOS_NOV = [["", "Solo cerrar"], ["panoramas/capas", "Panoramas → Capas"], ["panoramas/lotes", "Panoramas → Fichas técnicas"], ["panoramas/masterplan", "Panoramas → Masterplan"], ["panoramas/terreno", "Panoramas → Terreno"], ["panoramas/mapa", "Panoramas → Mapa"], ["panoramas/piloto", "Panoramas → Piloto automático"], ["skin/h", "Interfaz"], ["publicar/web", "Publicar"], ["publicar/cliente", "Publicar → Link para tu cliente (con su mini tutorial)"], ["publicar/landing", "Publicar → Landing"], ["publicar/reel", "Publicar → Reel"], ["proyecto/general", "Proyecto"], ["media/fotos", "Media"], ["media/ubicacion", "Media → Ubicación"]];
   const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel", "animar-esfera": "mejora/esferas" };
   let novedades = [], novActual = null;
@@ -6398,7 +6398,7 @@
     let h = '<div class="cor-caja"><div><b>Correo con descuento</b><small>«Ya salió Mozari» a tu lista de correos y a quien tiene cuenta de prueba. Cada quien recibe su link de descuento de un solo uso. A quien ya pagó no le llega.</small></div>' +
       (abierta || campNueva ? "" : '<button class="btn-sec" data-camp-nueva>Preparar uno</button>') + "</div>";
     if (campNueva) h += '<div class="nov-form camp-form">' +
-      '<label>Nombre<input class="entrada" data-cf="nombre" maxlength="60" value="Beta 30 %"></label>' +
+      '<label>Nombre<input class="entrada" data-cf="nombre" maxlength="60" value="Descuento 30 %"></label>' +
       '<label>Descuento (%)<input class="entrada" data-cf="pct" type="number" min="1" max="90" value="30"></label>' +
       '<label>Vale hasta<input class="entrada" data-cf="vence" type="date" value="2026-12-15"></label>' +
       '<label class="interruptor"><b>También a quien tiene cuenta de prueba</b><input type="checkbox" class="toggle" data-cf="usuarios" checked></label>' +
@@ -6977,19 +6977,19 @@
     desarrollos: ["Todo lo de Pro", "Hosting incluido: 50 GB", "Lotificación sin marca: manzanas, lotes, terreno y masterplan"],
   };
   const yaPro = () => PLAN && PLAN.id === "pro" && !PLAN.vence;
-  // Promoción de la beta (pedido de Amar, 27 nov 2026): 30% menos en Pro y Desarrollos hasta el 1 de diciembre (fin del
-  // día, hora de la Ciudad de México). Quien cobra es el servidor, que la quita solo al pasar la fecha; aquí se muestra.
-  const PROMO_BETA = { pct: 30, hasta: Date.parse("2026-12-02T06:00:00Z") };
-  const enPromo = (id) => id !== "espacio" && id !== "creditos" && (preciosPago && "promo" in preciosPago ? !!preciosPago.promo : Date.now() < PROMO_BETA.hasta);
+  // Promociones con fecha (la primera fue la de la beta: 30% menos hasta el 1 dic 2026). Quien cobra y dice si hay una es el
+  // servidor (precios.promo: su porcentaje y su texto); aquí solo se muestra. Sin promoción, se ve el precio de lista.
+  const promoPago = () => (preciosPago && preciosPago.promo) || null;
+  const enPromo = (id) => id !== "espacio" && id !== "creditos" && !!promoPago();
   const precioLista = (id) => { const t = tablaPago(); return id === "desarrollos" && yaPro() ? t.desarrollos - t.pro : t[id]; };
-  const precioHoy = (id) => { const l = precioLista(id); return enPromo(id) ? Math.max(1, Math.round(l * (1 - PROMO_BETA.pct / 100))) : l; };
+  const precioHoy = (id) => { const l = precioLista(id); return enPromo(id) ? Math.max(1, Math.round(l * (1 - promoPago().pct / 100))) : l; };
   const pago = { plan: "pro", metodo: "mercadopago", cupon: "" };
   let cuponPago = null, cuponAbierto = false; // cupón revisado por el servidor: { codigo, pct, planes, mxn, usd }
   const conCupon = (id) => cuponPago && cuponPago.planes.includes(id) ? (enUSD() ? cuponPago.usd : cuponPago.mxn)[id] : null;
   const precioFinal = (id) => { const c = conCupon(id); return c !== null && c !== undefined ? c : precioHoy(id); };
   const regalo = () => cuponPago && cuponPago.pct >= 100;
   const etiquetaPrecio = (id) => { if (regalo() && cuponPago.planes.includes(id)) return "Gratis"; const f = precioFinal(id), l = precioLista(id); return f < l ? "<s>" + pesos(l) + "</s>" + pesos(f) : pesos(f); };
-  const avisoPromo = () => (enPromo("pro") && !(regalo() && cuponPago.planes.includes(pago.plan)) ? '<p class="dp-promo" id="dp-promo"><b>' + PROMO_BETA.pct + "% de descuento</b> de la beta hasta el 1 de diciembre</p>" : "");
+  const avisoPromo = () => (enPromo("pro") && !(regalo() && cuponPago.planes.includes(pago.plan)) ? '<p class="dp-promo" id="dp-promo">' + esc(promoPago().texto || promoPago().pct + "% de descuento") + "</p>" : "");
   function bloqueCupon() {
     if (cuponPago) return '<div class="dp-cupon ok"><span>Cupón <b>' + esc(cuponPago.codigo) + "</b> · " + (regalo() ? "licencia de regalo" : cuponPago.pct + "% de descuento") + '</span><button class="dp-link" data-dp-cupon-quitar>Quitar</button></div>';
     if (!cuponAbierto) return '<div class="dp-cupon"><button class="dp-link" data-dp-cupon-abrir>¿Tienes un cupón?</button></div>';
@@ -18071,21 +18071,29 @@ void main(){
     const dos = vozIdiomas() && (!S || S.idiomas !== false);
     const play = (que, hay) => '<button type="button" class="play" data-son="' + que + '"' + (hay ? "" : " disabled") + ' aria-label="' + (vzSonando === que ? "Pausar" : "Escuchar") + '">' + (vzSonando === que ? ICO_PAUSA : ICO_PLAY) + "</button>";
     const audios = "audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/x-wav,.mp3,.m4a,.wav";
+    // Reporte de José Sánchez (30 nov 2026, cuenta de prueba, pantalla de 615 px de alto: «no puedo cargar ni voz ni música»): el
+    // aviso de por qué no se subió su canción salía hasta abajo, después de la lista de voces, y no lo veía; ahí mismo quedaban
+    // «Subir mi audio» y la nota de que las voces vienen con licencia. Ahora el aviso de la música sale junto a la música y, en
+    // una cuenta sin voces, «Subir mi audio» y su explicación van arriba de la sección de voz.
+    const sinPlan = vzSinPlan(), propia = '<label class="btn-sec" for="son-voz-archivo">Subir mi audio</label><input type="file" id="son-voz-archivo" accept="' + audios + '" hidden>';
+    const avisoVoz = VZ.error ? '<p class="ub-error" id="vz-error" role="alert">' + esc(VZ.error) + "</p>" : "";
     d.innerHTML = '<div class="dp-cuerpo vz son"><button type="button" class="dp-cerrar" data-vz="cerrar" aria-label="Cerrar">×</button><span class="etiq">Sonido del tour · ' + esc(P().nombre || "Tu tour") + '</span><h2 id="vz-titulo">La música y la voz de tu tour</h2>' +
       '<section class="son-bloque" id="son-musica"><b class="son-t"><i>1</i>Música</b>' +
       '<div class="musica">' + play("musica", !!musica) + '<div class="info"><b id="son-musica-nombre">' + esc(musica ? musica.nombre : "Sin música") + "</b><small>" + (VZ.ocupado === "musica" ? "Subiendo tu canción…" : musica ? "Suena de fondo en todo el recorrido" : "Sube tu canción: MP3, WAV o M4A") + "</small></div>" +
       '<label class="btn-sec" for="son-musica-archivo">' + (musica ? "Cambiar" : "Subir mi canción") + '</label><input type="file" id="son-musica-archivo" accept="' + audios + '" hidden>' + (musica ? '<button type="button" class="btn-sec" data-son="musica-quitar">Quitar</button>' : "") + "</div>" +
+      (VZ.errorMusica ? '<p class="ub-error" id="son-musica-error" role="alert">' + esc(VZ.errorMusica) + "</p>" : "") +
       (musica ? '<div class="fila-campo"><span>Volumen</span><div class="rango"><input type="range" data-son-vol min="0" max="1" step="0.05" value="' + vol + '" aria-label="Volumen de la música"><span class="valor" id="son-vol-v">' + Math.round(vol * 100) + "%</span></div></div>" : "") + "</section>" +
       '<section class="son-bloque" id="son-voz"><b class="son-t"><i>2</i>Voz</b>' +
+      (sinPlan ? '<div class="ub-acc">' + propia + '<span class="nota" id="vz-saldo">' + esc(vzSaldo()) + "</span></div>" + avisoVoz : "") +
       (dos ? '<div class="estados vz-idiomas" role="group" aria-label="Idioma de la voz">' + [["es", "Español"], ["en", "Inglés"]].map(([k, n]) => '<button type="button" data-vz-idioma="' + k + '" aria-pressed="' + (VZ.idioma === k) + '" style="--c:var(--mz-lima)">' + n + (vozDeIdioma(k) ? " ✓" : "") + "</button>").join("") + "</div>" +
         '<p class="nota">En el tour, la pastilla de la voz trae <b>ES | EN</b>: cada quien la oye en el idioma de su celular o compu y la cambia con un toque.</p>' : "") +
       (g ? '<div class="musica" id="son-voz-actual">' + play("voz", true) + '<div class="info"><b>' + esc(g.nombre || "Voz") + "</b><small>" + esc([durTxt(g.duracion), en ? "suena en inglés (botón EN del tour)" : "suena cuando el tour empieza"].filter(Boolean).join(" · ")) + '</small></div><button type="button" class="btn-sec" data-son="voz-quitar">' + (Date.now() - vzQuitar < 4000 ? "¿Quitar? Toca otra vez" : "Quitar") + "</button></div>" : "") +
       '<label class="fe-campo">' + (g ? "Para cambiarla, escribe" : "Escribe") + (en ? " en inglés" : "") + ' lo que quieres que diga. La voz lo lee tal cual.<textarea rows="5" maxlength="' + max + '" data-vz-campo="texto"' + (en ? ' lang="en"' : "") + ' placeholder="' + (en ? "Ex. Lomas del Encino is ten minutes from León. It has a clubhouse, a lake and lots from two hundred square meters." : "Ej. Lomas del Encino está a diez minutos de León. Tiene casa club, lago y lotes desde doscientos metros cuadrados.") + '">' + esc(VZ.texto) + '</textarea></label><p class="nota" id="vz-cuenta">' + vzCuenta() + "</p>" +
       (S && vs.length ? '<div class="vz-voces" role="radiogroup" aria-label="Voz">' + vs.map((v) => '<label class="vz-voz"><input type="radio" name="vz-voz" value="' + esc(v.id) + '"' + (VZ.voz === v.id ? " checked" : "") + "><b>" + esc(v.nombre) + "</b><small>" + esc(v.tono || "Voz") + "</small>" +
         (v.muestra ? '<button type="button" class="mini" data-vz-muestra="' + esc(v.id) + '" aria-label="Escuchar a ' + esc(v.nombre) + '">' + (vzSonando === v.id ? "❚❚" : "▶") + "</button>" : "") + "</label>").join("") + "</div>" : S ? (en && S.activo ? '<p class="nota">Todavía no hay voces en inglés. Mientras, puedes subir tu propio audio en inglés.</p>' : "") : '<p class="nota">Cargando las voces…</p>') +
-      (VZ.error ? '<p class="ub-error" id="vz-error" role="alert">' + esc(VZ.error) + "</p>" : "") +
+      (sinPlan ? "" : avisoVoz) +
       (VZ.listo ? '<div class="vz-listo" id="vz-listo"><b>Listo: ya es la voz ' + (en ? "en inglés " : "") + 'de tu tour.</b><span class="nota">Tócale a «Escuchar cómo queda», aquí abajo.</span></div>' : "") +
-      '<div class="ub-acc"><button type="button" class="btn-prim" data-vz="audio"' + (VZ.ocupado || sinVoz ? " disabled" : "") + ">" + (VZ.ocupado === "audio" ? "Creando la voz…" : g ? "Crear otra voz" : "Crear la voz") + '</button><label class="btn-sec" for="son-voz-archivo">Subir mi audio</label><input type="file" id="son-voz-archivo" accept="' + audios + '" hidden><span class="nota" id="vz-saldo">' + esc(vzSaldo()) + "</span>" +
+      '<div class="ub-acc"><button type="button" class="btn-prim" data-vz="audio"' + (VZ.ocupado || sinVoz ? " disabled" : "") + ">" + (VZ.ocupado === "audio" ? "Creando la voz…" : g ? "Crear otra voz" : "Crear la voz") + "</button>" + (sinPlan ? "" : propia + '<span class="nota" id="vz-saldo">' + esc(vzSaldo()) + "</span>") +
         (vzCreditos() ? '<button type="button" class="btn-sec" id="vz-comprar" data-comprar="creditos">Comprar créditos</button>' : "") + "</div></section>" +
       '<section class="son-bloque" id="son-mezcla"><b class="son-t"><i>3</i>Así suena en tu tour</b>' +
       '<div class="voz-fila"><button type="button" class="btn-sec" data-son="mezcla"' + (musica || g ? "" : " disabled") + ">" + (vzSonando === "mezcla" ? "❚❚ Detener" : "▶ Escuchar cómo queda") + '</button><span class="nota">La música baja sola mientras la voz habla.</span></div>' +
@@ -18167,11 +18175,14 @@ void main(){
     if (t.dataset.sonOp) { P().musica[t.dataset.sonOp] = t.checked; $("m-loop").checked = !!P().musica.repetir; $("m-preguntar").checked = P().musica.preguntar !== false; guardar(); return; }
     if (t.id !== "son-musica-archivo" && t.id !== "son-voz-archivo") return;
     const f = t.files && t.files[0], turno = VZ, deMusica = t.id === "son-musica-archivo"; t.value = ""; if (!f || VZ.ocupado) return;
-    sonCallar(); VZ.ocupado = deMusica ? "musica" : "audio"; VZ.error = ""; VZ.listo = ""; pintarCrearVoz();
+    sonCallar(); VZ.ocupado = deMusica ? "musica" : "audio"; VZ.error = ""; VZ.errorMusica = ""; VZ.listo = ""; pintarCrearVoz();
     const fallo = deMusica ? await ponerMusica(f, true) : await vozPropia(f);
     if (VZ !== turno) return;
-    VZ.ocupado = ""; VZ.error = fallo || ""; if (!fallo && !deMusica) { VZ.texto = ""; VZ.listo = (vozDeIdioma(VZ.idioma) || {}).archivo || ""; }
+    VZ.ocupado = ""; if (deMusica) VZ.errorMusica = fallo || ""; else VZ.error = fallo || "";
+    if (!fallo && !deMusica) { VZ.texto = ""; VZ.listo = (vozDeIdioma(VZ.idioma) || {}).archivo || ""; }
     pintarCrearVoz();
+    // El aviso queda a la vista aunque la ventana sea más alta que la pantalla
+    const aviso = fallo && $(deMusica ? "son-musica-error" : "vz-error"); if (aviso) aviso.scrollIntoView({ block: "nearest" });
   });
   $("dlg-voz").addEventListener("close", () => { const era = !!VZ; sonCallar(); VZ = null; VZA = null; $("dlg-voz").innerHTML = ""; if (!era) return; if (nav.sec === "skin" && $("sk-voz-grupo")) pintarPanelSkin(); pintarMusica(); });
   // Mini tutorial de la voz en inglés y español: eliges «Inglés», escribes, creas su voz y en el tour la pastilla cambia de ES a EN

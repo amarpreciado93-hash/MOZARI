@@ -1024,3 +1024,47 @@
   esquinas del video caen en sus puntos, jalar una esquina, difuminar sin recargar el video, Probar), la vista previa
   (arranca solo, toque para pausar, gira con la esfera, se calla al cerrar), el tour publicado «Al tocarlo» en compu y
   en celular, y que otra cuenta no ve la herramienta.
+
+## 1 dic 2026 · Sonido del tour: el aviso de un archivo que no entra sale junto a la música; en cuenta de prueba «Subir mi audio» va arriba
+
+- Reporte de José Sánchez (30 nov, cuenta de prueba, laptop de 1366×615, tour «Edificio en popoyuapa rivas»): «no puedo subir
+  audio» y luego, con captura, «no puedo cargar ni voz ni música». En su captura no se ve ningún aviso.
+- Reproducido con una cuenta de prueba y su tamaño de pantalla: subir música y subir la voz propia SÍ funcionan. Mozari
+  rechaza con su aviso lo que no entra (no es MP3, WAV o M4A; la canción pesa más de 25 MB o la voz más de 15 MB), pero el
+  aviso salía hasta abajo de la ventana, después de la lista de voces: con las voces de producción quedaba fuera de la vista
+  y para el usuario «no pasaba nada». Ahí mismo quedaban «Subir mi audio» y la nota de que las voces vienen con licencia.
+- Cambios (solo de acomodo, nada de lo que se guarda cambia):
+  · El aviso de la música sale en el bloque de Música, justo abajo de «Subir mi canción» (`#son-musica-error`).
+  · En una cuenta sin voces en su plan (cuenta de prueba), «Subir mi audio» y su explicación («Las voces de Mozari vienen
+    con las licencias Pro y Desarrollos. Mientras, puedes subir tu propio audio.») van arriba de la sección de Voz; el
+    aviso de un audio que no entra sale ahí mismo. Con licencia todo sigue igual: abajo, junto a «Crear la voz».
+  · Después de un archivo rechazado, la ventana se recorre sola hasta el aviso.
+- No se sabe qué archivo quiso subir José (no lo mandó). Se le dejó a Amar un borrador de respuesta en el hilo.
+- La página del .zip quedó en 1,248,999 caracteres de un tope de 1,250,000.
+
+## 1 dic 2026 · Mozari salió de beta: precios de lista, sin el sello BETA y con su anuncio
+
+- Pedido de Amar (1 dic 2026): «Necesito que ya los precios regresen a la normalidad, que ya no tenga el 30% de descuento y
+  que salgamos de beta, que le quites el logotipo de beta. Para esto necesitamos tener literalmente como un anuncio de que ya
+  salimos de beta para los nuevos usuarios o para cuando alguien abra Mozari».
+- Precios: se quitó la promoción de la beta (`PROMO = null` en nube/planes.js). Se cobra el precio de lista: Pro $990 MXN o
+  $59 USD, Desarrollos $4,990 MXN o $299 USD. La promoción se apagaba sola al terminar el 1 de diciembre (hora de México);
+  con este cambio se apaga en cuanto se publica. El mecanismo de promociones con fecha se queda: para otra basta volver a
+  llenar PROMO (el cobro, el pago del estudio y los cupones ya la respetan; el estudio ahora toma el porcentaje y el texto
+  del servidor, ya no tiene la fecha escrita). En el escaparate su barra y sus precios se ponen a mano.
+- Sello BETA: se quitó junto al logo en el estudio, en la pantalla de entrada y en el escaparate. Esto cambia la regla
+  anterior («la etiqueta BETA se queda para todas las cuentas»): ya no aplica. El botón ✦ de Actualizaciones sigue junto al
+  logo; «Reportar un error» sigue en su botón de arriba, en el menú de la cuenta y en el manual.
+- Anuncio para quien llega (escaparate): la barra de arriba, que anunciaba el 30 %, ahora dice «Mozari ya salió de beta.
+  Llegó la versión 1 para armar tus tours 360. Empezar» y lleva a entrar. Sin precios (regla de Amar para anuncios).
+- Anuncio al abrir Mozari: es una Actualización («Mozari salió de beta», etiqueta «Versión 1», para todas las cuentas) con su
+  animación: el sello BETA se suelta del logo y entra «Versión 1». Cada cuenta la ve una vez; las cuentas nuevas también, la
+  primera vez que abren. Quedó como borrador en producción (id mx4uu6bwsepk) y se publica cuando el cambio ya está en vivo,
+  para que no diga «salió de beta» con el sello todavía puesto.
+- Textos que hablaban de la beta: los términos (ya no dicen «etapa beta» ni «acceso por invitación»; fecha de actualización
+  1 dic 2026), el correo de las campañas de descuento («Tu descuento» en vez de «Precio de la beta») y el nombre con el que
+  nace una campaña («Descuento 30 %»).
+- No se tocó: el cupo de cuentas y su lista de espera, los cupones ya entregados (siguen valiendo hasta su fecha) y los
+  precios de espacio y de créditos de IA.
+- Revisión completa (con el arreglo del sonido y la salida de beta juntos): 144 de 144 pruebas pasaron. La primera corrida
+  se cortó en la prueba 25 porque la máquina de pruebas se reinició; se volvió a correr completa desde el inicio.

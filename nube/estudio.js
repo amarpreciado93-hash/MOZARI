@@ -699,7 +699,7 @@ async function apiCampanas(request, env, partes, yo) {
     lista.forEach((e) => agregar(e, porCorreo.get(e)));
     if (!destinos.length) return error(400, "No hay a quién mandarle: pega al menos un correo");
     const id = Date.now().toString(36);
-    const k = { id, nombre: String(c.nombre || "Beta " + pct + " %").slice(0, 60), pct, planes: ["pro", "desarrollos"], vence, creada: new Date().toISOString(), estado: "borrador", cuenta: Object.assign(cuenta, { total: destinos.length }), destinos };
+    const k = { id, nombre: String(c.nombre || "Descuento " + pct + " %").slice(0, 60), pct, planes: ["pro", "desarrollos"], vence, creada: new Date().toISOString(), estado: "borrador", cuenta: Object.assign(cuenta, { total: destinos.length }), destinos };
     await env.R2.put(CAMPANA(id), JSON.stringify(k), { httpMetadata: { contentType: "application/json" } });
     return json({ campana: resumen(k) }, 201);
   }

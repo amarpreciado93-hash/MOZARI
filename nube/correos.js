@@ -177,7 +177,7 @@ export function correoNovedad({ nombre, base, etiqueta, titulo, texto, imagen, b
   return { asunto: "Mozari · " + titulo, html: plantilla({ base, preencabezado: parrafos[0] || titulo, cuerpo, pie, portada: imagen ? "" : base + FOTOS.novedad }), texto: textoPlano };
 }
 
-// Campaña «Ya salió Mozari» con descuento de la beta: link personal de un solo uso para cada quien
+// Campaña «Ya salió Mozari» con descuento: link personal de un solo uso para cada quien (ya no habla de la beta: Mozari salió de beta el 1 dic 2026)
 export function correoCampana({ nombre, base, link, pct, vence, baja }) {
   const n = primerNombre(nombre), hola = n ? "Hola, " + n + "." : "Hola.";
   const fecha = vence ? new Date(vence).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "America/Mexico_City" }) : "";
@@ -186,7 +186,7 @@ export function correoCampana({ nombre, base, link, pct, vence, baja }) {
     '<tr><td valign="top" width="44" style="padding:0 14px 26px 0"><div style="width:30px;height:30px;border-radius:50%;background:' + TINTA + ";color:" + LIMA + ";text-align:center;font:700 14px/30px " + FUENTE + '">' + (i + 1) + "</div></td>" +
     '<td valign="top" style="padding:2px 0 26px;font:400 15px/1.5 ' + FUENTE + ";color:" + TEXTO + '"><b style="font-weight:600;font-size:16px">' + esc(t) + '</b><br><span style="color:' + TENUE + '">' + esc(d) + "</span></td></tr>").join("");
   const cupon = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 28px"><tr><td bgcolor="' + TINTA + '" style="border-radius:18px;padding:26px 26px 24px">' +
-    '<p style="margin:0 0 4px;font:600 12px ' + FUENTE + ";letter-spacing:2px;text-transform:uppercase;color:" + LIMA + '">Precio de la beta</p>' +
+    '<p style="margin:0 0 4px;font:600 12px ' + FUENTE + ";letter-spacing:2px;text-transform:uppercase;color:" + LIMA + '">Tu descuento</p>' +
     '<p style="margin:0 0 8px;font:700 40px/1.1 ' + FUENTE + ';color:#F7F9F2">' + pct + ' % de descuento</p>' +
     '<p style="margin:0 0 20px;font:400 15px/1.5 ' + FUENTE + ';color:#C9CCC2">En Pro o Desarrollos. Tu link es personal y se usa una vez' + (fecha ? "; vale hasta el " + esc(fecha) : "") + ".</p>" +
     boton("Usar mi " + pct + " %", link) + "</td></tr></table>";
@@ -194,7 +194,7 @@ export function correoCampana({ nombre, base, link, pct, vence, baja }) {
     '<p style="margin:0 0 6px;font:600 12px ' + FUENTE + ';letter-spacing:2px;text-transform:uppercase;color:' + TENUE + '">Ya salió Mozari</p>' +
     '<h1 style="margin:0 0 16px;font:700 28px/1.2 ' + FUENTE + ";color:" + TINTA + '">Tus tours 360, con tu marca y tus lotes, desde el navegador</h1>' +
     '<p style="margin:0 0 14px">' + esc(hola) + "</p>" +
-    '<p style="margin:0 0 22px">Mozari es el software que hicimos en R360 para hacer tours virtuales 360: subes tus esferas, las conectas, dibujas tus lotes y compartes un link. Ya está abierto, y mientras dure la beta tienes un descuento para entrar.</p>' +
+    '<p style="margin:0 0 22px">Mozari es el software que hicimos en R360 para hacer tours virtuales 360: subes tus esferas, las conectas, dibujas tus lotes y compartes un link. Ya está abierto, y con tu link tienes un descuento para entrar.</p>' +
     cupon +
     '<p style="margin:0 0 16px;font-weight:600;color:' + TINTA + '">Así se hace un tour en Mozari:</p>' +
     '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' + pasos + "</table>" +
@@ -202,10 +202,10 @@ export function correoCampana({ nombre, base, link, pct, vence, baja }) {
     '<p style="margin:22px 0 0">Nos vemos dentro,<br><b>El equipo de Mozari</b></p>';
   const pie = "Te llegó porque tomaste un curso o te registraste con R360 o en mozari.app.<br>" +
     '<a href="' + esc(baja) + '" style="color:' + TENUE + '">Ya no quiero recibir correos de Mozari</a> · Mozari · León, Guanajuato, México';
-  const texto = "Ya salió Mozari\n\n" + hola + "\n\nMozari es el software que hicimos en R360 para hacer tours virtuales 360: subes tus esferas, las conectas, dibujas tus lotes y compartes un link. Ya está abierto, y mientras dure la beta tienes un descuento para entrar.\n\n" +
+  const texto = "Ya salió Mozari\n\n" + hola + "\n\nMozari es el software que hicimos en R360 para hacer tours virtuales 360: subes tus esferas, las conectas, dibujas tus lotes y compartes un link. Ya está abierto, y con tu link tienes un descuento para entrar.\n\n" +
     pct + " % de descuento en Pro o Desarrollos. Tu link es personal y se usa una vez" + (fecha ? "; vale hasta el " + fecha : "") + ":\n" + link + "\n\n" +
     "¿Primero quieres probar? Entra y practica con tu cuenta de prueba: tours sin límite, de hasta 5 esferas cada uno.\n\nNos vemos dentro,\nEl equipo de Mozari\n\n—\nYa no quiero recibir correos de Mozari: " + baja;
-  return { asunto: (n ? n + ", ya" : "Ya") + " salió Mozari: " + pct + " % de descuento en la beta", html: plantilla({ base, preencabezado: "Tu link personal con " + pct + " % de descuento en Pro o Desarrollos.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
+  return { asunto: (n ? n + ", ya" : "Ya") + " salió Mozari: " + pct + " % de descuento", html: plantilla({ base, preencabezado: "Tu link personal con " + pct + " % de descuento en Pro o Desarrollos.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
 }
 
 // ---------- Envío ----------

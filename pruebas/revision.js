@@ -3285,9 +3285,8 @@ async function capasPesadas(p) {
       exige(inicio.pais && inicio.pais !== "MX" ? inicio.sugerido === "paypal" : inicio.sugerido === "stripe" && inicio.elegido === "true", "en México no sale «Tarjeta» elegida de inicio (fuera, PayPal): " + JSON.stringify(inicio));
       await u.click('[data-dp-metodo="stripe"]'); await u.waitForTimeout(300);
       const txt = await u.textContent("[data-dp-pagar]");
-      // Con la promoción de la beta (hasta el 1 dic 2026) cobra 30% menos: $693 o $41 USD
-      const enPromo = Date.now() < Date.parse("2026-12-02T06:00:00Z");
-      exige((enPromo ? /Pagar \$(693|41 USD) con tarjeta/ : /Pagar \$(990|59 USD) con tarjeta/).test(txt), "el botón no cobra la licencia con tarjeta (" + (enPromo ? "$693 en México o $41 USD fuera, con la promoción" : "$990 en México o $59 USD fuera") + "): " + txt);
+      // Sin promoción (la de la beta se quitó el 1 dic 2026): cobra el precio de lista
+      exige(/Pagar \$(990|59 USD) con tarjeta/.test(txt), "el botón no cobra la licencia con tarjeta ($990 en México o $59 USD fuera): " + txt);
       exige(/Stripe/.test(await u.textContent(".dp-nota")), "la nota no dice que es con Stripe");
       if (process.env.CAPTURAS) await u.screenshot({ path: path.join(process.env.CAPTURAS, "pago-stripe.png") });
       await u.click("[data-dp-pagar]"); await u.waitForTimeout(6000);
@@ -3307,38 +3306,45 @@ async function capasPesadas(p) {
       exige(!u.errs.length, "errores en el estudio: " + u.errs.join(" | ").slice(0, 200));
       await u.context().close();
     });
-    // Pedido de Amar (27 nov 2026): «estamos al 30% de descuento hasta el 1 de diciembre… que literalmente cambien los precios».
-    // El servidor cobra 30% menos en Pro y Desarrollos (no en el espacio) y la quita solo al pasar la fecha. El escaparate
-    // lleva la barra y los precios tachados; el pago en el estudio muestra el precio de lista tachado y el aviso.
-    await paso("Promoción de la beta: 30% menos en Pro y Desarrollos hasta el 1 de diciembre (cobro, escaparate y pago)", async () => {
-      const enPromo = Date.now() < Date.parse("2026-12-02T06:00:00Z");
-      const u = await pagina("promo-" + Date.now() + "@prueba.mx"); await nuevoTour(u, "Promo beta");
+    // Pedido de Amar (1 dic 2026): «que ya los precios regresen a la normalidad, que ya no tenga el 30% de descuento y que
+    // salgamos de beta, que le quites el logotipo de beta… un anuncio de que ya salimos de beta para los nuevos usuarios o para
+    // cuando alguien abra Mozari». (La promoción del 27 nov cobraba 30% menos hasta el 1 de diciembre.)
+    await paso("Mozari salió de beta: precios de lista (sin el 30 %), sin el sello BETA en el estudio ni en el escaparate, y el aviso arriba del escaparate", async () => {
+      const u = await pagina("sin-promo-" + Date.now() + "@prueba.mx"); await nuevoTour(u, "Sin promo");
       const pr = await u.evaluate(() => fetch("api/pagos/precios", { cache: "no-store" }).then((r) => r.json()));
-      if (enPromo) {
-        exige(pr.mxn.pro === 693 && pr.mxn.desarrollos === 3493 && pr.usd.pro === 41 && pr.usd.desarrollos === 209 && pr.mxn.espacio === 390, "el servidor no cobra 30% menos: " + JSON.stringify({ mxn: pr.mxn, usd: pr.usd }));
-        exige(pr.promo && pr.promo.pct === 30 && pr.promo.mxn.pro === 990 && pr.promo.mxn.desarrollos === 4990, "el servidor no avisa de la promoción ni el precio de lista: " + JSON.stringify(pr.promo));
-      } else exige(pr.mxn.pro === 990 && !pr.promo, "pasó la fecha y la promoción sigue: " + JSON.stringify(pr));
+      exige(pr.mxn.pro === 990 && pr.mxn.desarrollos === 4990 && pr.usd.pro === 59 && pr.usd.desarrollos === 299 && pr.mxn.espacio === 390 && !pr.promo, "el servidor no cobra los precios de lista (o sigue avisando de una promoción): " + JSON.stringify(pr));
+      // El estudio ya no lleva el sello BETA junto al logo
+      const sello = await u.evaluate(() => ({ n: document.querySelectorAll(".beta").length, marca: document.querySelector(".marca-app").textContent.replace(/\s+/g, " ").trim().slice(0, 40), novedades: !!document.querySelector(".marca-app #nov-btn") }));
+      exige(sello.n === 0 && /^MOZARI/.test(sello.marca) && !/BETA/.test(sello.marca) && sello.novedades, "el estudio sigue con el sello BETA (o se fue el botón de Actualizaciones): " + JSON.stringify(sello));
       await u.evaluate(() => { const b = document.querySelector('[data-comprar="pro"]'); if (b) b.click(); }); await u.waitForTimeout(1500);
       await u.click('[data-dp-metodo="mercadopago"]').catch(() => {}); await u.waitForTimeout(300);
-      const dlg = await u.evaluate(() => ({ promo: !!document.getElementById("dp-promo"), precios: [...document.querySelectorAll("#dp-cuerpo .dp-precio")].map((e) => e.innerHTML), boton: (document.querySelector("[data-dp-pagar]") || {}).textContent || "" }));
-      if (process.env.CAPTURAS) await u.screenshot({ path: path.join(process.env.CAPTURAS, "pago-promo.png") });
-      if (enPromo) {
-        exige(dlg.promo && dlg.precios.some((h) => /<s>\$990<\/s>\$693/.test(h)) && dlg.precios.some((h) => /<s>\$4,990<\/s>\$3,493/.test(h)), "el pago no muestra el precio de lista tachado y el aviso de la promoción: " + JSON.stringify(dlg));
-        exige(/Pagar \$693 con Mercado Pago/.test(dlg.boton), "el botón no cobra el precio con la promoción: " + dlg.boton);
-      }
+      const dlg = await u.evaluate(() => ({ promo: !!document.getElementById("dp-promo"), precios: [...document.querySelectorAll("#dp-cuerpo .dp-precio")].map((e) => e.innerHTML), boton: (document.querySelector("[data-dp-pagar]") || {}).textContent || "", texto: document.querySelector("#dp-cuerpo").innerText }));
+      if (process.env.CAPTURAS) await u.screenshot({ path: path.join(process.env.CAPTURAS, "pago-sin-promo.png") });
+      exige(!dlg.promo && dlg.precios.some((h) => /^\$990/.test(h.trim())) && dlg.precios.some((h) => /^\$4,990/.test(h.trim())) && !dlg.precios.some((h) => /<s>/.test(h)) && !/beta|descuento de/i.test(dlg.texto), "el pago sigue mostrando la promoción o precios tachados: " + JSON.stringify(dlg));
+      exige(/Pagar \$990 con Mercado Pago/.test(dlg.boton), "el botón no cobra el precio de lista: " + dlg.boton);
       exige(!u.errs.length, "errores en el estudio: " + u.errs.join(" | ").slice(0, 200));
       await u.context().close();
-      // El escaparate: la barra de arriba y los precios con la promoción; al pasar el 1 de diciembre regresa solo
+      // El escaparate: el aviso de que ya salió de beta, sin sello BETA, sin promoción y con los precios de lista
       const e = await pagina(null); await e.goto(ESTUDIO + "/"); await e.waitForTimeout(1500);
-      const ver = () => e.evaluate(() => ({ barra: !!document.getElementById("promo-barra") && getComputedStyle(document.getElementById("promo-barra")).display !== "none", precios: [...document.querySelectorAll("#planes .precio")].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
-      const hoy = await ver();
-      if (process.env.CAPTURAS) await e.screenshot({ path: path.join(process.env.CAPTURAS, "escaparate-promo.png") });
-      if (enPromo) exige(hoy.barra && hoy.precios.some((t) => /\$41\s*\$59/.test(t)) && hoy.precios.some((t) => /\$209\s*\$299/.test(t)) && !hoy.precios.some((t) => /^\$(59|299)\s*USD/.test(t)), "el escaparate no muestra la promoción (o salen también los precios de antes): " + JSON.stringify(hoy));
+      const esc = await e.evaluate(() => { const a = document.getElementById("aviso-version"); return { aviso: a && getComputedStyle(a).display !== "none" ? a.textContent.replace(/\s+/g, " ").trim() : "", destino: a ? a.getAttribute("href") : "", arriba: a ? a.getBoundingClientRect().top : -1, sello: document.querySelectorAll(".beta").length, marca: document.querySelector("header .marca").textContent.trim(), precios: [...document.querySelectorAll("#planes .precio")].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.textContent.replace(/\s+/g, " ").trim()), texto: document.body.innerText }; });
+      if (process.env.CAPTURAS) await e.screenshot({ path: path.join(process.env.CAPTURAS, "escaparate-sin-beta.png") });
+      exige(/Mozari ya salió de beta/.test(esc.aviso) && esc.destino === "entrar" && esc.arriba >= 0 && esc.arriba < 5, "el escaparate no abre con el aviso de que Mozari ya salió de beta: " + JSON.stringify([esc.aviso, esc.destino, esc.arriba]));
+      exige(esc.sello === 0 && esc.marca === "MOZARI" && !/\bBETA\b/.test(esc.texto), "el escaparate sigue con el sello BETA: " + JSON.stringify([esc.sello, esc.marca]));
+      exige(esc.precios.some((t) => /^\$59\s*USD/.test(t)) && esc.precios.some((t) => /^\$299\s*USD/.test(t)) && !esc.precios.some((t) => /\$41|\$209/.test(t)) && !/30\s?% de descuento|\$693|\$3,493/.test(esc.texto) && /Pro \$990, Desarrollos \$4,990/.test(esc.texto), "el escaparate no está con los precios de lista: " + JSON.stringify(esc.precios));
+      exige(!/precio|\$|descuento|gratis/i.test(esc.aviso), "el aviso de arriba habla de precios: " + esc.aviso);
+      // En celular el aviso cabe y no se sale de la pantalla
+      const ctx = await navegador.newContext(Object.assign({}, devices["iPhone 13"])), cel = await ctx.newPage(); await cel.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      await cel.goto(ESTUDIO + "/"); await cel.waitForTimeout(1500);
+      const ec = await cel.evaluate(() => { const b = document.getElementById("aviso-version").getBoundingClientRect(); return { ancho: innerWidth, izq: b.left, der: b.right, alto: b.height, pagina: document.documentElement.scrollWidth }; });
+      if (process.env.CAPTURAS) await cel.screenshot({ path: path.join(process.env.CAPTURAS, "escaparate-sin-beta-celular.png") });
+      exige(ec.izq >= 0 && ec.der <= ec.ancho + 1 && ec.pagina <= ec.ancho + 1 && ec.alto < 90, "en celular el aviso se sale de la pantalla o queda muy alto: " + JSON.stringify(ec));
+      await ctx.close();
+      // Los términos ya no dicen que está en beta
+      await e.goto(ESTUDIO + "/terminos"); await e.waitForTimeout(800);
+      const term = await e.evaluate(() => document.body.innerText);
+      exige(term.length > 400 && !/beta/i.test(term) && /Los precios y condiciones de cada plan/.test(term), "los términos siguen hablando de la beta: " + (term.match(/.{0,60}beta.{0,60}/i) || [term.slice(0, 80)])[0]);
+      exige(!e.errs.length, "errores en el escaparate: " + e.errs.join(" | ").slice(0, 200));
       await e.context().close();
-      const d = await pagina(null); await d.clock.install({ time: new Date("2026-12-02T06:00:05Z") }); await d.goto(ESTUDIO + "/"); await d.waitForTimeout(1500);
-      const ver2 = await d.evaluate(() => ({ barra: getComputedStyle(document.getElementById("promo-barra")).display !== "none", precios: [...document.querySelectorAll("#planes .precio")].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
-      exige(!ver2.barra && ver2.precios.some((t) => /^\$59\s*USD/.test(t)) && !ver2.precios.some((t) => /\$41/.test(t)), "después del 1 de diciembre el escaparate sigue con la promoción: " + JSON.stringify(ver2));
-      await d.context().close();
     });
     // Pedido de un usuario (nov 2026): además de cambiarles el nombre, agregar más estados. Nace en el Laboratorio.
     await paso("Más estados de lote: «+ Estado» agrega uno propio, se usa en un lote, sale en el tour y se quita sin perder lotes", async () => {
@@ -7390,6 +7396,63 @@ async function capasPesadas(p) {
       exige(!p.errs.length, "errores en el tour: " + p.errs.join(" | ").slice(0, 160));
       exige(!n.errs.length, "errores: " + n.errs.join(" | ").slice(0, 160));
       await u.context().close(); await p.context().close(); await n.context().close();
+    });
+    // Reporte de José Sánchez (30 nov 2026, cuenta de prueba, laptop de 1366×615): «no puedo cargar ni voz ni música». Mozari sí
+    // rechazaba su archivo con su aviso, pero el aviso salía hasta abajo de la ventana (después de la lista de voces) y no lo veía;
+    // ahí mismo quedaban «Subir mi audio» y la nota de que las voces vienen con licencia.
+    await paso("Sonido del tour en pantalla chica y cuenta de prueba: el aviso de un archivo que no entra sale junto a la música y a la vista; «Subir mi audio» va arriba", async () => {
+      const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
+      const J = (m, b) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+      const n = await pagina(DUENO, { sonido: true });
+      const antes = ((await api(n, "api/admin/laboratorio")).d.funciones || []).find((f) => f.clave === "voz-ia");
+      exige(antes && (await api(n, "api/admin/laboratorio/voz-ia", J("PUT", { modo: "todos" }))).s === 200, "no se pudo abrir el sonido del tour a todas las cuentas (como en producción)");
+      let u = null;
+      try {
+        u = await pagina("pantalla-chica-" + Date.now() + "@prueba.mx", { sonido: true, viewport: { width: 1366, height: 615 } });
+        await nuevoTour(u, "Edificio");
+        await u.click('#nav button:has-text("Proyecto")'); await u.waitForTimeout(500); await u.click('#subtabs button:has-text("Música")'); await u.waitForTimeout(800); await pasarGuias(u);
+        await u.click("#m-abrir-sonido"); await u.waitForSelector("#dlg-voz[open] #vz-saldo", { timeout: 8000 }); await u.waitForTimeout(1500); await pasarGuias(u);
+        // Dónde queda cada cosa: y si se ve sin recorrer la ventana
+        const ver = () => u.evaluate(() => {
+          const d = document.querySelector("#dlg-voz"), r = d.getBoundingClientRect(), de = (q) => { const e = d.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { y: b.top, texto: e.innerText.trim(), aLaVista: b.height > 0 && b.top >= r.top && b.bottom <= Math.min(r.bottom, innerHeight), enMusica: !!e.closest("#son-musica"), enVoz: !!e.closest("#son-voz") }; };
+          return { musica: d.querySelector("#son-musica-nombre").innerText, avisoMusica: de("#son-musica-error"), avisoVoz: de("#vz-error"), subir: de('label[for="son-voz-archivo"]'), saldo: de("#vz-saldo"), texto: de("textarea"), crear: de('[data-vz="audio"]'), vozActual: de("#son-voz-actual") };
+        });
+        let v = await ver();
+        exige(v.subir && v.saldo && v.subir.aLaVista && v.saldo.aLaVista && v.subir.y < v.texto.y && /vienen con las licencias Pro y Desarrollos/.test(v.saldo.texto) && /subir tu propio audio/.test(v.saldo.texto), "en cuenta de prueba «Subir mi audio» y su explicación no están arriba y a la vista: " + JSON.stringify([v.subir, v.saldo, v.texto]));
+        exige(await u.isDisabled('#dlg-voz [data-vz="audio"]') && (await u.locator('#dlg-voz label[for="son-voz-archivo"]').count()) === 1 && (await u.locator("#dlg-voz #vz-saldo").count()) === 1, "«Crear la voz» no está apagado en cuenta de prueba, o «Subir mi audio» sale dos veces");
+        // Un audio de WhatsApp (.ogg): el aviso sale junto a la música, a la vista
+        await u.setInputFiles("#son-musica-archivo", { name: "nota-de-voz.ogg", mimeType: "audio/ogg", buffer: Buffer.alloc(40000, 1) }); await u.waitForTimeout(1200);
+        v = await ver();
+        exige(v.avisoMusica && v.avisoMusica.enMusica && v.avisoMusica.aLaVista && /MP3, M4A o WAV/.test(v.avisoMusica.texto) && !v.avisoVoz && v.musica === "Sin música", "con un .ogg el aviso no sale junto a la música y a la vista: " + JSON.stringify(v));
+        if (process.env.CAPTURAS) await u.screenshot({ path: path.join(process.env.CAPTURAS, "sonido-aviso-musica.png") });
+        // Una canción de más de 25 MB: lo dice ahí mismo
+        await u.setInputFiles("#son-musica-archivo", { name: "cancion.wav", mimeType: "audio/wav", buffer: Buffer.concat([wavPrueba(2), Buffer.alloc(26 * 1048576, 0)]) }); await u.waitForTimeout(2000);
+        v = await ver();
+        exige(v.avisoMusica && v.avisoMusica.enMusica && v.avisoMusica.aLaVista && /pesa más de 25 MB/.test(v.avisoMusica.texto), "con una canción de 26 MB el aviso no sale junto a la música: " + JSON.stringify(v.avisoMusica));
+        // Una que sí entra: se sube y el aviso se va
+        await u.setInputFiles("#son-musica-archivo", { name: "fondo.wav", mimeType: "audio/wav", buffer: wavPrueba(20) });
+        await u.waitForFunction(() => /fondo\.wav/.test((document.querySelector("#son-musica-nombre") || {}).textContent || ""), null, { timeout: 15000 });
+        v = await ver();
+        exige(!v.avisoMusica && !v.avisoVoz, "con la canción ya arriba sigue el aviso: " + JSON.stringify([v.avisoMusica, v.avisoVoz]));
+        // Su propia voz: si el archivo no entra, el aviso sale arriba en Voz (junto a «Subir mi audio»); si entra, queda puesta
+        await u.setInputFiles("#son-voz-archivo", { name: "mi-voz.ogg", mimeType: "audio/ogg", buffer: Buffer.alloc(40000, 1) }); await u.waitForTimeout(1200);
+        v = await ver();
+        exige(v.avisoVoz && v.avisoVoz.enVoz && v.avisoVoz.aLaVista && v.avisoVoz.y < v.texto.y && /MP3, M4A o WAV/.test(v.avisoVoz.texto) && !v.avisoMusica, "con un .ogg como voz el aviso no sale arriba en Voz y a la vista: " + JSON.stringify(v.avisoVoz));
+        await u.setInputFiles("#son-voz-archivo", { name: "mi-voz.wav", mimeType: "audio/wav", buffer: wavPrueba(5) });
+        await u.waitForSelector("#son-voz-actual", { timeout: 15000 }); await u.waitForTimeout(600);
+        v = await ver();
+        exige(/mi-voz\.wav/.test(v.vozActual.texto) && !v.avisoVoz && !v.avisoMusica, "en cuenta de prueba no se pudo subir la voz propia: " + JSON.stringify(v));
+        exige(!u.errs.length, "errores: " + u.errs.join(" | ").slice(0, 160));
+        // Con licencia nada cambia: «Subir mi audio» sigue abajo, junto a «Crear la voz»
+        await nuevoTour(n, "Con licencia");
+        await n.click('#nav button:has-text("Proyecto")'); await n.waitForTimeout(500); await n.click('#subtabs button:has-text("Música")'); await n.waitForTimeout(800); await pasarGuias(n);
+        await n.click("#m-abrir-sonido"); await n.waitForSelector("#dlg-voz[open] #vz-saldo", { timeout: 8000 }); await n.waitForTimeout(1200); await pasarGuias(n);
+        exige(await n.evaluate(() => { const l = document.querySelector('#dlg-voz label[for="son-voz-archivo"]'), b = document.querySelector('#dlg-voz [data-vz="audio"]'), t = document.querySelector("#dlg-voz textarea"); return !!l && l.parentNode === b.parentNode && l.getBoundingClientRect().top > t.getBoundingClientRect().top && !b.disabled; }), "con licencia «Subir mi audio» ya no está junto a «Crear la voz»");
+        exige(!n.errs.length, "errores: " + n.errs.join(" | ").slice(0, 160));
+      } finally {
+        await api(n, "api/admin/laboratorio/voz-ia", J("PUT", { modo: antes.modo, probadores: antes.probadores || [] }));
+        if (u) await u.context().close(); await n.context().close();
+      }
     });
     await paso("Sin errores de JavaScript en el estudio", async () => { exige(!a.errs.length && !g.errs.length, (a.errs.concat(g.errs)).join(" | ").slice(0, 200)); });
     await navegador.close();
