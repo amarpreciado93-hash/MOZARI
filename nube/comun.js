@@ -11,6 +11,7 @@ export const TIPOS = {
   jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", svg: "image/svg+xml",
   json: "application/json; charset=utf-8", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav",
   mp4: "video/mp4", html: "text/html; charset=utf-8", pdf: "application/pdf",
+  glb: "model/gltf-binary", // el modelo 3D de una maqueta digital (Laboratorio «maquetas»)
   ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2", // tipografías propias (Laboratorio «tipografias»)
 };
 

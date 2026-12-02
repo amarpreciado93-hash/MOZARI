@@ -37,6 +37,8 @@ export default {
     if (segs.length === 1 && /^(favicon\.(ico|svg)|apple-touch-icon\.png|icon-(192|512)\.png|og\.jpg)$/.test(id)) return env.ASSETS.fetch(request);
     // Librerías del visor (la esfera 360, etc.): se sirven desde Mozari mismo, sin depender de otro servidor
     if (id === "lib" && segs.length === 2 && /^[a-z0-9.-]+\.js$/.test(segs[1])) return env.ASSETS.fetch(request);
+    // El descompresor de modelos 3D (Draco) de las maquetas digitales (Laboratorio «maquetas»)
+    if (id === "lib" && segs.length === 3 && segs[1] === "draco" && /^draco_(wasm_wrapper\.js|decoder\.wasm)$/.test(segs[2])) return env.ASSETS.fetch(request);
     if (!id || !ID_TOUR.test(id)) return new Response(INICIO, { status: id ? 404 : 200, headers: { "content-type": "text/html; charset=utf-8" } });
     if (segs.length === 1) return Response.redirect(url.origin + "/" + id + "/" + url.search, 301);
 

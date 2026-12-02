@@ -284,6 +284,7 @@ export const LABORATORIO = {
   "prueba-todo": { nombre: "Cuenta de prueba con todo, con estrellita", texto: "La cuenta de prueba también puede usar las herramientas de licencia (las que están en «Pro y Desarrollos» o «Solo Desarrollos»: Reel, Reencuadrar y animar, Equipo, Vendedores, estilos del número de lote, disponibilidad desde el celular). Cada una lleva una estrellita: azul «Viene con Pro», dorada «Viene con Desarrollos»; también Lote y Manzana. Lo que saca sigue con la marca «Hecho con Mozari». Las voces de IA y el asesor no entran: cuestan cada vez que se usan. En «Solo yo» las estrellitas las ves tú, para revisar cómo quedan; al abrirla a «Todos» las ve solo la cuenta de prueba." },
   "hotspot-regreso": { nombre: "Hotspot de regreso", texto: "En Capas: al arrastrar una esfera a la otra sale una ventanita de vidrio para elegir el hotspot y «Crear hotspot de regreso». Si va, se abre la otra esfera completa (2:1) con un punto que arrastras a donde debe quedar el regreso, con una lupa para ponerlo exacto. «Añadir» lo deja ahí." },
   "vendedor-virtual": { nombre: "Vendedor virtual", texto: "En Capas → «Vendedor virtual»: sube un video en MP4 de una persona hablando, grabado desde el mismo punto que la esfera. Queda encima de la esfera como una capa de 4 puntos: los jalas hasta que el video empata con el fondo y difuminas los bordes para que no se note el corte. Eliges si arranca al llegar a la esfera o al tocarlo, con o sin sonido. En el tour el vendedor se ve vivo dentro del 360; mientras habla, la música baja." },
+  "maquetas": { nombre: "Maquetas digitales", texto: "Media → «Maqueta»: sube el modelo 3D de tu proyecto en .glb (el de fotogrametría de Metashape, por ejemplo). Queda girando; eliges cada esfera y le das un toque en el modelo para ponerle su punto. En el tour sale el botón «Maqueta»: tu cliente gira el modelo, toca un punto y entra a esa esfera; con el mismo botón regresa a la maqueta. Puedes hacer que el tour empiece en la maqueta. Al subirlo, Mozari aligera las texturas y guarda una copia para celular." },
 };
 // "pago": las cuentas Pro y Desarrollos (con su plan vigente); "desarrollos": solo Desarrollos (pedido de Amar,
 // 23 nov 2026, para Equipo); "todos" incluye también Gratis
@@ -1499,7 +1500,9 @@ async function apiTour(request, env, partes, yo, id, miembro) {
       .on('script[src^="/lib/"]', { element: (el) => el.setAttribute("src", el.getAttribute("src").slice(1)) })
       .transform(pagina).text();
     if (p.proyecto) delete p.proyecto.marcaMozari; // el proyecto.json del .zip tampoco nombra a la plataforma
-    return json({ nombre, html, proyecto: p, archivos, librerias: ["lib/marzipano.js", "lib/d3.min.js"], bytes: archivos.reduce((s, a) => s + a.bytes, 0) });
+    // La maqueta digital trae su propio visor 3D (y el descompresor de modelos Draco): solo viaja si el tour tiene maqueta
+    const maqueta = p.proyecto && p.proyecto.maqueta && typeof p.proyecto.maqueta.archivo === "string" && p.proyecto.maqueta.archivo ? ["lib/maqueta.js", "lib/draco/draco_wasm_wrapper.js", "lib/draco/draco_decoder.wasm"] : [];
+    return json({ nombre, html, proyecto: p, archivos, librerias: ["lib/marzipano.js", "lib/d3.min.js"].concat(maqueta), bytes: archivos.reduce((s, a) => s + a.bytes, 0) });
   }
 
   if (partes[3] === "estadisticas" && partes.length === 4 && m === "GET") {
@@ -1588,7 +1591,9 @@ async function apiTour(request, env, partes, yo, id, miembro) {
     if (!valida) return error(400, "Ruta de archivo inválida");
     if (m === "PUT") {
       const largo = +request.headers.get("content-length") || 0;
-      if (!largo || largo > (tipoDe(ruta) === "video/mp4" ? MAX_VIDEO : MAX_ARCHIVO)) return error(413, tipoDe(ruta) === "video/mp4" ? "El video pesa más de 95 MB. Compáctalo o súbelo a YouTube y pega el link." : "Archivo vacío o muy pesado");
+      // Los videos y el modelo 3D de una maqueta pueden pesar hasta 95 MB; lo demás, 25 MB
+      const pesado = tipoDe(ruta) === "video/mp4" ? "El video pesa más de 95 MB. Compáctalo o súbelo a YouTube y pega el link." : tipoDe(ruta) === "model/gltf-binary" ? "El modelo 3D pesa más de 95 MB. Expórtalo con menos caras o con texturas más chicas." : "";
+      if (!largo || largo > (pesado ? MAX_VIDEO : MAX_ARCHIVO)) return error(413, pesado || "Archivo vacío o muy pesado");
       if (plan.bytes !== null) {
         const u = await usoDe(env, uid);
         if (u.bytes + largo > plan.bytes) return limite(plan.marca ? "Llegaste a los " + gb(plan.bytes) + " de tu cuenta de prueba. Para practicar más, borra un tour o una esfera que ya no uses, o pasa a Pro para tener más espacio." : "Llegaste al espacio de tu plan " + plan.nombre + " (" + gb(plan.bytes) + "). Mejora tu plan para subir más.", "espacio");

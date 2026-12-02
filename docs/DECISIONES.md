@@ -1111,3 +1111,53 @@
 - En el teléfono nada cambia (lo cubren las pruebas de celular y la prueba nueva).
 - A KANO se le dejó respuesta en borrador en el hilo: mientras sale la actualización, entra alejando el zoom a 67 %.
 - Revisión completa (con el arreglo de Diego y el de KANO juntos): 146 de 146 pruebas pasaron.
+
+## 1 dic 2026 · Punto de interés: la línea guía en guiones o punteada ya se ve así en el tour
+
+- Reporte de Jesús Mayorga (1 dic, licencia Desarrollos, tour NOWUS PARK): «a la hora de realizar el cambio de la línea
+  de guía del texto de continua a guiones o punteada, no realiza el cambio en la vista, te la deja solo como continua».
+- Causa: en la vista previa y en el tour, el punto de interés entra con una animación que «traza» su línea; esa animación
+  usa el mismo ajuste (stroke-dasharray) que hace los guiones y los puntos, y lo tapaba: la línea siempre quedaba continua.
+  En el editor sí se veía bien (ahí no hay animación de entrada).
+- Arreglo: con guiones o puntos la línea ya no se «traza»: entra con un fundido y conserva su estilo. La continua sigue
+  igual. Prueba nueva: tres puntos de interés publicados (guiones, punteada y continua) y se mide cómo se pinta cada línea.
+- Revisión completa: en la misma tanda que maquetas digitales (147 de 148; ver esa entrada).
+
+## 1 dic 2026 · Maquetas digitales (Laboratorio, nace «Solo yo»): el modelo 3D del proyecto con un punto por esfera
+
+- Pedido de Amar: las «maquetas digitales» de su curso, que hoy arma en 3DVista («3D y lugares»). En su clase del 26 nov
+  2026 lo hace así: importa un .glb de fotogrametría (Agisoft Metashape, fotos de dron), guarda una vista de inicio, arma
+  vistas con nombre y una secuencia de vuelo, conecta cada esfera 360 al modelo marcando 3 puntos iguales en la esfera y
+  en el modelo, pone un botón «back» para regresar al modelo y títulos en PNG flotando. El tour empieza en la maqueta.
+- Primer bloque (este): Media → «Maqueta». Se sube el .glb (hasta 95 MB), queda girando; se elige cada esfera en la tira
+  de abajo y se le da un clic en el modelo: ahí queda su punto (más fácil que los 3 puntos de 3DVista; al poner una pasa
+  sola a la siguiente). «Guardar esta vista» fija cómo abre. «Girar 90°» endereza un modelo que salió acostado. «Empezar
+  el tour en la maqueta». En el tour sale el botón «Maqueta»: abre el modelo (un dedo gira, dos acercan y mueven; en compu
+  arrastrar, rueda y clic derecho), un toque en un punto baja la cámara hacia él y entra a esa esfera; el mismo botón
+  regresa a la maqueta.
+- Al subir, Mozari lee el archivo en la compu: cuenta caras y texturas, avisa si trae más de 1.5 millones de caras, y si
+  sus texturas pasan de 4096 px guarda el modelo con texturas de 4096 y además una copia para celular con texturas de
+  2048 (`…-m.glb`). No toca la geometría. No abre texturas KTX2 (lo dice). Modelos con compresión Draco o Meshopt sí abren.
+- Fotogrametría: el modelo se pinta sin luces cuando trae textura o color por vértice (la luz ya viene en la foto), a
+  doble cara. Un modelo sin textura (blanco, de CAD) sí lleva luz.
+- Cómo está hecho (para quien siga): el visor es three.js (MIT) y va APARTE, en `estudio/lib/maqueta.js` (global
+  `VisorMaqueta`: `crear`, `preparar`, `enTour`), más `lib/draco/`. Se arma con `/home/claude/maqueta-src/armar-maqueta.sh`
+  (esbuild). No va dentro de la página del tour: solo se pide si el tour trae maqueta, y en el .zip viaja como librería.
+  El archivo no nombra a la plataforma (marca blanca). Datos: `proyecto.maqueta = { id, archivo, movil, nombre, peso,
+  pesoMovil, stats, avisos, pins: { esfera: [x, y, z] }, vista, giro, inicio }`. Los puntos se guardan en las coordenadas
+  del archivo; la vista, en «radios» del modelo. En la página del tour solo quedan `pedirMaqueta()` y `maquetaTour()`.
+- Servidor: `.glb` = model/gltf-binary; pesa hasta 95 MB como los videos; el Laboratorio tiene la clave `maquetas`. El
+  servidor de tours entrega también `lib/draco/` (antes solo `lib/<archivo>.js`).
+- «Empezar en la maqueta» abre la maqueta cuando ya se quitó la pantalla de carga del tour (si no, quedaba debajo). Si
+  la interfaz del tour se vuelve a pintar (girar el cel) con la maqueta abierta, se vuelve a abrir igual. En la maqueta,
+  la esfera donde estás tiene su punto negro con aro blanco. En un celular vertical la vista guardada se aleja un poco
+  para que quepa el modelo. Los puntos miden 44 px para tocarlos con el dedo.
+- La página del .zip pasó de 1,249,864 a 1,250,952 caracteres: el tope de la prueba sube de 1.25 a 1.3 MB.
+- Falta (siguientes bloques): vistas con nombre y secuencia de vuelo (como dron, 2.5 s por vista); títulos sobre el
+  modelo; alinear esfera y modelo para entrar «volando» a la misma vista; color de fondo o cielo; que la música y la
+  narración esperen mientras la maqueta está abierta; modelos de más de 95 MB (subida por partes).
+- Revisión completa (maquetas, línea guía y lo de Diego y KANO juntos): 147 de 148. La que falló es «Pro: tiene todas
+  las herramientas nuevas… su tutorial la primera vez»: en Interfaz salen dos tutoriales nuevos seguidos (el del logo en
+  la carga y el del ícono de la pestaña); con la máquina de pruebas cargada el segundo seguía abierto cuando la prueba
+  pasaba a Publicar, y leía ese en lugar del de estadísticas. No es falla de Mozari: la prueba ahora cierra todos los de
+  Interfaz antes de seguir y, corrida sola, pasa. (Esa misma prueba ya había fallado igual una vez en la tarde.)

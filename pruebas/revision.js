@@ -120,6 +120,36 @@ async function otraEsfera(p, nombre, cielo, suelo) {
   exige((await p.$$("#pano-lista [data-abrir]")).length > antes, "la esfera «" + nombre + "» no terminó de subir");
   await p.waitForTimeout(800);
 }
+// Un .glb de prueba (maquetas digitales): un terreno de n×n cuadros con relieve y su textura PNG dentro del archivo.
+// Lleva coordenadas grandes, como los de fotogrametría (Metashape), para probar que el visor los centra.
+function glbPrueba(op) {
+  op = Object.assign({ n: 40, lado: 100, alto: 6, textura: 256, desplazo: [250000, 1800, 2300000] }, op);
+  const zlib = require("zlib");
+  const crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const trozo = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const T = op.textura, cruda = Buffer.alloc((T * 3 + 1) * T);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const u = x / T, v = y / T, o = y * (T * 3 + 1) + 1 + x * 3; cruda[o] = 60 + 150 * u; cruda[o + 1] = 110 + 100 * v; cruda[o + 2] = (Math.floor(u * 8) + Math.floor(v * 8)) % 2 ? 70 : 120; }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(T, 0); ihdr.writeUInt32BE(T, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo("IHDR", ihdr), trozo("IDAT", zlib.deflateSync(cruda, { level: 1 })), trozo("IEND", Buffer.alloc(0))]);
+  const n = op.n, V = (n + 1) * (n + 1), pos = new Float32Array(V * 3), uv = new Float32Array(V * 2), ind = new Uint32Array(n * n * 6), min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const k = j * (n + 1) + i, u = i / n, v = j / n, q = [op.desplazo[0] + (u - 0.5) * op.lado, op.desplazo[1] + op.alto * (Math.sin(u * 6) * Math.cos(v * 5) * 0.5 + 0.5), op.desplazo[2] + (v - 0.5) * op.lado];
+    pos.set(q, k * 3); uv.set([u, v], k * 2); for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], q[a]); max[a] = Math.max(max[a], q[a]); }
+  }
+  let w = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; ind.set([a, c, b, b, c, d], w); w += 6; }
+  const partes = [Buffer.from(pos.buffer), Buffer.from(uv.buffer), Buffer.from(ind.buffer), png], vistas = [], cuerpo = []; let off = 0;
+  partes.forEach((x) => { const rel = (4 - (x.length % 4)) % 4; vistas.push({ buffer: 0, byteOffset: off, byteLength: x.length }); cuerpo.push(x, Buffer.alloc(rel)); off += x.length + rel; });
+  const json = { asset: { version: "2.0", generator: "prueba" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, indices: 2, material: 0 }] }],
+    materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 1 } }], textures: [{ source: 0 }], images: [{ bufferView: 3, mimeType: "image/png" }],
+    accessors: [{ bufferView: 0, componentType: 5126, count: V, type: "VEC3", min, max }, { bufferView: 1, componentType: 5126, count: V, type: "VEC2" }, { bufferView: 2, componentType: 5125, count: ind.length, type: "SCALAR" }],
+    bufferViews: vistas, buffers: [{ byteLength: off }] };
+  let txt = Buffer.from(JSON.stringify(json)); txt = Buffer.concat([txt, Buffer.alloc((4 - (txt.length % 4)) % 4, 32)]);
+  const cab = Buffer.alloc(12); cab.writeUInt32LE(0x46546c67, 0); cab.writeUInt32LE(2, 4); cab.writeUInt32LE(12 + 8 + txt.length + 8 + off, 8);
+  const cj = Buffer.alloc(8); cj.writeUInt32LE(txt.length, 0); cj.writeUInt32LE(0x4e4f534a, 4);
+  const cb = Buffer.alloc(8); cb.writeUInt32LE(off, 0); cb.writeUInt32LE(0x004e4942, 4);
+  return Buffer.concat([cab, cj, txt, cb, ...cuerpo]);
+}
 // Un WAV de prueba (tono suave) de tantos segundos
 function wavPrueba(seg) {
   const sr = 8000, k = Math.round(sr * seg), wav = Buffer.alloc(44 + k * 2);
@@ -1106,8 +1136,9 @@ async function capasPesadas(p) {
       exige(!marca.length, "el .zip todavía nombra a la plataforma: " + marca.join(" | ").slice(0, 220));
       exige(!/<link[^>]+href="\//.test(ix) && !/og:image|og:url/.test(ix), "el index.html del zip trae íconos o vista previa de la plataforma");
       // (compactado pesa cerca de 1.2 MB y crece con cada función nueva; sin compactar pasa de 1.4 MB.
-      // 27 nov 2026: de 1.2 a 1.25 MB por las monedas de todo el mundo y el hotspot de regreso)
-      exige(ix.length < 1250000 && !/"cap":\s*"1\. Empezar"/.test(ix) && !/\n\s*\/\/ [A-Za-zÁÉÍÓÚáéíóú¿«]/.test(ix), "el index.html del zip trae el manual o los comentarios del estudio");
+      // 27 nov 2026: de 1.2 a 1.25 MB por las monedas de todo el mundo y el hotspot de regreso.
+      // 1 dic 2026: a 1.3 MB por las maquetas digitales (su visor 3D va aparte, en lib/maqueta.js) y lo que sigue)
+      exige(ix.length < 1300000 && !/"cap":\s*"1\. Empezar"/.test(ix) && !/\n\s*\/\/ [A-Za-zÁÉÍÓÚáéíóú¿«]/.test(ix), "el index.html del zip trae el manual o los comentarios del estudio");
     }, a);
     // El .zip subido a otro hosting: se descomprime en una carpeta, la sirve un servidor aparte (como el cPanel del
     // cliente) y el tour tiene que abrir completo sin pedirle nada a Mozari
@@ -1478,10 +1509,17 @@ async function capasPesadas(p) {
       await pr.waitForSelector(".guia-tarjeta", { timeout: 6000 }).catch(() => {});
       exige(/logo al cargar/i.test(await pr.textContent(".guia-tarjeta").catch(() => "")), "en Skin no salió el tutorial del logo en la carga");
       await pr.waitForTimeout(2500); await foto("tuto-skin");
-      await pr.keyboard.press("Escape");
+      // En Interfaz hay más de un tutorial nuevo (el del logo en la carga y luego el del ícono de la pestaña): se cierran
+      // todos antes de ir a Publicar (con la máquina cargada el segundo tarda en salir)
+      for (let k = 0; k < 4; k++) {
+        await pr.keyboard.press("Escape");
+        await pr.waitForFunction(() => !document.querySelector(".guia-tarjeta"), null, { timeout: 2500 }).catch(() => {});
+        await pr.waitForTimeout(700);
+        if (!(await pr.$(".guia-tarjeta"))) break;
+      }
       await pr.click('#nav button:has-text("Publicar")'); await pr.waitForTimeout(400);
-      await pr.waitForSelector(".guia-tarjeta", { timeout: 6000 }).catch(() => {});
-      exige(/estadísticas/i.test(await pr.textContent(".guia-tarjeta").catch(() => "")), "en Publicar no salió el tutorial de estadísticas");
+      await pr.waitForFunction(() => /estadísticas/i.test((document.querySelector(".guia-tarjeta") || {}).textContent || ""), null, { timeout: 8000 }).catch(() => {});
+      exige(/estadísticas/i.test(await pr.textContent(".guia-tarjeta").catch(() => "")), "en Publicar no salió el tutorial de estadísticas (salió: «" + (await pr.textContent(".guia-tarjeta").catch(() => "nada")).slice(0, 80) + "»)");
       await pr.keyboard.press("Escape");
       exige(!(await pr.$(".chip-lab")) && !/\bLAB\b/.test(await pr.innerText("body")), "todavía se ve la etiqueta LAB");
       // Una vez vistos ya no salen
@@ -7479,6 +7517,128 @@ async function capasPesadas(p) {
       exige(!p.errs.length, "errores en el tour: " + p.errs.join(" | ").slice(0, 160));
       exige(!n.errs.length, "errores: " + n.errs.join(" | ").slice(0, 160));
       await u.context().close(); await p.context().close(); await n.context().close();
+    });
+    // Reporte de Jesús Mayorga (1 dic 2026, licencia Desarrollos): en un punto de interés, la línea guía en «Guiones» o «Punteada»
+    // se veía continua. La animación de entrada (que «traza» la línea) tapaba el estilo; ahora con guiones o puntos entra con un fundido.
+    await paso("Punto de interés: la línea guía en guiones o punteada se ve así en el tour (la animación de entrada no la vuelve continua)", async () => {
+      const n = await pagina(DUENO); await nuevoTour(n, "Línea guía");
+      const id = await idTour(n), d = await n.evaluate((id) => fetch("api/tours/" + id).then((r) => r.json()), id), esc = d.escenas[0].id, yaw = (d.escenas[0].vista || {}).yaw || 0;
+      const pi = (cid, linea, dy) => ({ id: cid, tipo: "interes", nombre: linea, visible: true, en3d: false, yaw: yaw + dy, pitch: 0.1,
+        pi: { dato: "800 m", nombre: linea, detalle: "", color: "#FFFFFF", grosor: 2, linea, punto: "anillo", lado: "der", alto: 90, angulo: 45, horiz: 60, tam: 1, contraste: "sombra", animar: true, latido: false } });
+      d.capas[esc] = (d.capas[esc] || []).concat([pi("pi-guiones", "guiones", -0.35), pi("pi-puntos", "puntos", 0), pi("pi-continua", "continua", 0.35)]);
+      exige((await n.evaluate(([id, d]) => fetch("api/tours/" + id, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), [id, d])) === 200, "no se pudo guardar el tour");
+      exige((await n.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), id)) === 200, "no se pudo publicar");
+      const t = await pagina(null); await t.goto(TOURS + "/" + id + "/"); await t.waitForTimeout(5000);
+      const r = await t.evaluate(() => Object.fromEntries([...document.querySelectorAll(".cp-interes")].map((el) => {
+        const l = el.querySelector(".pi-linea:not(.sombra)"), cs = getComputedStyle(l);
+        return [el.textContent.includes("guiones") ? "guiones" : el.textContent.includes("puntos") ? "puntos" : "continua", { dash: cs.strokeDasharray, op: +cs.opacity, entra: el.classList.contains("pi-entra") }];
+      })));
+      console.log("    líneas en el tour: " + JSON.stringify(r));
+      const nums = (x) => (x.dash.match(/[\d.]+/g) || []).map(Number);
+      exige(r.guiones && r.guiones.entra && nums(r.guiones).length === 2 && Math.abs(nums(r.guiones)[0] - 10) < 0.1 && Math.abs(nums(r.guiones)[1] - 6) < 0.1 && r.guiones.op > 0.9, "la línea en guiones no se ve en guiones: " + JSON.stringify(r.guiones));
+      exige(r.puntos && nums(r.puntos).length === 2 && nums(r.puntos)[0] === 0 && Math.abs(nums(r.puntos)[1] - 6) < 0.1 && r.puntos.op > 0.9, "la línea punteada no se ve punteada: " + JSON.stringify(r.puntos));
+      exige(r.continua && r.continua.op > 0.9, "la línea continua no se ve: " + JSON.stringify(r.continua));
+      if (process.env.CAPTURAS) await t.screenshot({ path: path.join(process.env.CAPTURAS, "linea-guia.png") });
+      exige(!t.errs.length, "errores en el tour: " + t.errs.join(" | ").slice(0, 160));
+      await t.context().close(); await n.context().close();
+    });
+    // Pedido de Amar (dic 2026): las «maquetas digitales» de su curso (hoy las arma en 3DVista). Se sube el modelo 3D del proyecto
+    // (.glb de fotogrametría), cada esfera se pone en él con un clic y en el tour el botón «Maqueta» abre el modelo: un toque en un
+    // punto entra a esa esfera. Nace en el Laboratorio («Solo yo»).
+    await paso("Maquetas digitales (Laboratorio, nace Solo yo): se sube el .glb, cada esfera se pone con un clic y en el tour se entra a ella desde la maqueta", async () => {
+      const glb = glbPrueba({ textura: 3000 }); // textura de más de 2048: se guarda además una copia ligera para celular
+      const n = await pagina(DUENO); await nuevoTour(n, "Fraccionamiento con maqueta"); await otraEsfera(n, "acceso", "#9bc", "#875");
+      const id = await idTour(n), leer0 = () => n.evaluate((id) => fetch("api/tours/" + id).then((r) => r.json()), id);
+      // El estudio guarda unos segundos después del cambio: se espera a que llegue al servidor
+      const leer = async (listo) => { let d; for (let i = 0; i < 20; i++) { d = await leer0(); if (!listo || listo(d)) return d; await n.waitForTimeout(500); } return d; };
+      await n.click('#nav button:has-text("Media")'); await n.waitForTimeout(400);
+      exige(await n.isVisible('#subtabs button:has-text("Maqueta")'), "no sale «Maqueta» en Media");
+      await n.click('#subtabs button:has-text("Maqueta")'); await n.waitForTimeout(800);
+      await n.waitForSelector(".guia-tarjeta", { timeout: 6000 }).catch(() => {});
+      exige(/maquetas digitales/i.test(await n.textContent(".guia-tarjeta").catch(() => "")), "la primera vez no sale el mini tutorial de la maqueta");
+      exige(await n.$(".guia-tarjeta .guia-anim"), "el tutorial de la maqueta no trae su animación");
+      if (process.env.CAPTURAS) { await n.waitForTimeout(3600); await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-tutorial.png") }); }
+      await pasarGuias(n);
+      // Un archivo que no es .glb se rechaza con su aviso
+      await n.setInputFiles("#mq-archivo", { name: "modelo.obj", mimeType: "text/plain", buffer: Buffer.from("v 0 0 0") }); await n.waitForTimeout(800);
+      exige(/\.glb/.test(await n.textContent("#toast").catch(() => "")), "un archivo que no es .glb no avisa: " + (await n.textContent("#toast").catch(() => "")));
+      // El .glb: se prepara (copia para celular), se sube y queda girando
+      await n.setInputFiles("#mq-archivo", { name: "fraccionamiento.glb", mimeType: "model/gltf-binary", buffer: glb });
+      for (let i = 0; i < 60; i++) { await n.waitForTimeout(500); if (/Esferas en la maqueta/.test(await n.textContent("#mq-panel"))) break; }
+      exige(/Esferas en la maqueta · 0 de 2/.test(await n.textContent("#mq-panel")), "no quedó lista la maqueta: " + (await n.textContent("#mq-panel")).slice(0, 200));
+      let d = await leer((x) => x.proyecto.maqueta), M = d.proyecto.maqueta || {};
+      exige(/^archivos\/maqueta-[a-z0-9]+\.glb$/.test(M.archivo || "") && /-m\.glb$/.test(M.movil || "") && M.stats && M.stats.triangulos === 3200 && M.stats.ladoTextura === 3000, "no se guardó la maqueta (o su copia para celular): " + JSON.stringify(M).slice(0, 300));
+      const cel = await n.evaluate((r) => fetch(r).then(async (x) => ({ s: x.status, t: x.headers.get("content-type"), b: (await x.arrayBuffer()).byteLength })), "t/" + id + "/" + M.movil);
+      exige(cel.s === 200 && /gltf-binary/.test(cel.t) && cel.b < glb.length, "la copia para celular no se subió o no es más ligera: " + JSON.stringify(cel) + " de " + glb.length);
+      await n.waitForFunction(() => { const c = document.getElementById("mq-ed-carga"); return document.querySelector("#mq-lienzo canvas.mq-lienzo") && (!c || c.hidden); }, null, { timeout: 15000 });
+      exige(/1 de 2|0 de 2/.test(await n.textContent("#mq-panel")) && await n.isVisible('#mq-tira [aria-pressed="true"]'), "no queda elegida la primera esfera para ponerla");
+      // Un clic en el modelo: ahí queda la primera esfera y pasa sola a la siguiente; otro clic pone la segunda
+      const caja = await n.locator("#mq-lienzo").boundingBox();
+      await n.mouse.click(caja.x + caja.width * 0.5, caja.y + caja.height * 0.5); await n.waitForTimeout(700);
+      exige(/1 de 2/.test(await n.textContent("#mq-panel")), "el clic en el modelo no puso el punto de la esfera");
+      await n.mouse.click(caja.x + caja.width * 0.62, caja.y + caja.height * 0.56); await n.waitForTimeout(700);
+      exige(/2 de 2/.test(await n.textContent("#mq-panel")) && (await n.$$("#mq-lienzo .mq-pin")).length === 2, "no quedaron las 2 esferas en la maqueta");
+      // Un clic fuera del modelo no pone nada
+      await n.click('#mq-tira [data-mq-esf]'); await n.waitForTimeout(300);
+      await n.mouse.click(caja.x + 12, caja.y + 12); await n.waitForTimeout(600);
+      exige(/no en el fondo/.test(await n.textContent("#toast").catch(() => "")), "un clic en el fondo no avisa");
+      // Vista de inicio: se guarda después de mover el modelo
+      exige(await n.$eval('#mq-panel [data-mq-ed="vista"]', (b) => b.disabled), "«Guardar esta vista» se puede usar sin haber movido el modelo");
+      await n.mouse.move(caja.x + caja.width * 0.3, caja.y + caja.height * 0.4); await n.mouse.down();
+      for (let k = 1; k <= 8; k++) await n.mouse.move(caja.x + caja.width * 0.3 + k * 18, caja.y + caja.height * 0.4 + k * 4);
+      await n.mouse.up(); await n.waitForTimeout(500);
+      await n.click('#mq-panel [data-mq-ed="vista"]'); await n.waitForTimeout(300);
+      await n.click('#mq-panel [data-mq-ed="inicio"]'); await n.waitForTimeout(1800);
+      d = await leer((x) => x.proyecto.maqueta && x.proyecto.maqueta.inicio && x.proyecto.maqueta.vista && Object.keys(x.proyecto.maqueta.pins || {}).length === 2); M = d.proyecto.maqueta;
+      const esc = d.escenas.map((e) => e.id);
+      exige(esc.every((e) => Array.isArray(M.pins[e]) && M.pins[e].length === 3 && M.pins[e].every(isFinite)) && M.vista && M.vista.dist > 0 && M.inicio === true, "no se guardaron los puntos, la vista o «Empezar en la maqueta»: " + JSON.stringify(M).slice(0, 300));
+      // Los puntos quedan sobre el modelo (en sus coordenadas grandes de fotogrametría)
+      exige(esc.every((e) => Math.abs(M.pins[e][0] - 250000) < 60 && Math.abs(M.pins[e][2] - 2300000) < 60 && M.pins[e][1] >= 1799 && M.pins[e][1] <= 1807), "los puntos no quedaron sobre el modelo: " + JSON.stringify(M.pins));
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-editor.png") });
+      // Vista previa: empieza en la maqueta; un toque en el punto de «acceso» entra a esa esfera; el botón vuelve a la maqueta
+      const entrar = async (t, raiz, nombre) => {
+        await t.waitForSelector(raiz + " .mq-capa .mq-pin", { timeout: 20000 });
+        exige(await t.evaluate(() => { const c = document.getElementById("pv-carga"); return !c || c.hidden; }), nombre + ": la maqueta se abrió debajo de la pantalla de carga");
+        exige(/Entrar al recorrido/.test(await t.textContent(raiz + " .mq-cerrar")), nombre + ": al empezar en la maqueta no dice «Entrar al recorrido»");
+        exige((await t.$$(raiz + " .mq-capa .mq-pin")).length === 2, nombre + ": no salen los 2 puntos en la maqueta");
+        if (process.env.CAPTURAS) await t.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-" + nombre + ".png") });
+        // La maqueta gira sola (sus puntos se mueven): el toque se manda directo al punto
+        await t.$eval(raiz + ' .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.click()); await t.waitForTimeout(1900);
+        exige(!(await t.$(raiz + " .mq-capa")) && (await t.isVisible(raiz + " .mq-boton")), nombre + ": tocar el punto no entró a la esfera (o no quedó el botón «Maqueta»)");
+        await t.click(raiz + " .mq-boton"); await t.waitForSelector(raiz + " .mq-capa .mq-pin", { timeout: 15000 }); await t.waitForTimeout(400);
+        exige(/Cerrar/.test(await t.textContent(raiz + " .mq-cerrar")) && (await t.$eval(raiz + ' .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.classList.contains("elegido"))), nombre + ": la maqueta no marca la esfera donde estás");
+        await t.click(raiz + " .mq-cerrar"); await t.waitForTimeout(800);
+        exige(!(await t.$(raiz + " .mq-capa")), nombre + ": «Cerrar» no regresa a la esfera");
+      };
+      await n.click('button:has-text("Vista previa")'); await n.waitForTimeout(1500);
+      await entrar(n, "#pv-ui", "previa");
+      await n.keyboard.press("Escape"); await n.waitForTimeout(500);
+      exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      // Publicado, en celular: pide la copia ligera, no la grande
+      exige((await n.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), id)) === 200, "no se pudo publicar");
+      const ctx = await navegador.newContext(Object.assign({}, devices["iPhone 13"])), t = await ctx.newPage(); t.errs = []; t.on("pageerror", (e) => t.errs.push(e.message));
+      const pedidos = []; t.on("request", (r) => { if (/\.glb(\?|$)/.test(r.url())) pedidos.push(r.url()); });
+      await t.goto(TOURS + "/" + id + "/"); await t.waitForTimeout(2500);
+      await entrar(t, "#pv-ui", "celular");
+      exige(pedidos.length && pedidos.every((u) => /-m\.glb/.test(u)), "en el celular no pidió la copia ligera: " + pedidos.join(" "));
+      for (const lib of ["lib/maqueta.js", "lib/draco/draco_wasm_wrapper.js", "lib/draco/draco_decoder.wasm"]) exige((await t.evaluate((u) => fetch(u).then((r) => r.status), "/" + lib)) === 200, "el servidor de tours no entrega " + lib);
+      exige(!t.errs.length, "errores en el tour: " + t.errs.join(" | ").slice(0, 200));
+      await ctx.close();
+      // El .zip para otro hosting lleva el visor de la maqueta
+      const dz = await n.evaluate((id) => fetch("api/tours/" + id + "/descargar").then((r) => r.json()), id);
+      exige(["lib/maqueta.js", "lib/draco/draco_decoder.wasm"].every((l) => (dz.librerias || []).includes(l)), "el .zip no lleva el visor de la maqueta: " + JSON.stringify(dz.librerias));
+      // Quitar la maqueta borra su archivo y el botón ya no sale
+      await n.click('#nav button:has-text("Media")'); await n.waitForTimeout(300); await n.click('#subtabs button:has-text("Maqueta")'); await n.waitForTimeout(1500);
+      await n.click('#mq-panel [data-mq-ed="quitar"]'); await n.waitForTimeout(200); await n.click('#mq-panel [data-mq-ed="quitar"]'); await n.waitForTimeout(1800);
+      d = await leer((x) => !x.proyecto.maqueta);
+      exige(!d.proyecto.maqueta, "«Quitar» no quitó la maqueta");
+      exige((await n.evaluate((r) => fetch(r).then((x) => x.status), "t/" + id + "/" + M.archivo)) === 404, "al quitar la maqueta su archivo se quedó guardado");
+      await n.context().close();
+      // Es del Laboratorio («Solo yo» al nacer)
+      const u = await pagina("maqueta-" + Date.now() + "@prueba.mx"); await nuevoTour(u, "Sin maqueta");
+      await u.click('#nav button:has-text("Media")'); await u.waitForTimeout(500);
+      exige(!(await u.isVisible('#subtabs button:has-text("Maqueta")')), "una cuenta normal ya ve «Maqueta» (debe nacer en el Laboratorio)");
+      await u.context().close();
     });
     // Reporte de José Sánchez (30 nov 2026, cuenta de prueba, laptop de 1366×615): «no puedo cargar ni voz ni música». Mozari sí
     // rechazaba su archivo con su aviso, pero el aviso salía hasta abajo de la ventana (después de la lista de voces) y no lo veía;
