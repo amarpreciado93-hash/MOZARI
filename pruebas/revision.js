@@ -7551,16 +7551,20 @@ async function capasPesadas(p) {
       const id = await idTour(n), leer0 = () => n.evaluate((id) => fetch("api/tours/" + id).then((r) => r.json()), id);
       // El estudio guarda unos segundos después del cambio: se espera a que llegue al servidor
       const leer = async (listo) => { let d; for (let i = 0; i < 20; i++) { d = await leer0(); if (!listo || listo(d)) return d; await n.waitForTimeout(500); } return d; };
-      await n.click('#nav button:has-text("Media")'); await n.waitForTimeout(400);
-      exige(await n.isVisible('#subtabs button:has-text("Maqueta")'), "no sale «Maqueta» en Media");
-      await n.click('#subtabs button:has-text("Maqueta")'); await n.waitForTimeout(800);
+      // Pedido de Amar (1 dic): «crea un botón para eso porque no se entiende». En Panoramas → Lista, junto a «Subir esferas»,
+      // «Subir maqueta 3D» lleva a Media → Maqueta y abre el selector del archivo en el mismo clic
+      exige(await n.isVisible('#pano-lista [data-mq-abrir="subir"]') && /Subir maqueta 3D/.test(await n.textContent('#pano-lista [data-mq-abrir="subir"]')), "no sale «Subir maqueta 3D» en Panoramas → Lista");
+      const [selector] = await Promise.all([n.waitForEvent("filechooser", { timeout: 6000 }), n.click('#pano-lista [data-mq-abrir="subir"]')]);
+      await n.waitForTimeout(800);
+      exige(await n.isVisible('#subtabs button[aria-selected="true"]:has-text("Maqueta")') && await n.isVisible("#v-maqueta"), "«Subir maqueta 3D» no lleva a Media → Maqueta");
+      exige(selector && !selector.isMultiple(), "«Subir maqueta 3D» no abre el selector del archivo");
       await n.waitForSelector(".guia-tarjeta", { timeout: 6000 }).catch(() => {});
       exige(/maquetas digitales/i.test(await n.textContent(".guia-tarjeta").catch(() => "")), "la primera vez no sale el mini tutorial de la maqueta");
       exige(await n.$(".guia-tarjeta .guia-anim"), "el tutorial de la maqueta no trae su animación");
       if (process.env.CAPTURAS) { await n.waitForTimeout(3600); await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-tutorial.png") }); }
       await pasarGuias(n);
-      // Un archivo que no es .glb se rechaza con su aviso
-      await n.setInputFiles("#mq-archivo", { name: "modelo.obj", mimeType: "text/plain", buffer: Buffer.from("v 0 0 0") }); await n.waitForTimeout(800);
+      // Un archivo que no es .glb se rechaza con su aviso (elegido en el selector que abrió el botón)
+      await selector.setFiles({ name: "modelo.obj", mimeType: "text/plain", buffer: Buffer.from("v 0 0 0") }); await n.waitForTimeout(800);
       exige(/\.glb/.test(await n.textContent("#toast").catch(() => "")), "un archivo que no es .glb no avisa: " + (await n.textContent("#toast").catch(() => "")));
       // El .glb: se prepara (copia para celular), se sube y queda girando
       await n.setInputFiles("#mq-archivo", { name: "fraccionamiento.glb", mimeType: "model/gltf-binary", buffer: glb });
@@ -7595,6 +7599,12 @@ async function capasPesadas(p) {
       // Los puntos quedan sobre el modelo (en sus coordenadas grandes de fotogrametría)
       exige(esc.every((e) => Math.abs(M.pins[e][0] - 250000) < 60 && Math.abs(M.pins[e][2] - 2300000) < 60 && M.pins[e][1] >= 1799 && M.pins[e][1] <= 1807), "los puntos no quedaron sobre el modelo: " + JSON.stringify(M.pins));
       if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-editor.png") });
+      // De regreso en Panoramas, la tarjeta dice cuántas esferas van y abre la Maqueta
+      await n.click('#nav button:has-text("Panoramas")'); await n.waitForTimeout(300); await n.click('#subtabs button:has-text("Lista")'); await n.waitForTimeout(600);
+      exige(/Maqueta 3D/.test(await n.textContent('#pano-lista [data-mq-abrir="abrir"]').catch(() => "")) && /2 de 2 esferas/.test(await n.textContent('#pano-lista [data-mq-abrir="abrir"]')), "en Panoramas la tarjeta no dice que la maqueta ya tiene sus 2 esferas");
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-boton.png") });
+      await n.click('#pano-lista [data-mq-abrir="abrir"]'); await n.waitForTimeout(1500);
+      exige(await n.isVisible('#subtabs button[aria-selected="true"]:has-text("Maqueta")') && (await n.$$("#mq-lienzo .mq-pin")).length === 2, "la tarjeta «Maqueta 3D» no abre la maqueta");
       // Vista previa: empieza en la maqueta; un toque en el punto de «acceso» entra a esa esfera; el botón vuelve a la maqueta
       const entrar = async (t, raiz, nombre) => {
         await t.waitForSelector(raiz + " .mq-capa .mq-pin", { timeout: 20000 });

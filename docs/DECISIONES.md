@@ -1161,3 +1161,13 @@
   la carga y el del ícono de la pestaña); con la máquina de pruebas cargada el segundo seguía abierto cuando la prueba
   pasaba a Publicar, y leía ese en lugar del de estadísticas. No es falla de Mozari: la prueba ahora cierra todos los de
   Interfaz antes de seguir y, corrida sola, pasa. (Esa misma prueba ya había fallado igual una vez en la tarde.)
+
+## 1 dic 2026 · Maquetas digitales: botón «Subir maqueta 3D» en Panoramas
+
+- Pedido de Amar (1 dic, ya con la maqueta en su Laboratorio): «¿cómo se sube el modelo .glb? No entiendo… crea un botón
+  para eso porque no se entiende». Media → Maqueta no se encontraba.
+- En Panoramas → Lista, junto a «Subir esferas», sale la tarjeta «Subir maqueta 3D» («El modelo 3D de tu proyecto en .glb
+  (el que exportas de Metashape)…»). Un clic lleva a Media → Maqueta y abre el selector del archivo en el mismo clic. Con
+  el modelo ya puesto la tarjeta dice «Maqueta 3D · N de M esferas puestas en «nombre»» y abre la Maqueta.
+- Solo para quien tiene la maqueta en su Laboratorio. La tarjeta es del estudio (no va en la página del .zip).
+- Revisión completa: 148 de 148 pruebas pasaron.

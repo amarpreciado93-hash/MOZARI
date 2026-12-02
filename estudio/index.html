@@ -784,6 +784,8 @@
   .mq-ed-barra { height: 4px; border-radius: 4px; background: var(--mz-linea-neutra); overflow: hidden; }
   .mq-ed-barra i { display: block; height: 100%; background: var(--mz-lima); transition: width 0.25s ease; }
   .mq-ed .nota.aviso { color: #E8B339; }
+  .hueco.maqueta { cursor: pointer; background: none; font: inherit; transition: border-color 0.15s, background 0.15s; }
+  .hueco.maqueta:hover, .hueco.maqueta:focus-visible { border-color: var(--mz-lima); background: var(--mz-lima-suave); outline: none; }
   /* solo-estudio:fin */
   .pl-der .pl-esfera { position: relative; flex: 1; min-height: 0; }
   .pl-der .pl-esfera .stage { position: absolute; inset: 0; }
@@ -9396,6 +9398,7 @@
     }).join("") +
       (MODO === "nube"
         ? '<label class="hueco subir" id="subir-zona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><b>Subir esferas</b><span class="nota">Arrastra aquí tus JPG 360 (2:1) o haz clic. Mozari las prepara para la web en tu computadora.</span><input type="file" id="subir-archivo" accept="image/jpeg,image/png,image/webp" multiple hidden></label>' +
+          (typeof tarjetaMaqueta === "function" ? tarjetaMaqueta() : "") +
           // Fotos de ejemplo (Laboratorio «ejemplo»): quien no trae sus fotos 360 a la mano prueba con 2 de muestra
           (!est.escenas.length ? tarjetaTutorial("ver-tutorial-pano") : "") +
           (enLab("ejemplo") && !est.escenas.length ? '<button class="hueco ejemplo" id="subir-ejemplo" type="button"><span class="ej-fotos"><img src="ejemplos/vista-aerea-chica.jpg" alt=""><img src="ejemplos/entrada-chica.jpg" alt=""></span><b>Probar con fotos de ejemplo</b><span class="nota">¿No traes tus fotos 360 a la mano? Carga 2 de muestra y practica: conéctalas, ponles texto y publica.</span></button>' : "")
@@ -18535,6 +18538,21 @@ void main(){
     if (enMaqueta()) abrirMaquetaEd();
   }
   $("mq-archivo").addEventListener("change", (ev) => { const f = ev.target.files[0]; ev.target.value = ""; subirMaqueta(f); });
+  // Pedido de Amar (1 dic 2026): «crea un botón para eso porque no se entiende». Media → Maqueta no se encontraba: en
+  // Panoramas → Lista, junto a «Subir esferas», una tarjeta sube el modelo (lleva a Maqueta y abre el selector de archivo).
+  // Con el modelo ya puesto dice cuántas esferas van y abre la Maqueta.
+  function tarjetaMaqueta() {
+    if (MODO !== "nube" || !enLab("maquetas")) return "";
+    const M = maquetaDe(), n = M ? est.escenas.filter((e) => M.pins && M.pins[e.id]).length : 0;
+    return '<button class="hueco maqueta" type="button" data-mq-abrir="' + (M ? "abrir" : "subir") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.8 20 7.2v9.6l-8 4.4-8-4.4V7.2z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6v9.6"/></svg>' +
+      (M ? "<b>Maqueta 3D</b><span class=\"nota\">" + n + " de " + est.escenas.length + " esferas puestas en «" + esc(M.nombre || "tu modelo") + "». Ábrela para acomodarlas.</span>"
+        : "<b>Subir maqueta 3D</b><span class=\"nota\">El modelo 3D de tu proyecto en .glb (el que exportas de Metashape). Tu cliente lo gira y entra a cada esfera desde él.</span>") + "</button>";
+  }
+  $("pano-lista").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-mq-abrir]"); if (!b) return;
+    ir("media", "maqueta");
+    if (b.dataset.mqAbrir === "subir" && !MQE.sube) $("mq-archivo").click(); // en el mismo clic: el navegador deja abrir el selector
+  });
   $("mq-tira").addEventListener("click", (ev) => { const b = ev.target.closest("[data-mq-esf]"); if (!b) return; MQE.esf = MQE.esf === b.dataset.mqEsf ? null : b.dataset.mqEsf; pintarMaquetaEd(); });
   $("mq-panel").addEventListener("change", (ev) => { const M = maquetaDe(); if (M && ev.target.dataset.mqEd === "inicio") { M.inicio = ev.target.checked; guardar(); } });
   $("mq-panel").addEventListener("click", (ev) => {
