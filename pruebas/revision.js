@@ -7650,6 +7650,125 @@ async function capasPesadas(p) {
       exige(!(await u.isVisible('#subtabs button:has-text("Maqueta")')), "una cuenta normal ya ve «Maqueta» (debe nacer en el Laboratorio)");
       await u.context().close();
     });
+    // Pedido de Amar (2 dic 2026), como en 3DVista: «ubicar 3 puntos de tu esfera y 3 puntos del modelo… se genera un hotspot
+    // conectado con referencia de dirección… cuando piques ese hotspot sientas la inmersión, que te vas del 3D a la realidad»
+    await paso("Maquetas: conectar una esfera con 3 puntos (como en 3DVista) calcula desde dónde se tomó; en el tour se entra volando a ella", async () => {
+      const n = await pagina(DUENO); await nuevoTour(n, "Maqueta con 3 puntos"); await otraEsfera(n, "jardin", "#9bc", "#875");
+      const id = await idTour(n), leer0 = () => n.evaluate((id) => fetch("api/tours/" + id).then((r) => r.json()), id);
+      const leer = async (listo) => { let d; for (let i = 0; i < 20; i++) { d = await leer0(); if (!listo || listo(d)) return d; await n.waitForTimeout(500); } return d; };
+      const irMaqueta = async () => { await n.click('#nav button:has-text("Media")'); await n.waitForTimeout(300); await n.click('#subtabs button:has-text("Maqueta")'); await n.waitForTimeout(1300); await pasarGuias(n); };
+      const listoModelo = () => n.waitForFunction(() => { const c = document.getElementById("mq-ed-carga"); return document.querySelector("#mq-lienzo canvas.mq-lienzo") && (!c || c.hidden); }, null, { timeout: 15000 });
+      const cuenta = () => n.textContent("#mq-al-cuenta").catch(() => "");
+      await irMaqueta();
+      await n.setInputFiles("#mq-archivo", { name: "terreno.glb", mimeType: "model/gltf-binary", buffer: glbPrueba() });
+      for (let i = 0; i < 60; i++) { await n.waitForTimeout(500); if (/Esferas en la maqueta/.test(await n.textContent("#mq-panel"))) break; }
+      await listoModelo(); await pasarGuias(n);
+      let d = await leer((x) => x.proyecto.maqueta && x.proyecto.maqueta.archivo), M = d.proyecto.maqueta;
+      const esc = d.escenas.map((e) => e.id);
+      // 1) Las cuentas. Con 3 puntos exactos sale la misma posición y el mismo giro (30 casos al azar); y con el visor de verdad y el
+      // modelo de prueba (coordenadas grandes de fotogrametría), también con el modelo enderezado 90°, la posición vuelve en las del archivo
+      const mate = await n.evaluate(async (url) => {
+        const V = window.VisorMaqueta; let s = 11; const R = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        const angulos = (C, th, P, rot) => P.map((p) => { let v = [p[0] - C[0], p[1] - C[1], p[2] - C[2]]; if (rot) v = rot(v); const L = Math.hypot(v[0], v[1], v[2]), w = V.rotY(v.map((x) => x / L), -th); return [Math.atan2(w[0], -w[2]), -Math.asin(w[1])]; });
+        let malos = 0, peor = 0;
+        for (let k = 0; k < 30; k++) {
+          const C = [R() * 400 - 200, 20 + R() * 150, R() * 400 - 200], th = R() * 6.2 - 3.1, e = 20 + R() * 150;
+          const P = [0, 1, 2].map(() => [C[0] + (R() - 0.5) * 4 * e, R() * 0.3 * e, C[2] + (R() - 0.5) * 4 * e]);
+          const r = V.resolver3(angulos(C, th, P), P);
+          const dC = r ? Math.hypot(r.C[0] - C[0], r.C[1] - C[1], r.C[2] - C[2]) / C[1] : 1, dth = r ? Math.abs(Math.atan2(Math.sin(r.th - th), Math.cos(r.th - th))) : 1;
+          if (!(dC < 1e-3 && dth < 1e-3 && r.error < 0.01)) malos++; peor = Math.max(peor, dC);
+        }
+        const caja = document.createElement("div"); caja.style.cssText = "position:fixed;left:0;top:0;width:400px;height:300px;opacity:0;pointer-events:none"; document.body.appendChild(caja);
+        const res = [], C = [250010, 1830, 2300015], P = [[249980, 1802, 2299970], [250040, 1805, 2299990], [250005, 1803, 2300045]];
+        for (const giro of [0, 90]) {
+          const v = V.crear(caja, { url, giro }); await v.listo;
+          const r = v.resolver(angulos(C, 0.8, P, giro ? (w) => [w[0], -w[2], w[1]] : null), P); // girado 90° sobre x: (x, y, z) → (x, −z, y)
+          res.push({ giro, pos: r && r.pos, th: r && r.th, error: r && r.error }); v.destruir();
+        }
+        caja.remove();
+        return { malos, peor, res };
+      }, "t/" + id + "/" + M.archivo);
+      exige(mate.malos === 0, "el cálculo de los 3 puntos falló en " + mate.malos + " de 30 casos (peor: " + mate.peor + ")");
+      exige(mate.res.every((x) => x.pos && Math.hypot(x.pos[0] - 250010, x.pos[1] - 1830, x.pos[2] - 2300015) < 0.05 && Math.abs(x.th - 0.8) < 1e-3 && x.error < 0.01), "con el modelo de verdad no salió dónde se tomó la esfera: " + JSON.stringify(mate.res));
+      // 2) En el estudio: con una esfera elegida, «Conectar con 3 puntos» la abre a la derecha del modelo, con su mini tutorial
+      await n.click('#mq-tira [data-mq-esf="' + esc[1] + '"]'); await n.waitForTimeout(400);
+      exige(await n.isVisible('#mq-tira [data-mq-esf="' + esc[1] + '"][aria-pressed="true"]') && /Conectar con 3 puntos/.test(await n.textContent('#mq-panel [data-mq-ed="alinear"]').catch(() => "")), "con una esfera elegida no sale «Conectar con 3 puntos»");
+      await n.click('#mq-panel [data-mq-ed="alinear"]');
+      await n.waitForSelector("#mq-esf:not([hidden]) #mq-stage canvas", { timeout: 10000 });
+      await n.waitForSelector(".guia-tarjeta", { timeout: 6000 }).catch(() => {});
+      exige(/conectar con 3 puntos/i.test(await n.textContent(".guia-tarjeta").catch(() => "")) && await n.$(".guia-tarjeta .guia-anim"), "la primera vez no sale el mini tutorial de los 3 puntos (con su animación)");
+      if (process.env.CAPTURAS) { await n.waitForTimeout(5200); await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-tutorial.png") }); }
+      await pasarGuias(n);
+      exige(/Esfera: 0 de 3 · Modelo: 0 de 3/.test(await cuenta()), "al entrar no dice cuántos puntos van: " + (await cuenta()));
+      const ce = await n.locator("#mq-stage").boundingBox(), cm = await n.locator("#mq-lienzo").boundingBox();
+      exige(ce && cm && ce.width > 150 && cm.width > 150 && ce.x > cm.x + cm.width / 2, "la esfera no sale a la derecha del modelo: " + JSON.stringify([ce, cm]));
+      // Clic en la esfera pone un punto; arrastrar solo la gira
+      await n.mouse.click(ce.x + ce.width * 0.3, ce.y + ce.height * 0.45); await n.waitForTimeout(400);
+      await n.mouse.move(ce.x + ce.width * 0.5, ce.y + ce.height * 0.5); await n.mouse.down();
+      for (let k = 1; k <= 6; k++) { await n.mouse.move(ce.x + ce.width * 0.5 + k * 10, ce.y + ce.height * 0.5); await n.waitForTimeout(30); }
+      await n.mouse.up(); await n.waitForTimeout(500);
+      exige(/Esfera: 1 de 3/.test(await cuenta()), "el clic en la esfera no puso el punto, o arrastrar puso otro: " + (await cuenta()));
+      await n.mouse.click(ce.x + ce.width * 0.7, ce.y + ce.height * 0.5); await n.waitForTimeout(400);
+      await n.mouse.click(ce.x + ce.width * 0.5, ce.y + ce.height * 0.75); await n.waitForTimeout(500);
+      exige(/Esfera: 3 de 3 · Modelo: 0 de 3/.test(await cuenta()) && (await n.$$("#mq-esf-marcas .mq-em")).length === 3, "no quedaron los 3 puntos en la esfera: " + (await cuenta()));
+      for (const [fx, fy] of [[0.5, 0.5], [0.62, 0.56], [0.4, 0.42]]) { await n.mouse.click(cm.x + cm.width * fx, cm.y + cm.height * fy); await n.waitForTimeout(600); }
+      exige(/Modelo: 3 de 3/.test(await cuenta()) && (await n.$$("#mq-lienzo .mq-marca")).length === 3 && await n.isVisible("#mq-al-res"), "no quedaron los 3 puntos en el modelo, o no dice si empatan: " + (await cuenta()) + " · marcas " + (await n.$$("#mq-lienzo .mq-marca")).length);
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-editor.png") });
+      d = await leer((x) => x.proyecto.maqueta.alin && x.proyecto.maqueta.alin[esc[1]]); M = d.proyecto.maqueta;
+      const a1 = M.alin && M.alin[esc[1]];
+      exige(a1 && a1.esfera.length === 3 && a1.esfera.every((q) => q.length === 2 && q.every(isFinite)) && a1.modelo.length === 3 && a1.modelo.every((q) => q.length === 3 && q.every(isFinite)) && isFinite(a1.error), "no se guardaron los 3 y 3 puntos: " + JSON.stringify(a1).slice(0, 300));
+      exige(a1.modelo.every((q) => Math.abs(q[0] - 250000) < 60 && Math.abs(q[2] - 2300000) < 60 && q[1] >= 1799 && q[1] <= 1807), "los puntos no quedaron sobre el modelo: " + JSON.stringify(a1.modelo));
+      // «Borrar puntos» empieza de nuevo (y quita la conexión); «Terminar» cierra la esfera
+      await n.click('#mq-panel [data-mq-ed="borrar-puntos"]'); await n.waitForTimeout(400);
+      exige(/Esfera: 0 de 3 · Modelo: 0 de 3/.test(await cuenta()) && !(await n.$$("#mq-esf-marcas .mq-em")).length && !(await n.$$("#mq-lienzo .mq-marca")).length, "«Borrar puntos» no los borró");
+      await n.click('#mq-panel [data-mq-ed="terminar"]'); await n.waitForTimeout(500);
+      exige(!(await n.isVisible("#mq-esf")) && /Esferas en la maqueta/.test(await n.textContent("#mq-panel")), "«Terminar» no cierra la esfera");
+      d = await leer((x) => !(x.proyecto.maqueta.alin || {})[esc[1]]);
+      exige(!(d.proyecto.maqueta.alin || {})[esc[1]], "«Borrar puntos» dejó la conexión guardada");
+      exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      // 3) Puntos que sí empatan, como los marca alguien con cuidado: dos de la esfera ya puestos y el tercero con un clic en el centro
+      // de la esfera (lo que se ve al abrirla). Su punto queda donde se tomó la esfera.
+      const vis = (d.escenas.find((e) => e.id === esc[1]) || {}).vista || {}, vy = +vis.yaw || 0, vp = +vis.pitch || 0;
+      const C1 = [250008, 1826, 2300012], th1 = 0.6, rotY = (v, t) => [v[0] * Math.cos(t) + v[2] * Math.sin(t), v[1], -v[0] * Math.sin(t) + v[2] * Math.cos(t)];
+      const centro = rotY([Math.sin(vy) * Math.cos(vp), -Math.sin(vp), -Math.cos(vy) * Math.cos(vp)], th1);
+      const P1 = [[249985, 1803, 2299975], [250035, 1804, 2299995], C1.map((c, k) => c + centro[k] * 40)];
+      const E1 = P1.slice(0, 2).map((p) => { const v = [p[0] - C1[0], p[1] - C1[1], p[2] - C1[2]], L = Math.hypot(v[0], v[1], v[2]), w = rotY(v.map((x) => x / L), -th1); return [Math.atan2(w[0], -w[2]), -Math.asin(w[1])]; });
+      d.proyecto.maqueta.alin = { [esc[1]]: { esfera: E1, modelo: P1, error: 0 } };
+      await n.goto(ESTUDIO + "/api/tours/" + id); // fuera del estudio, para que no lo vuelva a guardar encima
+      exige((await n.evaluate(([u, d]) => fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), ["/api/tours/" + id, d])) === 200, "no se pudo preparar el tour de prueba");
+      await n.goto(ESTUDIO + "/#t=" + id); await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n); await cerrarGuia(n);
+      await irMaqueta(); await listoModelo();
+      await n.click('#mq-tira [data-mq-esf="' + esc[1] + '"]'); await n.waitForTimeout(400);
+      await n.click('#mq-panel [data-mq-ed="alinear"]'); await n.waitForSelector("#mq-esf:not([hidden]) #mq-stage canvas", { timeout: 10000 }); await n.waitForTimeout(800); await pasarGuias(n);
+      exige(/Esfera: 2 de 3 · Modelo: 3 de 3/.test(await cuenta()), "al volver no cargó los puntos que ya tenía: " + (await cuenta()));
+      const c2 = await n.locator("#mq-stage").boundingBox();
+      await n.mouse.click(c2.x + c2.width / 2, c2.y + c2.height / 2); await n.waitForTimeout(600);
+      exige(/Listo: quedó conectada/.test(await n.textContent("#mq-al-res").catch(() => "")) && await n.isVisible('#mq-panel [data-mq-ed="probar-entrada"]'), "con puntos que empatan no dice que quedó conectada: " + (await n.textContent("#mq-panel")).slice(0, 300));
+      d = await leer((x) => ((x.proyecto.maqueta.alin || {})[esc[1]] || {}).esfera && x.proyecto.maqueta.alin[esc[1]].esfera.length === 3 && x.proyecto.maqueta.alin[esc[1]].esfera.every(Boolean)); M = d.proyecto.maqueta;
+      const pin1 = M.pins[esc[1]];
+      exige(pin1 && Math.hypot(pin1[0] - C1[0], pin1[1] - C1[1], pin1[2] - C1[2]) < 1 && M.alin[esc[1]].error < 1, "su punto no quedó donde se tomó la esfera: " + JSON.stringify([pin1, C1, M.alin[esc[1]].error]));
+      await n.click('#mq-panel [data-mq-ed="probar-entrada"]'); await n.waitForTimeout(2200);
+      if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-probar.png") });
+      await n.click('#mq-panel [data-mq-ed="terminar"]'); await n.waitForTimeout(400);
+      exige(/conectada con 3 puntos/.test(await n.textContent("#mq-panel")) && /Ajustar sus 3 puntos/.test(await n.textContent('#mq-panel [data-mq-ed="alinear"]').catch(() => "")), "la esfera no dice que está conectada con 3 puntos");
+      exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      // 4) En el tour: tocar el punto de la esfera conectada no corta, vuela hasta adentro de ella (tarda más) y entra; al abrir la
+      // maqueta desde ahí, empieza dentro de la esfera y sale volando
+      exige((await n.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), id)) === 200, "no se pudo publicar");
+      const ctx = await navegador.newContext({ viewport: { width: 1280, height: 760 } }), t = await ctx.newPage(); t.errs = []; t.on("pageerror", (e) => t.errs.push(e.message));
+      await t.goto(TOURS + "/" + id + "/"); await t.waitForTimeout(3000);
+      await t.click("#pv-ui .mq-boton"); await t.waitForSelector('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', { timeout: 20000 }); await t.waitForTimeout(500);
+      await t.$eval('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.click()); await t.waitForTimeout(1100);
+      exige(await t.evaluate(() => { const c = document.querySelector("#pv-ui .mq-capa"); return !!c && !c.classList.contains("sale"); }), "tocar la esfera conectada no voló: cortó directo a la esfera");
+      if (process.env.CAPTURAS) await t.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-vuelo.png") });
+      await t.waitForTimeout(1400);
+      exige(!(await t.$("#pv-ui .mq-capa")) && await t.isVisible("#pv-ui .mq-boton"), "después del vuelo no entró a la esfera");
+      await t.click("#pv-ui .mq-boton"); await t.waitForSelector("#pv-ui .mq-capa .mq-pin", { timeout: 15000 }); await t.waitForTimeout(1900);
+      exige(await t.$eval('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.classList.contains("elegido")), "la maqueta no marca la esfera conectada donde estás");
+      await t.click("#pv-ui .mq-cerrar"); await t.waitForTimeout(800);
+      exige(!t.errs.length, "errores en el tour: " + t.errs.join(" | ").slice(0, 200));
+      await ctx.close(); await n.context().close();
+    });
     // Reporte de José Sánchez (30 nov 2026, cuenta de prueba, laptop de 1366×615): «no puedo cargar ni voz ni música». Mozari sí
     // rechazaba su archivo con su aviso, pero el aviso salía hasta abajo de la ventana (después de la lista de voces) y no lo veía;
     // ahí mismo quedaban «Subir mi audio» y la nota de que las voces vienen con licencia.

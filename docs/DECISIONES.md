@@ -1171,3 +1171,32 @@
   el modelo ya puesto la tarjeta dice «Maqueta 3D · N de M esferas puestas en «nombre»» y abre la Maqueta.
 - Solo para quien tiene la maqueta en su Laboratorio. La tarjeta es del estudio (no va en la página del .zip).
 - Revisión completa: 148 de 148 pruebas pasaron.
+
+## 2 dic 2026 · Maquetas: conectar una esfera con 3 puntos (como en 3DVista) y entrar volando a ella
+
+- Pedido de Amar (1 dic, noche): «necesitas ubicar 3 puntos de tu esfera y 3 puntos del modelo… se genera un hotspot y ese
+  hotspot ya está conectado con referencia de dirección… cuando piques ese hotspot sientas la inmersión, que te vas de la
+  realidad al 3D». Quiere también conservar lo de «Maqueta» arriba.
+- En el estudio (Media → Maqueta): se elige la esfera en la tira y «Conectar con 3 puntos». La esfera se abre a la derecha
+  del modelo. Se da clic en algo de la esfera (una esquina, un poste) y luego en lo mismo en el modelo, 3 veces; los puntos
+  salen numerados y de color (verde, azul, naranja) en los dos lados. Arrastrar en la esfera la gira (no pone punto).
+  Con los 3 y 3, Mozari calcula desde dónde se tomó la esfera y hacia dónde mira: su punto en la maqueta pasa a ese lugar y
+  dice si empatan («Listo: quedó conectada (empatan a 0.8°)», o «no empatan bien» si pasa de 4°). «Probar la entrada» hace
+  el vuelo en el modelo. «Borrar puntos» empieza de nuevo (quita la conexión; su punto se queda donde estaba). Mini
+  tutorial la primera vez (clave «nuevo-maqueta-3p»), y «¿Cómo se usa?» lo repite.
+- En el tour: tocar el punto de una esfera conectada ya no corta: la cámara vuela 1.7 s hasta donde se tomó la esfera,
+  mirando hacia su vista de inicio y con su mismo zoom, y a mitad de la llegada entra a la esfera. Al abrir la maqueta
+  desde una esfera conectada, empieza dentro de ella y sale volando a la vista de inicio. Las esferas sin conectar siguen
+  igual (un clic).
+- Cómo se calcula: se supone la esfera nivelada (como salen las de dron y las de tripié), así que las incógnitas son 4: el
+  lugar (x, y, z) y el giro. Se ajusta por mínimos cuadrados (Levenberg-Marquardt) desde varios arranques y se queda el
+  mejor. Con puntos exactos sale el lugar exacto (300 de 300 casos al azar). Con clics imprecisos (medio grado) el lugar
+  puede moverse más si los 3 puntos están juntos: por eso el paso 3 dice «separados entre sí».
+- Datos: `proyecto.maqueta.alin = { esfera: { esfera: [[yaw, pitch] ×3], modelo: [[x, y, z del archivo] ×3], error } }`.
+  Se guardan los puntos, no el resultado: el lugar se vuelve a calcular al abrir (si se endereza el modelo con «Girar 90°»
+  sigue sirviendo). También se guarda el lugar en `pins` para que la maqueta funcione igual en el estudio.
+- La librería (`estudio/lib/maqueta.js`) suma `resolver3`, `dirEsfera`, `rotY` y, en el visor, `resolver`, `volarDentro`,
+  `ponerDentro`, `marcas`. Arreglo de paso: poner los puntos borraba las marcas numeradas (ahora cada uno quita solo lo suyo).
+- Sigue pendiente de las maquetas: vistas con nombre y secuencia de vuelo, títulos sobre el modelo, color de fondo o cielo,
+  modelos de más de 95 MB. No se probó con un modelo real de Metashape: falta que Amar lo pruebe con el suyo.
+- Revisión completa: 149 de 149 pruebas pasaron (con la prueba nueva de los 3 puntos).

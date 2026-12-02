@@ -784,6 +784,15 @@
   .mq-ed-barra { height: 4px; border-radius: 4px; background: var(--mz-linea-neutra); overflow: hidden; }
   .mq-ed-barra i { display: block; height: 100%; background: var(--mz-lima); transition: width 0.25s ease; }
   .mq-ed .nota.aviso { color: #E8B339; }
+  .mq-ed.alinear { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }
+  .mq-esf { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; border-left: 1px solid var(--mz-linea-neutra); background: var(--mz-superficie); }
+  .mq-esf[hidden] { display: none; }
+  .mq-esf header { padding: 12px 14px; border-bottom: 1px solid var(--mz-linea-neutra); display: grid; gap: 4px; }
+  .mq-esf-vista { position: relative; min-height: 0; overflow: hidden; }
+  .mq-esf-vista .stage { position: absolute; inset: 0; cursor: crosshair; }
+  .mq-esf-marcas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .mq-em { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--c, #D5FF40); color: #0B0B0B; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); display: grid; place-items: center; font: 700 13px/1 var(--mz-texto-ui); }
+  .mq-ed .nota.bien { color: var(--mz-lima); }
   .hueco.maqueta { cursor: pointer; background: none; font: inherit; transition: border-color 0.15s, background 0.15s; }
   .hueco.maqueta:hover, .hueco.maqueta:focus-visible { border-color: var(--mz-lima); background: var(--mz-lima-suave); outline: none; }
   /* solo-estudio:fin */
@@ -2755,6 +2764,10 @@
         <input type="file" id="mq-archivo" accept=".glb,model/gltf-binary" hidden>
       </aside>
       <div class="pl-centro"><div class="mq-ed-lienzo" id="mq-lienzo"></div><div class="pl-tira" id="mq-tira"></div></div>
+      <aside class="mq-esf" id="mq-esf" aria-label="Esfera para conectar con 3 puntos" hidden>
+        <header><h3 id="mq-esf-titulo">Esfera</h3><p class="nota">Da clic en algo que se vea aquí y luego en lo mismo en el modelo.</p></header>
+        <div class="mq-esf-vista"><div class="stage" id="mq-stage"></div><div class="mq-esf-marcas" id="mq-esf-marcas"></div></div>
+      </aside>
     </section>
     <!-- solo-estudio:fin -->
     <section data-vista="mejora/esferas" class="mj" id="mj" hidden></section>
@@ -16873,8 +16886,10 @@ void main(){
     // «Empezar en la maqueta»: se abre una vez, cuando ya se quitó la pantalla de carga del tour
     if (o._mqAuto === undefined) o._mqAuto = !!M.inicio && !o.sinPresentacion;
     pedirMaqueta().then(() => {
-      VisorMaqueta.enTour({ ui, m: M, movil: MOVIL, url: urlArchivo, titulo: P().nombre, escenas: est.escenas.map((e) => [e.id, e.nombre]), actual,
-        ir: (id) => { const mo = motorDe(); if (mo && escena(id)) mo.mostrar(id, 0); } });
+      VisorMaqueta.enTour({ ui, m: M, movil: MOVIL, url: urlArchivo, titulo: P().nombre, escenas: est.escenas.map((e) => [e.id, e.nombre, vistaDe(e.id)]), actual,
+        // Al entrar desde la maqueta la esfera abre mirando a lo mismo que la cámara del 3D (conectada con 3 puntos)
+        ir: (id, vista) => { const mo = motorDe(); if (mo && escena(id)) mo.mostrar(id, 0, vista); },
+        desde: () => { const mo = motorDe(), v = mo && mo.view && mo.view(); return v ? { id: actual(), yaw: v.yaw(), pitch: v.pitch(), fov: v.fov() } : null; } });
       const t0 = Date.now(), abrir = () => {
         if (!o._mqAuto || !ui._mq) return;
         const c = $("pv-carga"); if (c && !c.hidden && Date.now() - t0 < 15000) { setTimeout(abrir, 250); return; }
@@ -18443,10 +18458,11 @@ void main(){
   // su punto. En el tour, el botón «Maqueta» abre el modelo: el cliente lo gira, toca un punto y entra a esa esfera.
   // P().maqueta = { id, archivo, movil, nombre, peso, pesoMovil, stats, avisos, pins: { esfera: [x, y, z] }, vista, giro, inicio }
   // El visor y la preparación del archivo viven aparte (lib/maqueta.js → VisorMaqueta); aquí está su editor.
-  const MQE = { visor: null, esf: null, sube: null, movida: false };
+  const MQE = { visor: null, esf: null, sube: null, movida: false, al: null, motor: null };
+  const MQ_COLORES = ["#D5FF40", "#4FC3F7", "#FF8A65"];
   const maquetaDe = () => { const m = P().maqueta; return m && typeof m === "object" && m.archivo ? m : null; };
   const enMaqueta = () => nav.sec + "/" + nav.sub === "media/maqueta";
-  function cerrarMaquetaEd() { if (MQE.visor) { MQE.visor.destruir(); MQE.visor = null; } }
+  function cerrarMaquetaEd() { salirAlinear(true); if (MQE.visor) { MQE.visor.destruir(); MQE.visor = null; } }
   function abrirMaquetaEd() {
     cerrarMaquetaEd(); MQE.movida = false;
     const M = maquetaDe(), L = $("mq-lienzo");
@@ -18465,7 +18481,7 @@ void main(){
         alError: aviso,
         alMover: () => { if (!MQE.movida) { MQE.movida = true; pintarMaquetaEd(); } },
         alPin: (id) => { MQE.esf = id; pintarMaquetaEd(); },
-        alClic: ponerPinMq,
+        alClic: (pos) => (MQE.al ? ponerPuntoModelo(pos) : ponerPinMq(pos)),
       }));
       v.listo.then((st) => {
         if (MQE.visor !== v) return;
@@ -18485,17 +18501,33 @@ void main(){
       h += '<div class="grupo"><b>' + esc(M.nombre || "Modelo 3D") + '</b><p class="nota">' + mb(M.peso || 0) + (st.triangulos ? " · " + miles(st.triangulos) + " caras" : "") + (M.movil ? " · con copia ligera para celular" : "") + "</p>" +
         (M.avisos || []).map((a) => '<p class="nota aviso">' + esc(a) + "</p>").join("") +
         '<div class="acciones"><label class="mini" for="mq-archivo">Cambiar modelo</label><button class="mini" data-mq-ed="quitar">Quitar</button><button class="mini" data-mq-ed="guia">¿Cómo se usa?</button></div></div>';
-      h += '<div class="grupo"><b>Esferas en la maqueta · ' + nPins + " de " + est.escenas.length + '</b><p class="nota">' +
-        (e ? (M.pins[e.id] ? "«" + esc(e.nombre) + "» ya tiene su punto. Da clic en otro lugar del modelo para moverlo." : "Da clic en el modelo donde se tomó «" + esc(e.nombre) + "».") : "Elige una esfera en la tira de abajo y da clic en el modelo donde se tomó.") + "</p>" +
-        (e && M.pins[e.id] ? '<div class="acciones"><button class="mini" data-mq-ed="sin-pin">Quitar su punto</button></div>' : "") + "</div>";
+      const al = MQE.al && e && MQE.al.esf === e.id ? MQE.al : null, alin = e && M.alin && M.alin[e.id];
+      if (al) {
+        const nE = al.esfera.filter(Boolean).length, nM = al.modelo.filter(Boolean).length;
+        h += '<div class="grupo"><b>Conectar «' + esc(e.nombre) + '» con 3 puntos</b><ol class="tr-guia"><li>Busca algo que se vea en la esfera y en el modelo: una esquina, un poste, una fuente.</li><li><b>Clic en la esfera</b> (derecha) y luego <b>en lo mismo en el modelo</b> (izquierda).</li><li>Así con 3 puntos, separados entre sí.</li></ol>' +
+          '<p class="nota" id="mq-al-cuenta">Esfera: ' + nE + " de 3 · Modelo: " + nM + " de 3</p>" +
+          (al.sol ? '<p class="nota ' + (al.sol.error <= 4 ? "bien" : "aviso") + '" id="mq-al-res">' + (al.sol.error <= 4 ? "Listo: quedó conectada (empatan a " + al.sol.error.toFixed(1) + "°). Su punto está donde se tomó la esfera." : "Los puntos no empatan bien (" + al.sol.error.toFixed(1) + "°). Revisa que sean los mismos lugares, o bórralos y márcalos otra vez.") + "</p>" : "") +
+          '<div class="acciones">' + (al.sol ? '<button class="mini" data-mq-ed="probar-entrada">Probar la entrada</button>' : "") + '<button class="mini" data-mq-ed="borrar-puntos">Borrar puntos</button><button class="mini" data-mq-ed="terminar">Terminar</button></div></div>';
+      } else {
+        h += '<div class="grupo"><b>Esferas en la maqueta · ' + nPins + " de " + est.escenas.length + '</b><p class="nota">' +
+          (e ? (alin ? "«" + esc(e.nombre) + "» está conectada con 3 puntos" + (isFinite(alin.error) ? " (empatan a " + (+alin.error).toFixed(1) + "°)" : "") + ": tu cliente entra volando a ella." : M.pins[e.id] ? "«" + esc(e.nombre) + "» ya tiene su punto. Da clic en otro lugar del modelo para moverlo." : "Da clic en el modelo donde se tomó «" + esc(e.nombre) + "».") : "Elige una esfera en la tira de abajo y da clic en el modelo donde se tomó.") + "</p>" +
+          (e ? '<div class="acciones"><button class="mini" data-mq-ed="alinear">' + (alin ? "Ajustar sus 3 puntos" : "Conectar con 3 puntos") + "</button>" + (M.pins[e.id] ? '<button class="mini" data-mq-ed="sin-pin">Quitar su punto</button>' : "") + "</div>" : "") + "</div>";
+      }
       h += '<div class="grupo"><b>Vista de inicio</b><p class="nota">Gira y acerca el modelo como quieres que lo vea tu cliente al abrirlo.</p><div class="acciones"><button class="mini" data-mq-ed="vista"' + (MQE.movida ? "" : " disabled") + ">Guardar esta vista</button>" + (M.vista ? '<button class="mini" data-mq-ed="ver">Ver la guardada</button>' : "") + "</div></div>";
       h += '<div class="grupo"><b>Posición del modelo</b><p class="nota">Si salió acostado o de cabeza, enderézalo.</p><div class="acciones"><button class="mini" data-mq-ed="giro">Girar 90°</button></div></div>';
       h += '<div class="grupo"><label class="interruptor"><b>Empezar el tour en la maqueta</b><input type="checkbox" class="toggle" data-mq-ed="inicio"' + (M.inicio ? " checked" : "") + '></label><p class="nota">Tu cliente ve primero el modelo girando y entra a la esfera que toque. Revísalo en Vista previa.</p></div>';
     }
     $("mq-panel").innerHTML = h;
     $("mq-tira").innerHTML = M ? est.escenas.map((x) => '<button class="pl-esf' + (M.pins[x.id] ? " puesta" : "") + '" data-mq-esf="' + x.id + '" aria-pressed="' + (x.id === MQE.esf) + '" title="' + esc(x.nombre) + '"><img src="' + thumbDe(x.id) + '" alt="" loading="lazy"><span>' + esc(x.nombre) + "</span></button>").join("") : "";
-    const pista = $("mq-ed-pista");
-    if (pista) { pista.hidden = !e; pista.textContent = e ? (M.pins[e.id] ? "Clic en el modelo para mover el punto de «" + e.nombre + "»" : "Clic en el modelo donde se tomó «" + e.nombre + "»") : ""; }
+    const pista = $("mq-ed-pista"), alP = MQE.al && e && MQE.al.esf === e.id ? MQE.al : null;
+    const sigM = alP ? alP.modelo.findIndex((x) => !x) : -1, sigE = alP ? alP.esfera.findIndex((x) => !x) : -1;
+    if (pista) {
+      pista.hidden = !e;
+      pista.textContent = !e ? "" : alP ? (sigM < 0 ? "Los 3 puntos del modelo ya están" : sigE >= 0 && sigE <= sigM ? "Primero da clic en la esfera (derecha): punto " + (sigE + 1) : "Clic en el modelo: punto " + (sigM + 1))
+        : M.pins[e.id] ? "Clic en el modelo para mover el punto de «" + e.nombre + "»" : "Clic en el modelo donde se tomó «" + e.nombre + "»";
+    }
+    if (MQE.visor && M) MQE.visor.marcas(alP ? alP.modelo.map((pos, i) => pos && { pos, n: i + 1, color: MQ_COLORES[i] }).filter(Boolean) : []);
+    pintarMarcasEsf();
     if (MQE.visor && M) {
       MQE.visor.pins(est.escenas.filter((x) => M.pins[x.id]).map((x) => ({ id: x.id, pos: M.pins[x.id], nombre: x.nombre, elegido: x.id === MQE.esf })));
       MQE.visor.modoPoner(!!e);
@@ -18513,6 +18545,83 @@ void main(){
     if (sig) MQE.esf = sig.id;
     pintarMaquetaEd();
     const b = document.querySelector('#mq-tira [aria-pressed="true"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  // ---------- Conectar una esfera con 3 puntos (como en 3DVista) ----------
+  // Pedido de Amar (2 dic 2026): «necesitas ubicar 3 puntos de tu esfera y 3 puntos del modelo… se genera un hotspot
+  // conectado con referencia de dirección… cuando piques ese hotspot sientas la inmersión, que te vas del 3D a la realidad».
+  // La esfera se abre a la derecha; se marcan 3 puntos en ella y los mismos 3 en el modelo. VisorMaqueta.resolver calcula
+  // desde dónde se tomó y hacia dónde mira: ahí queda su punto y en el tour se entra volando a ella con la misma dirección.
+  // Se guardan los puntos tal cual (M.alin[esfera] = { esfera: [[yaw, pitch]], modelo: [[x, y, z]], error }) y la posición
+  // se recalcula al abrir (si el modelo se endereza con «Girar 90°» sigue sirviendo).
+  function entrarAlinear(id) {
+    const M = maquetaDe(); if (!M || !escena(id)) return;
+    const prev = M.alin && M.alin[id];
+    MQE.esf = id;
+    MQE.al = { esf: id, esfera: prev && prev.esfera ? prev.esfera.slice(0, 3) : [null, null, null], modelo: prev && prev.modelo ? prev.modelo.slice(0, 3) : [null, null, null], sol: null };
+    while (MQE.al.esfera.length < 3) MQE.al.esfera.push(null); while (MQE.al.modelo.length < 3) MQE.al.modelo.push(null);
+    $("v-maqueta").classList.add("alinear"); $("mq-esf").hidden = false; $("mq-esf-titulo").textContent = nombreDe(id);
+    if (!MQE.motor) MQE.motor = crearMotor($("mq-stage"), { editable: false, sinHotspots: true, sinAcciones: true, alMoverVista: pintarMarcasEsf });
+    MQE.motor.mostrar(id, 0);
+    resolverAl(false);
+    pintarMaquetaEd();
+    requestAnimationFrame(() => { pintarMarcasEsf(); guiaMaqueta3(); });
+  }
+  function salirAlinear(callado) {
+    MQE.al = null;
+    if (MQE.motor) { MQE.motor.destruir(); MQE.motor = null; }
+    const v = $("v-maqueta"); if (v) v.classList.remove("alinear"); const a = $("mq-esf"); if (a) a.hidden = true;
+    const k = $("mq-esf-marcas"); if (k) k.innerHTML = "";
+    if (!callado) pintarMaquetaEd();
+  }
+  function pintarMarcasEsf() {
+    const k = $("mq-esf-marcas"); if (!k) return;
+    const al = MQE.al, v = MQE.motor && MQE.motor.view && MQE.motor.view();
+    if (!al || !v) { k.innerHTML = ""; return; }
+    k.innerHTML = al.esfera.map((q, i) => {
+      if (!q) return "";
+      const p = v.coordinatesToScreen({ yaw: q[0], pitch: q[1] });
+      return p && isFinite(p.x) && isFinite(p.y) ? '<span class="mq-em" style="--c:' + MQ_COLORES[i] + ";transform:translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + 'px)">' + (i + 1) + "</span>" : "";
+    }).join("");
+  }
+  function ponerPuntoEsfera(q) {
+    const al = MQE.al; if (!al) return;
+    const i = al.esfera.findIndex((x) => !x);
+    if (i < 0) { avisar("Ya marcaste 3 puntos en la esfera. Usa «Borrar puntos» para empezar de nuevo."); return; }
+    al.esfera[i] = q; resolverAl(true); pintarMaquetaEd();
+  }
+  function ponerPuntoModelo(pos) {
+    const al = MQE.al; if (!al) return;
+    if (!pos) { avisar("Da clic sobre el modelo, no en el fondo"); return; }
+    const i = al.modelo.findIndex((x) => !x);
+    if (i < 0) { avisar("Ya marcaste 3 puntos en el modelo. Usa «Borrar puntos» para empezar de nuevo."); return; }
+    al.modelo[i] = pos; resolverAl(true); pintarMaquetaEd();
+  }
+  // Con los 3 y 3 se calcula; si `guarda`, queda en el proyecto y su punto pasa a donde se tomó la esfera
+  function resolverAl(guarda) {
+    const al = MQE.al, M = maquetaDe(); if (!al || !M || !MQE.visor) return;
+    if (al.esfera.some((x) => !x) || al.modelo.some((x) => !x)) { al.sol = null; return; }
+    al.sol = MQE.visor.resolver(al.esfera, al.modelo);
+    if (!guarda || !al.sol) return;
+    if (!M.alin || typeof M.alin !== "object") M.alin = {};
+    M.alin[al.esf] = { esfera: al.esfera.map((q) => q.slice()), modelo: al.modelo.map((q) => q.slice()), error: al.sol.error };
+    if (al.sol.error <= 15) M.pins[al.esf] = al.sol.pos;
+    guardar();
+  }
+  // Al enderezar el modelo, las esferas conectadas recalculan su lugar
+  function resolverConectadas() {
+    const M = maquetaDe(); if (!M || !M.alin || !MQE.visor) return;
+    Object.keys(M.alin).forEach((id) => { const a = M.alin[id], r = a && MQE.visor.resolver(a.esfera, a.modelo); if (r && r.error <= 15) M.pins[id] = r.pos; });
+  }
+  {
+    let abajoEsf = null;
+    $("mq-stage").addEventListener("pointerdown", (ev) => { abajoEsf = { x: ev.clientX, y: ev.clientY, t: performance.now() }; }, true);
+    $("mq-stage").addEventListener("pointerup", (ev) => {
+      const a = abajoEsf; abajoEsf = null;
+      if (!a || !MQE.al || !MQE.motor || ev.button !== 0) return;
+      if (Math.hypot(ev.clientX - a.x, ev.clientY - a.y) > 5 || performance.now() - a.t > 700) return; // fue para girar la esfera
+      const r = $("mq-stage").getBoundingClientRect(), v = MQE.motor.view(), k = v && v.screenToCoordinates({ x: ev.clientX - r.left, y: ev.clientY - r.top });
+      if (k && isFinite(k.yaw) && isFinite(k.pitch)) ponerPuntoEsfera([+k.yaw.toFixed(5), +k.pitch.toFixed(5)]);
+    }, true);
   }
   const borrarArchivosMq = (m) => [m.archivo, m.movil].forEach((r) => { if (r && /^archivos\/maqueta-[a-z0-9-]+\.glb$/.test(r)) fetch("api/tours/" + TOUR + "/f/" + r, { method: "DELETE" }).catch(() => {}); });
   async function subirMaqueta(f) {
@@ -18553,17 +18662,28 @@ void main(){
     ir("media", "maqueta");
     if (b.dataset.mqAbrir === "subir" && !MQE.sube) $("mq-archivo").click(); // en el mismo clic: el navegador deja abrir el selector
   });
-  $("mq-tira").addEventListener("click", (ev) => { const b = ev.target.closest("[data-mq-esf]"); if (!b) return; MQE.esf = MQE.esf === b.dataset.mqEsf ? null : b.dataset.mqEsf; pintarMaquetaEd(); });
+  $("mq-tira").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-mq-esf]"); if (!b) return;
+    if (MQE.al) { if (b.dataset.mqEsf !== MQE.al.esf) entrarAlinear(b.dataset.mqEsf); return; } // con 3 puntos: pasa a conectar esa
+    MQE.esf = MQE.esf === b.dataset.mqEsf ? null : b.dataset.mqEsf; pintarMaquetaEd();
+  });
   $("mq-panel").addEventListener("change", (ev) => { const M = maquetaDe(); if (M && ev.target.dataset.mqEd === "inicio") { M.inicio = ev.target.checked; guardar(); } });
   $("mq-panel").addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-mq-ed]"), M = maquetaDe(), a = b && b.dataset.mqEd;
     if (!b) return;
-    if (a === "guia") return guiaMaqueta(true);
+    if (a === "guia") return MQE.al ? guiaMaqueta3(true) : guiaMaqueta(true);
     if (!M) return;
     if (a === "vista" && MQE.visor) { M.vista = MQE.visor.vista(); MQE.movida = false; guardar(); pintarMaquetaEd(); avisar("Vista de inicio guardada"); }
     if (a === "ver" && MQE.visor) MQE.visor.ponerVista(M.vista, 700);
-    if (a === "giro" && MQE.visor) { M.giro = (((+M.giro || 0) + 90 + 180) % 360) - 180; MQE.visor.giro(M.giro); guardar(); }
-    if (a === "sin-pin" && MQE.esf) { delete M.pins[MQE.esf]; guardar(); pintarMaquetaEd(); }
+    if (a === "giro" && MQE.visor) { M.giro = (((+M.giro || 0) + 90 + 180) % 360) - 180; MQE.visor.giro(M.giro); resolverConectadas(); guardar(); pintarMaquetaEd(); }
+    if (a === "alinear" && MQE.esf) entrarAlinear(MQE.esf);
+    if (a === "terminar") salirAlinear();
+    if (a === "borrar-puntos" && MQE.al) { MQE.al.esfera = [null, null, null]; MQE.al.modelo = [null, null, null]; MQE.al.sol = null; if (M.alin) delete M.alin[MQE.al.esf]; guardar(); pintarMaquetaEd(); } // su punto se queda donde estaba
+    if (a === "probar-entrada" && MQE.al && MQE.al.sol && MQE.visor) {
+      const v = vistaDe(MQE.al.esf); if (MQE.motor) MQE.motor.mostrar(MQE.al.esf, 0, v);
+      MQE.visor.volarDentro(MQE.al.sol, v, 1700).then(() => setTimeout(() => MQE.visor && MQE.visor.ponerVista(M.vista, 1400), 1200));
+    }
+    if (a === "sin-pin" && MQE.esf) { delete M.pins[MQE.esf]; if (M.alin) delete M.alin[MQE.esf]; guardar(); pintarMaquetaEd(); }
     if (a === "quitar") {
       if (b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.textContent = "¿Seguro? Toca de nuevo"; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ""; b.textContent = "Quitar"; } }, 4000); return; }
       borrarArchivosMq(M); delete P().maqueta; MQE.esf = null; guardar(); abrirMaquetaEd(); avisar("Maqueta quitada. Publica de nuevo para que tu tour se actualice.");
@@ -18619,6 +18739,35 @@ void main(){
       texto: "En el tour sale el botón <b>Maqueta</b>: tu cliente gira el modelo, <b>toca un punto y entra a esa esfera</b>. Con el mismo botón regresa. Si quieres, el tour <b>empieza en la maqueta</b>. Revísalo en <b>Vista previa</b>." },
   ];
   const guiaMaqueta = (repetir) => (repetir ? mostrarGuia("nuevo-maquetas", pasosMaqueta(), { repetir: true }) : guiaNueva("nuevo-maquetas", pasosMaqueta, enMaqueta));
+  // Maqueta 3: 3 puntos en la esfera, los mismos en el modelo; sale su punto y la cámara entra volando a la esfera
+  function animMaqueta3(svg, t) {
+    const m = MAQ_G(0.5, 1), T = (q) => [-8 + q[0] * 0.55, 18 + q[1] * 0.55];
+    const mod = [T(m.P2(-70, -54, 30)), T(m.P2(62, -58, 44)), T(m.P2(40, 60, 20))], esf = [[222, 74], [318, 64], [292, 122]];
+    const C = T(m.P2(-10, 10, 64)), col = ["#D5FF40", "#4FC3F7", "#FF8A65"], vuela = sv((t - 4.4) / 1.3);
+    let h = '<rect width="360" height="200" fill="#1a2014"/>';
+    // la esfera (derecha): cielo, suelo y un edificio
+    h += '<g><rect x="190" y="18" width="162" height="138" rx="8" fill="#7fb0c4"/><rect x="190" y="100" width="162" height="56" fill="#8a9a62"/><rect x="214" y="70" width="46" height="34" fill="#efe9dc" stroke="#b9b1a0"/><rect x="276" y="58" width="58" height="46" fill="#e6dfcf" stroke="#b9b1a0"/><rect x="262" y="112" width="60" height="16" fill="#d8d2c2"/></g>';
+    // el modelo (izquierda)
+    h += '<g opacity="' + (1 - vuela * 0.15).toFixed(2) + '"><rect x="6" y="18" width="176" height="138" rx="8" fill="#dfe5e2"/><g transform="translate(-8 18) scale(0.55)">' + m.h + "</g></g>";
+    let paso = 0;
+    for (let i = 0; i < 3; i++) {
+      const te = 0.5 + 1.2 * i, tm = te + 0.6;
+      if (t > te) h += '<circle cx="' + esf[i][0] + '" cy="' + esf[i][1] + '" r="7" fill="' + col[i] + '" stroke="#fff" stroke-width="2"/><text x="' + esf[i][0] + '" y="' + (esf[i][1] + 3.5) + '" font-size="9" font-weight="700" text-anchor="middle" fill="#0b0b0b">' + (i + 1) + "</text>";
+      if (t > tm) h += '<circle cx="' + mod[i][0].toFixed(1) + '" cy="' + mod[i][1].toFixed(1) + '" r="7" fill="' + col[i] + '" stroke="#fff" stroke-width="2"/><text x="' + mod[i][0].toFixed(1) + '" y="' + (mod[i][1] + 3.5).toFixed(1) + '" font-size="9" font-weight="700" text-anchor="middle" fill="#0b0b0b">' + (i + 1) + "</text>";
+      if (t > te) paso = i * 2 + 1; if (t > tm) paso = i * 2 + 2;
+    }
+    if (t > 4.0) h += '<circle cx="' + C[0].toFixed(1) + '" cy="' + C[1].toFixed(1) + '" r="8" fill="#0b0b0b" stroke="#fff" stroke-width="3"/>';
+    // entra volando: el modelo se acerca al punto y se funde con la esfera
+    if (vuela > 0) h += '<g opacity="' + vuela.toFixed(2) + '"><rect x="0" y="0" width="360" height="200" fill="#7fb0c4"/><rect y="118" width="360" height="82" fill="#8a9a62"/><rect x="' + (60 - 20 * vuela).toFixed(1) + '" y="60" width="104" height="70" fill="#efe9dc" stroke="#b9b1a0"/><rect x="200" y="40" width="120" height="90" fill="#e6dfcf" stroke="#b9b1a0"/></g>';
+    // cursor
+    const meta = paso < 6 ? (paso % 2 === 0 ? esf[paso / 2] : mod[(paso - 1) / 2]) : C, c = t < 4.4 ? meta : C;
+    if (vuela < 0.5) h += CURSOR_G(c[0] + 3, c[1] + 3);
+    const txt = vuela > 0.4 ? "Listo: tu cliente entra volando a la esfera" : t > 4.0 ? "Sale su punto donde se tomó la esfera" : paso % 2 === 0 ? (paso / 2 + 1) + " · Clic en la esfera (derecha)" : (paso + 1) / 2 + " · Clic en lo mismo en el modelo";
+    h += '<text x="180" y="190" fill="' + (vuela > 0.4 ? "#0b0b0b" : "#fff") + '" font-size="11" font-weight="600" text-anchor="middle">' + txt + "</text>";
+    svg.innerHTML = h;
+  }
+  const guiaMaqueta3 = (repetir) => mostrarGuia("nuevo-maqueta-3p", [{ el: "#mq-esf", titulo: "Nuevo: conectar con 3 puntos", anim: animMaqueta3, dur: 6.4,
+    texto: "Da <b>clic en algo de la esfera</b> (una esquina, un poste) y luego <b>en lo mismo en el modelo</b>. Con 3 puntos Mozari sabe desde dónde se tomó: ahí pone su punto y tu cliente <b>entra volando a la esfera</b>, mirando a lo mismo. Revísalo con «Probar la entrada»." }], { repetir: !!repetir });
   /* solo-estudio:fin */
   function abrirPlanos() {
     const pl = planoSel(); PN.sel = pl ? pl.id : null;
