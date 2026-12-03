@@ -14,6 +14,8 @@
 // Sin sorpresas de cobro:
 //   · cada tour puede crear VOZ_POR_TOUR voces al mes (Amar: «una o dos posibles intentos de voz por desarrollo,
 //     porque van a probar las voces a ver cuál les gusta más»). Las muestras de cada voz se oyen sin gastar.
+//     Eran 2; el 2 dic 2026 pasaron a 3 (reporte de vlady hdz: «ya no me lo permite» corregir la pronunciación; Amar:
+//     «analizar el consumo y agregar una opción más». Diciembre iba en 4,180 letras de 90,000 y ElevenLabs en 22,846 de 300,000).
 //   · cada cuenta tiene sus letras de voz al mes según su plan (VOZ_LETRAS); la cuenta de prueba no genera voz
 //   · hay un tope para todo Mozari al mes (VOZ_TOPE_MES)
 //   · la llave de ElevenLabs solo puede hacer voz y lleva su propio tope: 100,000 créditos por periodo, que es lo
@@ -29,13 +31,13 @@
 // Voz en inglés y español (Laboratorio «voz-idiomas», pedido de Amar 22 nov 2026: «que la voz venga en inglés y en
 // español y que en la interfaz se pueda switchar el idioma»): cada voz elegida dice su idioma ("es" o "en"; las que
 // no lo dicen son de español). Quien no tiene la función solo ve las de español. La voz en inglés del tour se cuenta
-// aparte (<tour>:en), así cada idioma tiene sus 2 voces al mes.
+// aparte (<tour>:en), así cada idioma tiene sus 3 voces al mes.
 
 import { json, error } from "./comun.js";
 import { CREDITO_LETRAS, CREDITOS_PAQUETE } from "./planes.js";
 
 export const VOZ_LETRAS = { gratis: 0, pro: 5000, desarrollos: 12000 };  // letras de voz al mes (unas 900 por minuto; un tour ocupa una voz)
-export const VOZ_POR_TOUR = 2;                                           // voces que cada tour puede crear al mes (el dueño no tiene límite)
+export const VOZ_POR_TOUR = 3;                                           // voces que cada tour puede crear al mes (el dueño no tiene límite)
 export const VOZ_TOPE_MES = 90000;                                       // todo Mozari, al mes (hora y media de voz); va por debajo del tope de la llave
 export const VOZ_MAX = 1200;                                             // letras por voz (poco más de un minuto)
 const VOCES_PRUEBA = [{ id: "prueba-ana", nombre: "Ana", tono: "Cálida", muestra: "", idioma: "es" }, { id: "prueba-luis", nombre: "Luis", tono: "Seria", muestra: "", idioma: "es" },

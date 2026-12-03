@@ -1763,6 +1763,8 @@
   .vz-voz b { font-size: 13px; font-weight: 600; color: var(--mz-texto); }
   .vz-voz small { grid-column: 1; font-size: 11px; color: var(--mz-tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vz-voz .mini { grid-column: 2; grid-row: 1 / span 2; padding: 6px 10px; }
+  .vz-limite { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--mz-lima) 8%, transparent); border: 1px solid color-mix(in srgb, var(--mz-lima) 28%, transparent); }
+  .vz-limite b { color: var(--mz-lima); }
   .vz-listo { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--mz-lima) 40%, transparent); background: var(--mz-lima-suave); }
   .vz-listo b { font-size: 13px; color: var(--mz-texto); } .vz-listo audio { width: 100%; height: 36px; }
   .vza-lista { display: grid; gap: 6px; max-height: 42vh; overflow: auto; padding-right: 4px; }
@@ -11662,14 +11664,22 @@ void main(){
       }
       await ae.flush(); ae.close(); ae = null;
       if (fallo) throw fallo;
-      ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => (fallo = e) }); ve.configure(cod.video);
+      // Reporte de vlady hdz (2 dic 2026, Safari en Mac): «se queda atorado en el 1%… media hora». El codificador de Safari se
+      // guarda varios cuadros antes de soltarlos y su fila no baja hasta que suelta; aquí se esperaba a que bajara y se quedaba
+      // esperando para siempre (en el cuadro 5). Ahora se espera un rato; si la fila no baja, ya no se le espera y cada 30
+      // cuadros sin salir se le pide que suelte lo que tiene (flush). Si ni así suelta en un minuto, se avisa.
+      let salidos = 0, llave = false, colaSirve = true;
+      const soltar = () => Promise.race([ve.flush(), new Promise((ok, mal) => setTimeout(() => mal(Object.assign(new Error("El navegador se atoró al crear el video. Vuelve a intentar; si se repite, créalo en Chrome."), { aviso: true })), 60000))]);
+      ve = new VideoEncoder({ output: (c, m) => { salidos++; mux.addVideoChunk(c, m); }, error: (e) => (fallo = e) }); ve.configure(cod.video);
       const F = Math.round(D * RL_FPS), us = 1e6 / RL_FPS;
       for (let f = 0; f < F; f++) {
         if (cancelado()) throw Object.assign(new Error("cancelado"), { cancelado: true });
         if (fallo) throw fallo;
         await pinta(f / RL_FPS);
-        const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * us), duration: Math.round(us) }); ve.encode(vf, { keyFrame: f % (RL_FPS * 2) === 0 }); vf.close();
-        while (ve.encodeQueueSize > 4) await cederFoto();
+        const vf = new VideoFrame(lienzo, { timestamp: Math.round(f * us), duration: Math.round(us) }); ve.encode(vf, { keyFrame: llave || f % (RL_FPS * 2) === 0 }); vf.close(); llave = false;
+        if (colaSirve) { const t0 = performance.now(); while (ve.encodeQueueSize > 4 && ve.state === "configured" && !fallo) { if (performance.now() - t0 > 1500) { colaSirve = false; break; } await cederFoto(); } }
+        if (fallo) throw fallo;
+        if (f + 1 - salidos > (colaSirve ? 60 : 30)) { await soltar(); llave = true; }
         if (f % 5 === 0) { avance(f / F); await (document.hidden ? cederFoto() : new Promise((ok) => requestAnimationFrame(() => ok()))); }
       }
       await ve.flush(); ve.close(); ve = null;
@@ -16888,7 +16898,8 @@ void main(){
     pedirMaqueta().then(() => {
       VisorMaqueta.enTour({ ui, m: M, movil: MOVIL, url: urlArchivo, titulo: P().nombre, escenas: est.escenas.map((e) => [e.id, e.nombre, vistaDe(e.id)]), actual,
         // Al entrar desde la maqueta la esfera abre mirando a lo mismo que la cámara del 3D (conectada con 3 puntos)
-        ir: (id, vista) => { const mo = motorDe(); if (mo && escena(id)) mo.mostrar(id, 0, vista); },
+        // Devuelve cuándo ya se ve nítida (la maqueta espera eso para irse; si tarda, máximo 1.5 s)
+        ir: (id, vista) => { const mo = motorDe(); if (!mo || !escena(id)) return null; mo.mostrar(id, 0, vista); return mo.nitido ? mo.nitido(1500) : null; },
         desde: () => { const mo = motorDe(), v = mo && mo.view && mo.view(); return v ? { id: actual(), yaw: v.yaw(), pitch: v.pitch(), fov: v.fov() } : null; } });
       const t0 = Date.now(), abrir = () => {
         if (!o._mqAuto || !ui._mq) return;
@@ -18116,8 +18127,10 @@ void main(){
   // Así queda: Interfaz → «Sonido del tour» abre UNA ventana con 1) la música (tu canción), 2) la voz (escribes lo
   // que dice y se lee tal cual, o subes tu audio) y 3) «Escuchar cómo queda» (la música baja sola mientras la voz
   // habla, igual que en el tour). Para quien tiene la función, Proyecto → Música lleva a esta misma ventana.
-  // Cada tour puede crear 2 voces al mes (Amar: «una o dos posibles intentos de voz por desarrollo, porque van a probar
-  // las voces a ver cuál les gusta más»): las muestras de cada voz se oyen sin gastar.
+  // Cada tour puede crear 3 voces al mes (eran 2: Amar, «una o dos posibles intentos de voz por desarrollo, porque van a
+  // probar las voces a ver cuál les gusta más»): las muestras de cada voz se oyen sin gastar. Reporte de vlady hdz (2 dic
+  // 2026): quería corregir la pronunciación y ya no podía crear otra. Amar: «poner una mención de que solo cuentas con un
+  // número limitado de generaciones… que recomendamos tener tu guion ya preparado». Sale arriba del texto (#vz-limite).
   // P().vozTour: { archivo, nombre, peso, duracion, texto (lo que dice), ia: { voz } }. «ia» es de trabajo y no se publica.
   const vozIA = () => MODO === "nube" && enLab("voz-ia");
   const vozDelTour = () => (P().vozTour && P().vozTour.archivo ? P().vozTour : null);
@@ -18233,6 +18246,7 @@ void main(){
       (dos ? '<div class="estados vz-idiomas" role="group" aria-label="Idioma de la voz">' + [["es", "Español"], ["en", "Inglés"]].map(([k, n]) => '<button type="button" data-vz-idioma="' + k + '" aria-pressed="' + (VZ.idioma === k) + '" style="--c:var(--mz-lima)">' + n + (vozDeIdioma(k) ? " ✓" : "") + "</button>").join("") + "</div>" +
         '<p class="nota">En el tour, la pastilla de la voz trae <b>ES | EN</b>: cada quien la oye en el idioma de su celular o compu y la cambia con un toque.</p>' : "") +
       (g ? '<div class="musica" id="son-voz-actual">' + play("voz", true) + '<div class="info"><b>' + esc(g.nombre || "Voz") + "</b><small>" + esc([durTxt(g.duracion), en ? "suena en inglés (botón EN del tour)" : "suena cuando el tour empieza"].filter(Boolean).join(" · ")) + '</small></div><button type="button" class="btn-sec" data-son="voz-quitar">' + (Date.now() - vzQuitar < 4000 ? "¿Quitar? Toca otra vez" : "Quitar") + "</button></div>" : "") +
+      (S && S.activo && !sinPlan && vzQuedan() !== null ? '<p class="nota vz-limite" id="vz-limite"><b>Cada tour crea hasta ' + S.porTour + " voces al mes.</b> Ten tu guion listo y revisado antes de crearla. Si una palabra suena rara, escríbela como se pronuncia.</p>" : "") +
       '<label class="fe-campo">' + (g ? "Para cambiarla, escribe" : "Escribe") + (en ? " en inglés" : "") + ' lo que quieres que diga. La voz lo lee tal cual.<textarea rows="5" maxlength="' + max + '" data-vz-campo="texto"' + (en ? ' lang="en"' : "") + ' placeholder="' + (en ? "Ex. Lomas del Encino is ten minutes from León. It has a clubhouse, a lake and lots from two hundred square meters." : "Ej. Lomas del Encino está a diez minutos de León. Tiene casa club, lago y lotes desde doscientos metros cuadrados.") + '">' + esc(VZ.texto) + '</textarea></label><p class="nota" id="vz-cuenta">' + vzCuenta() + "</p>" +
       (S && vs.length ? '<div class="vz-voces" role="radiogroup" aria-label="Voz">' + vs.map((v) => '<label class="vz-voz"><input type="radio" name="vz-voz" value="' + esc(v.id) + '"' + (VZ.voz === v.id ? " checked" : "") + "><b>" + esc(v.nombre) + "</b><small>" + esc(v.tono || "Voz") + "</small>" +
         (v.muestra ? '<button type="button" class="mini" data-vz-muestra="' + esc(v.id) + '" aria-label="Escuchar a ' + esc(v.nombre) + '">' + (vzSonando === v.id ? "❚❚" : "▶") + "</button>" : "") + "</label>").join("") + "</div>" : S ? (en && S.activo ? '<p class="nota">Todavía no hay voces en inglés. Mientras, puedes subir tu propio audio en inglés.</p>' : "") : '<p class="nota">Cargando las voces…</p>') +
@@ -18468,6 +18482,9 @@ void main(){
     const M = maquetaDe(), L = $("mq-lienzo");
     if (MQE.esf && !escena(MQE.esf)) MQE.esf = null;
     if (M && (!M.pins || typeof M.pins !== "object")) M.pins = {};
+    // Amar (3 dic): «no veo nada de los 3 puntitos»: «Conectar con 3 puntos» solo salía después de elegir una esfera. Al abrir,
+    // ya queda elegida la primera esfera sin punto (o la primera), y el botón se ve de entrada.
+    if (M && !MQE.esf && est.escenas.length) MQE.esf = (est.escenas.find((x) => !M.pins[x.id]) || est.escenas[0]).id;
     L.innerHTML = M ? '<div class="mq-ed-carga" id="mq-ed-carga">Abriendo el modelo…</div><div class="mq-ed-pista" id="mq-ed-pista" hidden></div>'
       : '<div class="pl-vacio">Sube el modelo 3D de tu proyecto en .glb.<br>Luego pones en él cada esfera y tu cliente entra a ellas desde la maqueta.</div>';
     pintarMaquetaEd();
@@ -18495,7 +18512,7 @@ void main(){
     const M = maquetaDe(), e = M && MQE.esf && escena(MQE.esf);
     let h = "";
     if (MQE.sube) h += '<div class="grupo"><b>Preparando tu modelo</b><p class="nota" id="mq-sube-t">' + esc(MQE.sube.t) + '</p><div class="mq-ed-barra"><i style="width:' + Math.round(MQE.sube.x * 100) + '%"></i></div><p class="nota">No cierres esta pestaña mientras sube.</p></div>';
-    else if (!M) h += '<div class="grupo"><b>Tu modelo 3D</b><p class="nota">Un archivo .glb de hasta 95 MB. El de fotogrametría sirve tal cual (en Metashape: Exportar modelo → glTF binario). Lo ideal: 1 millón de caras o menos.</p><div class="acciones"><label class="btn" for="mq-archivo">Subir modelo (.glb)</label><button class="mini" data-mq-ed="guia">¿Cómo se usa?</button></div></div>';
+    else if (!M) h += '<div class="grupo"><b>Tu modelo 3D</b><p class="nota">Un archivo .glb de hasta 95 MB. El de fotogrametría sirve tal cual (en Metashape: Exportar modelo → glTF binario). Lo ideal: 1 millón de caras o menos.</p><div class="acciones"><label class="btn-prim" for="mq-archivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Subir modelo (.glb)</label><button class="mini" data-mq-ed="guia">¿Cómo se usa?</button></div></div>';
     else {
       const st = M.stats || {}, nPins = est.escenas.filter((x) => M.pins[x.id]).length;
       h += '<div class="grupo"><b>' + esc(M.nombre || "Modelo 3D") + '</b><p class="nota">' + mb(M.peso || 0) + (st.triangulos ? " · " + miles(st.triangulos) + " caras" : "") + (M.movil ? " · con copia ligera para celular" : "") + "</p>" +
@@ -18506,7 +18523,7 @@ void main(){
         const nE = al.esfera.filter(Boolean).length, nM = al.modelo.filter(Boolean).length;
         h += '<div class="grupo"><b>Conectar «' + esc(e.nombre) + '» con 3 puntos</b><ol class="tr-guia"><li>Busca algo que se vea en la esfera y en el modelo: una esquina, un poste, una fuente.</li><li><b>Clic en la esfera</b> (derecha) y luego <b>en lo mismo en el modelo</b> (izquierda).</li><li>Así con 3 puntos, separados entre sí.</li></ol>' +
           '<p class="nota" id="mq-al-cuenta">Esfera: ' + nE + " de 3 · Modelo: " + nM + " de 3</p>" +
-          (al.sol ? '<p class="nota ' + (al.sol.error <= 4 ? "bien" : "aviso") + '" id="mq-al-res">' + (al.sol.error <= 4 ? "Listo: quedó conectada (empatan a " + al.sol.error.toFixed(1) + "°). Su punto está donde se tomó la esfera." : "Los puntos no empatan bien (" + al.sol.error.toFixed(1) + "°). Revisa que sean los mismos lugares, o bórralos y márcalos otra vez.") + "</p>" : "") +
+          (al.sol ? '<p class="nota ' + (al.sol.error <= 4 ? "bien" : "aviso") + '" id="mq-al-res">' + (al.sol.error <= 4 ? "Listo: quedó conectada (empatan a " + al.sol.error.toFixed(1) + "°). Su punto está donde se tomó la esfera." + (hsMq(al.esf) ? " Ya tiene " + hsMq(al.esf) + (hsMq(al.esf) === 1 ? " hotspot" : " hotspots") + " hacia las otras esferas conectadas." : "") : "Los puntos no empatan bien (" + al.sol.error.toFixed(1) + "°). Revisa que sean los mismos lugares, o bórralos y márcalos otra vez.") + "</p>" : "") +
           '<div class="acciones">' + (al.sol ? '<button class="mini" data-mq-ed="probar-entrada">Probar la entrada</button>' : "") + '<button class="mini" data-mq-ed="borrar-puntos">Borrar puntos</button><button class="mini" data-mq-ed="terminar">Terminar</button></div></div>';
       } else {
         h += '<div class="grupo"><b>Esferas en la maqueta · ' + nPins + " de " + est.escenas.length + '</b><p class="nota">' +
@@ -18605,12 +18622,39 @@ void main(){
     if (!M.alin || typeof M.alin !== "object") M.alin = {};
     M.alin[al.esf] = { esfera: al.esfera.map((q) => q.slice()), modelo: al.modelo.map((q) => q.slice()), error: al.sol.error };
     if (al.sol.error <= 15) M.pins[al.esf] = al.sol.pos;
+    hotspotsMaqueta();
     guardar();
   }
   // Al enderezar el modelo, las esferas conectadas recalculan su lugar
   function resolverConectadas() {
     const M = maquetaDe(); if (!M || !M.alin || !MQE.visor) return;
     Object.keys(M.alin).forEach((id) => { const a = M.alin[id], r = a && MQE.visor.resolver(a.esfera, a.modelo); if (r && r.error <= 15) M.pins[id] = r.pos; });
+    hotspotsMaqueta();
+  }
+  // Hotspots entre las esferas conectadas (Amar, 3 dic 2026, en video: «que conectes todo al modelo y que ya esté conectado
+  // entre sí en las direcciones correctas… que aparezcan también sus hotspots en las esferas»). Con el lugar (C) y el giro (th)
+  // de cada esfera conectada con 3 puntos, la dirección de A hacia B se vuelve yaw/pitch dentro de A. Son hotspots normales
+  // (se editan, se ven en el tour y en el .zip), marcados mq: true: se mueven solos si se vuelve a conectar y se quitan si la
+  // esfera deja de estar conectada. Si de A a B ya había un hotspot hecho a mano, ese se respeta y no se crea otro.
+  const hsMq = (id) => (est.capas[id] || []).filter((c) => c.mq && c.tipo === "hotspot").length;
+  function hotspotsMaqueta() {
+    const M = maquetaDe(), sols = {};
+    if (M && M.alin && MQE.visor && window.VisorMaqueta) Object.keys(M.alin).forEach((id) => { const a = M.alin[id], r = escena(id) && a && MQE.visor.resolver(a.esfera, a.modelo); if (r && r.error <= 15) sols[id] = r; });
+    if (M && !MQE.visor) return; // sin el modelo abierto no se puede calcular: se deja como estaba
+    est.escenas.forEach((e) => { const L = est.capas[e.id]; if (L) for (let i = L.length - 1; i >= 0; i--) if (L[i].mq && (!sols[e.id] || !sols[L[i].destino])) L.splice(i, 1); });
+    const ids = Object.keys(sols);
+    ids.forEach((a) => {
+      const L = (est.capas[a] = est.capas[a] || []), A = sols[a];
+      ids.forEach((b) => {
+        if (a === b) return;
+        const B = sols[b], v = [B.C[0] - A.C[0], B.C[1] - A.C[1], B.C[2] - A.C[2]], n = Math.hypot(v[0], v[1], v[2]);
+        if (!(n > 0) || L.some((c) => !c.mq && c.tipo === "hotspot" && accionDe(c) === "panorama" && c.destino === b)) return;
+        const d = VisorMaqueta.rotY([v[0] / n, v[1] / n, v[2] / n], -A.th);
+        let h = L.find((c) => c.mq && c.destino === b);
+        if (!h) { h = { id: nuevoId(), tipo: "hotspot", nombre: "Hotspot → " + nombreDe(b), visible: true, destino: b, accion: "panorama", llegada: "frente", mq: true }; L.push(h); }
+        h.yaw = +Math.atan2(d[0], -d[2]).toFixed(4); h.pitch = +(-Math.asin(Math.max(-1, Math.min(1, d[1])))).toFixed(4);
+      });
+    });
   }
   {
     let abajoEsf = null;
@@ -18678,15 +18722,15 @@ void main(){
     if (a === "giro" && MQE.visor) { M.giro = (((+M.giro || 0) + 90 + 180) % 360) - 180; MQE.visor.giro(M.giro); resolverConectadas(); guardar(); pintarMaquetaEd(); }
     if (a === "alinear" && MQE.esf) entrarAlinear(MQE.esf);
     if (a === "terminar") salirAlinear();
-    if (a === "borrar-puntos" && MQE.al) { MQE.al.esfera = [null, null, null]; MQE.al.modelo = [null, null, null]; MQE.al.sol = null; if (M.alin) delete M.alin[MQE.al.esf]; guardar(); pintarMaquetaEd(); } // su punto se queda donde estaba
+    if (a === "borrar-puntos" && MQE.al) { MQE.al.esfera = [null, null, null]; MQE.al.modelo = [null, null, null]; MQE.al.sol = null; if (M.alin) delete M.alin[MQE.al.esf]; hotspotsMaqueta(); guardar(); pintarMaquetaEd(); } // su punto se queda donde estaba
     if (a === "probar-entrada" && MQE.al && MQE.al.sol && MQE.visor) {
       const v = vistaDe(MQE.al.esf); if (MQE.motor) MQE.motor.mostrar(MQE.al.esf, 0, v);
       MQE.visor.volarDentro(MQE.al.sol, v, 1700).then(() => setTimeout(() => MQE.visor && MQE.visor.ponerVista(M.vista, 1400), 1200));
     }
-    if (a === "sin-pin" && MQE.esf) { delete M.pins[MQE.esf]; if (M.alin) delete M.alin[MQE.esf]; guardar(); pintarMaquetaEd(); }
+    if (a === "sin-pin" && MQE.esf) { delete M.pins[MQE.esf]; if (M.alin) delete M.alin[MQE.esf]; hotspotsMaqueta(); guardar(); pintarMaquetaEd(); }
     if (a === "quitar") {
       if (b.dataset.seguro !== "1") { b.dataset.seguro = "1"; b.textContent = "¿Seguro? Toca de nuevo"; setTimeout(() => { if (b.isConnected) { b.dataset.seguro = ""; b.textContent = "Quitar"; } }, 4000); return; }
-      borrarArchivosMq(M); delete P().maqueta; MQE.esf = null; guardar(); abrirMaquetaEd(); avisar("Maqueta quitada. Publica de nuevo para que tu tour se actualice.");
+      borrarArchivosMq(M); delete P().maqueta; MQE.esf = null; hotspotsMaqueta(); guardar(); abrirMaquetaEd(); avisar("Maqueta quitada. Publica de nuevo para que tu tour se actualice.");
     }
   });
   // ---------- Mini tutorial ----------

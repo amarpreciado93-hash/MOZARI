@@ -1200,3 +1200,54 @@
 - Sigue pendiente de las maquetas: vistas con nombre y secuencia de vuelo, títulos sobre el modelo, color de fondo o cielo,
   modelos de más de 95 MB. No se probó con un modelo real de Metashape: falta que Amar lo pruebe con el suyo.
 - Revisión completa: 149 de 149 pruebas pasaron (con la prueba nueva de los 3 puntos).
+
+## 2 dic 2026 · El Reel ya no se atora en Safari; 3 voces por tour al mes y aviso de tener el guion listo
+
+- Reporte de vlady hdz (2 dic, Desarrollos, Safari 27 en Mac, tour INSOINCE): «Al momento de crear el reel no lo descarga y
+  se queda atorado en el 1%… media hora». Causa: el video se arma cuadro por cuadro con WebCodecs y, para no llenar la
+  memoria, se esperaba a que la fila del codificador bajara de 4 antes de mandar el siguiente cuadro. El codificador de
+  Safari se guarda varios cuadros antes de soltarlos y su fila no baja hasta que suelta: Mozari esperaba para siempre en
+  el cuadro 5 (el «1 %»). Arreglo: se espera hasta 1.5 s; si la fila no baja, ya no se le espera y, cada 30 cuadros que
+  no han salido, se le pide que suelte lo que tiene (flush) y el siguiente cuadro va completo (clave). Si ni así suelta en
+  un minuto, se avisa en lugar de quedarse dando vueltas. Lo mismo sirve para «Animar» (usa el mismo armado). La prueba
+  del Reel ahora imita ese codificador (guarda los cuadros hasta el flush) y el reel tiene que salir. No se pudo probar en
+  un Safari de verdad desde aquí.
+- Reporte de vlady hdz (mismo día): «me gustaría tener más oportunidades de editar la voz… a veces trato de corregir la
+  forma en que se pronuncia… ya no me lo permite». Amar: «poner una mención de que solo cuentas con un número limitado de
+  generaciones… que recomendamos tener tu guion ya preparado», y «analizar el consumo y agregar una opción más».
+  Consumo al 2 dic: diciembre va en 4,180 letras de 90,000 de todo Mozari; ElevenLabs (plan Creator) en 22,846 de 300,000
+  créditos del periodo (se renueva el 6 dic). Cada voz es de 1,200 letras como máximo y siguen los topes por cuenta (Pro
+  5,000 y Desarrollos 12,000 letras al mes), así que una voz más por tour no pone en riesgo nada.
+  Cambio: cada tour crea 3 voces al mes (eran 2; en inglés también 3). Arriba del texto de la voz sale: «Cada tour crea
+  hasta 3 voces al mes. Ten tu guion listo y revisado antes de crearla. Si una palabra suena rara, escríbela como se
+  pronuncia.» Las pruebas de voz y de créditos pasan a 3 (la cuarta es la que pide créditos comprados).
+- Contestados el mismo día: Jesús Mayorga (línea guía), Diego Ponce (tour que se recargaba en el celular), José Sánchez
+  (aviso de la música que no se veía) y OBED (idea: poner su propio link al final del Reel; quedó anotada, no se hizo).
+
+## 3 dic 2026 · Maquetas: hotspots solos entre las esferas conectadas; el botón de 3 puntos se ve de entrada
+
+- Amar, en video (Loom «Cómo definir el punto de inicio en Maqueta»): «en relación a todas las conexiones, aparezcan también
+  sus hotspots en las esferas… que conectes todo al modelo y que ya esté conectado entre sí en las direcciones correctas».
+  Y luego: «solo sería el de que los hotspots vivan en otras esferas» (lo del punto de inicio ya existe: «Guardar esta
+  vista» y «Empezar el tour en la maqueta»).
+- Ahora: al conectar una esfera con 3 puntos, en ella sale un hotspot hacia cada una de las otras esferas conectadas, justo
+  donde está la otra (con el lugar y el giro que salen de los 3 puntos), y en las otras uno de regreso. Son hotspots
+  normales (se editan, salen en el tour y en el .zip; llegan mirando al frente), marcados `mq: true`: se mueven solos si se
+  vuelve a conectar, se quitan si la esfera deja de estar conectada («Borrar puntos», «Quitar su punto», «Quitar» la
+  maqueta) y se recalculan con «Girar 90°». Si de A a B ya había un hotspot hecho a mano, se respeta y no se crea otro.
+  El aviso de la conexión dice cuántos tiene («Ya tiene 1 hotspot hacia las otras esferas conectadas»).
+- Amar (3 dic): «no veo nada de los 3 puntitos». Sí estaba, pero «Conectar con 3 puntos» solo salía después de elegir una
+  esfera en la tira. Ahora, al abrir Maqueta, ya queda elegida la primera esfera sin punto (o la primera) y el botón se ve
+  de entrada. Y «Subir modelo (.glb)» pasa a botón verde con flecha («no te invita a picarle»).
+- Amar (3 dic, en su iPhone, tour «fotogramétrico»): «de la maqueta le picas a una esfera, pero primero entra el preview de
+  otra esfera y ya después se teletransporta a la que estás picando… pierde dimensión al 100%». Causa: al final del vuelo
+  se cambiaba de esfera y el tour, para tapar el cambio, pone una foto de la esfera de ANTES que se desvanece cuando la
+  nueva ya está nítida; como la maqueta se iba en ese mismo momento, lo que se veía era la esfera anterior y luego el salto.
+  Arreglo: la esfera nueva se abre desde que empieza el vuelo, detrás de la maqueta (que tapa todo), y la maqueta se va
+  cuando la esfera nueva ya está nítida (máximo 1.5 s; si el vuelo termina antes, espera hasta 2.5 s). Del 3D se pasa
+  directo a la esfera, mirando a lo mismo. Igual con las esferas sin 3 puntos. Las pruebas de maquetas vigilan que, cuando
+  la maqueta empieza a irse, ya no esté la foto de la esfera de antes.
+- Revisión completa (todo este lote junto): 148 de 149. La que falló es «Transiciones inmersivas… precarga todas las
+  esferas…»: mide qué tan rápido llega la esfera nueva a la mitad del cambio (pide que vaya frenando) y con la máquina de
+  pruebas cargada midió 0.89×. Corrida sola pasa (llega desde 0.73×): es de tiempos, no de estos cambios (no tocan las
+  transiciones).

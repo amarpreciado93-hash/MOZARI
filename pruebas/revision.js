@@ -120,6 +120,9 @@ async function otraEsfera(p, nombre, cielo, suelo) {
   exige((await p.$$("#pano-lista [data-abrir]")).length > antes, "la esfera «" + nombre + "» no terminó de subir");
   await p.waitForTimeout(800);
 }
+// Maquetas: al entrar a una esfera desde la maqueta, cuando la maqueta empieza a irse ya debe estar la esfera nueva, no la
+// foto de la de antes (Amar, 3 dic: «primero entra el preview de otra esfera y ya después se teletransporta»)
+const vigilarSalida = (t, raiz) => t.evaluate((raiz) => { window.__mqSale = null; const c = document.querySelector(raiz + " .mq-capa"); new MutationObserver(() => { if (c.classList.contains("sale") && window.__mqSale === null) window.__mqSale = { cortina: !!document.querySelector(".cortina-esfera:not(.fuera)") }; }).observe(c, { attributes: true, attributeFilter: ["class"] }); }, raiz);
 // Un .glb de prueba (maquetas digitales): un terreno de n×n cuadros con relieve y su textura PNG dentro del archivo.
 // Lleva coordenadas grandes, como los de fotogrametría (Metashape), para probar que el visor los centra.
 function glbPrueba(op) {
@@ -5304,7 +5307,7 @@ async function capasPesadas(p) {
     // son de prueba: no se llama a ningún proveedor. Cada plan tiene sus letras al mes y las notas de trabajo no se publican.
     // Sonido del tour (Amar, 19 nov 2026): «si vas a modificar música y voz, todo tiene que vivir en una misma ventana»; «que únicamente
     // le des el texto literalmente de lo que quieres que diga, que no lo interprete»; «una o dos posibles intentos de voz por desarrollo».
-    await paso("Sonido del tour (Laboratorio, nace Solo yo): música y voz en una sola ventana; la voz lee tal cual lo escrito y cada tour crea 2 al mes; suena al empezar, sigue al cambiar de esfera, baja la música y pasa sus subtítulos (también publicado)", async () => {
+    await paso("Sonido del tour (Laboratorio, nace Solo yo): música y voz en una sola ventana; la voz lee tal cual lo escrito y cada tour crea 3 al mes; suena al empezar, sigue al cambiar de esfera, baja la música y pasa sus subtítulos (también publicado)", async () => {
       const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
       const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
       const { aVoz } = await import(path.join(RAIZ, "nube", "voces.js"));
@@ -5464,18 +5467,20 @@ async function capasPesadas(p) {
         await u.click("#sk-voz-crear"); await u.waitForSelector("#dlg-voz[open] .vz-voz", { timeout: 8000 });
         exige(/vienen con las licencias Pro y Desarrollos/.test(await u.textContent("#vz-saldo")) && await u.isDisabled('#dlg-voz [data-vz="audio"]') && await u.isVisible('#dlg-voz label[for="son-voz-archivo"]') && await u.isVisible('#dlg-voz label[for="son-musica-archivo"]'), "en cuenta de prueba la ventana no explica que las voces vienen con las licencias (o no deja subir su audio y su canción)");
         await u.click("#dlg-voz .dp-cerrar"); await u.waitForTimeout(300);
-        // 9) Con licencia: cada tour crea 2 voces al mes (las muestras se oyen sin gastar); la tercera se rechaza y la ventana lo dice
+        // 9) Con licencia: cada tour crea 3 voces al mes (eran 2; las muestras se oyen sin gastar); la cuarta se rechaza y la ventana lo dice
         const cta = ((await api(n, "api/admin/cuentas")).d.cuentas || []).find((x) => x.email === correoU);
         exige(cta && (await api(n, "api/admin/cuentas/" + cta.uid, J("PUT", { plan: "pro" }))).s === 200, "no se pudo poner la cuenta en Pro");
         let ep = (await api(u, "api/voz?tour=" + iu)).d;
-        exige(ep.tope === 5000 && ep.porTour === 2 && ep.creadas === 0, "una cuenta Pro debe traer 5,000 letras al mes y 2 voces por tour: " + JSON.stringify(ep).slice(-120));
-        for (const k of [1, 2]) { r = await api(u, "api/tours/" + iu + "/voz/audio", J("POST", { texto: "Hola, este es el recorrido número " + k + ".", voz: "prueba-ana" })); exige(r.s === 200 && r.d.creadas === k && r.d.porTour === 2, "la voz " + k + " del tour no se creó o no se contó: " + r.s + " " + JSON.stringify(r.d).slice(0, 120)); }
-        r = await api(u, "api/tours/" + iu + "/voz/audio", J("POST", { texto: "Hola, este es el tercer intento.", voz: "prueba-ana" }));
-        exige(r.s === 429 && /ya creó sus 2 voces de este mes/.test(r.d.error), "la tercera voz del mismo tour debe rechazarse: " + r.s + " " + JSON.stringify(r.d).slice(0, 120));
+        exige(ep.tope === 5000 && ep.porTour === 3 && ep.creadas === 0, "una cuenta Pro debe traer 5,000 letras al mes y 3 voces por tour: " + JSON.stringify(ep).slice(-120));
+        for (const k of [1, 2, 3]) { r = await api(u, "api/tours/" + iu + "/voz/audio", J("POST", { texto: "Hola, este es el recorrido número " + k + ".", voz: "prueba-ana" })); exige(r.s === 200 && r.d.creadas === k && r.d.porTour === 3, "la voz " + k + " del tour no se creó o no se contó: " + r.s + " " + JSON.stringify(r.d).slice(0, 120)); }
+        r = await api(u, "api/tours/" + iu + "/voz/audio", J("POST", { texto: "Hola, este es el cuarto intento.", voz: "prueba-ana" }));
+        exige(r.s === 429 && /ya creó sus 3 voces de este mes/.test(r.d.error), "la cuarta voz del mismo tour debe rechazarse: " + r.s + " " + JSON.stringify(r.d).slice(0, 120));
         ep = (await api(u, "api/voz?tour=" + iu)).d;
-        exige(ep.creadas === 2 && ep.usadas > 60 && (await api(u, "api/voz?tour=otro-tour")).d.creadas === 0, "las voces creadas se cuentan por tour: " + JSON.stringify(ep).slice(-120));
+        exige(ep.creadas === 3 && ep.usadas > 60 && (await api(u, "api/voz?tour=otro-tour")).d.creadas === 0, "las voces creadas se cuentan por tour: " + JSON.stringify(ep).slice(-120));
         await u.click("#sk-voz-crear"); await u.waitForSelector("#dlg-voz[open] .vz-voz", { timeout: 8000 }); await u.waitForTimeout(300);
-        exige(/ya creó sus 2 voces de este mes/.test(await u.textContent("#vz-saldo")) && await u.isDisabled('#dlg-voz [data-vz="audio"]'), "la ventana no dice que el tour ya usó sus 2 voces del mes: " + (await u.textContent("#vz-saldo")));
+        exige(/ya creó sus 3 voces de este mes/.test(await u.textContent("#vz-saldo")) && await u.isDisabled('#dlg-voz [data-vz="audio"]'), "la ventana no dice que el tour ya usó sus 3 voces del mes: " + (await u.textContent("#vz-saldo")));
+        // Reporte de vlady hdz (2 dic 2026) y Amar: arriba del texto avisa que las voces son pocas y que lleve su guion listo
+        exige(/Cada tour crea hasta 3 voces al mes/.test(await u.textContent("#vz-limite").catch(() => "")) && /guion listo/.test(await u.textContent("#vz-limite")) && await u.evaluate(() => document.querySelector("#vz-limite").getBoundingClientRect().top < document.querySelector('#dlg-voz [data-vz-campo="texto"]').getBoundingClientRect().top), "la ventana no avisa arriba del texto que son 3 voces al mes y que lleve su guion listo");
         await u.click("#dlg-voz .dp-cerrar"); await u.waitForTimeout(300);
         exige(!n.errs.length && !u.errs.length, "errores en el estudio: " + n.errs.concat(u.errs).join(" | ").slice(0, 200));
       } finally {
@@ -6880,7 +6885,7 @@ async function capasPesadas(p) {
     });
     // Créditos de IA (Amar, 27 nov 2026): «necesito que yo no pague nada nunca, sino que tengan un límite de uso y si
     // quieren usar más, que paguen más». Lo de la licencia del mes se ve en créditos; lo que pasa se paga con un paquete.
-    await paso("Créditos de IA (Laboratorio, nace Solo yo): cada licencia trae sus créditos del mes; al acabarse, o al llegar a las 2 voces del tour, se compra un paquete de 300 que no vence y paga solo lo que pasa; la cuenta de prueba no compra", async () => {
+    await paso("Créditos de IA (Laboratorio, nace Solo yo): cada licencia trae sus créditos del mes; al acabarse, o al llegar a las 3 voces del tour, se compra un paquete de 300 que no vence y paga solo lo que pasa; la cuenta de prueba no compra", async () => {
       const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
       const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
       const tutoriales = async (p) => { const vistos = []; for (let i = 0, quieto = 0; i < 30 && quieto < 4; i++) { await p.waitForTimeout(700); if (await p.isVisible(".guia-tarjeta").catch(() => false)) { quieto = 0; vistos.push(await p.textContent(".guia-tarjeta")); await p.click('.guia-tarjeta [data-guia="seguir"]'); } else quieto++; } return vistos; };
@@ -6900,11 +6905,12 @@ async function capasPesadas(p) {
         await nuevoTour(p, "Creditos A"); const t1 = await idTour(p), t2 = await nuevo(p, "Creditos B"), t3 = await nuevo(p, "Creditos C"); // Interfaz pide una esfera
         let e = (await api(p, "api/voz?tour=" + t1)).d;
         exige(e.comprar === true && e.comprados === 0 && e.credito === 100 && e.paquete === 300 && e.tope === 5000, "la licencia Pro no ve sus créditos o no puede comprar: " + JSON.stringify(e).slice(0, 200));
-        // 1) Las 2 voces del tour salen de lo del mes; la tercera pide créditos comprados
+        // 1) Las 3 voces del tour salen de lo del mes; la cuarta pide créditos comprados
         let r = await voz(p, t1, 200); exige(r.s === 200 && r.d.pagados === 0, "la primera voz no salió de lo del mes: " + r.s);
         r = await voz(p, t1, 200); exige(r.s === 200 && r.d.pagados === 0, "la segunda voz no salió de lo del mes: " + r.s);
+        r = await voz(p, t1, 200); exige(r.s === 200 && r.d.pagados === 0, "la tercera voz no salió de lo del mes: " + r.s);
         r = await voz(p, t1, 250);
-        exige(r.s === 429 && r.d.limite === "creditos" && /ya creó sus 2 voces/.test(r.d.error) && /compra créditos de IA/i.test(r.d.error), "la tercera voz del tour sin créditos comprados no pide comprar: " + r.s + " " + JSON.stringify(r.d).slice(0, 160));
+        exige(r.s === 429 && r.d.limite === "creditos" && /ya creó sus 3 voces/.test(r.d.error) && /compra créditos de IA/i.test(r.d.error), "la cuarta voz del tour sin créditos comprados no pide comprar: " + r.s + " " + JSON.stringify(r.d).slice(0, 160));
         // 2) En la ventana: el saldo en créditos, el botón para comprar y su mini tutorial en Interfaz
         await p.goto(ESTUDIO + "/#t=" + t1); await p.reload(); await p.waitForTimeout(2500); await cerrarAnuncio(p);
         await p.click('#nav button:has-text("Interfaz")'); await p.waitForTimeout(1800);
@@ -6912,7 +6918,7 @@ async function capasPesadas(p) {
         exige(vistos.some((x) => /Nuevo: créditos de IA/.test(x)), "no salió el mini tutorial de los créditos: " + vistos.map((x) => x.slice(0, 40)).join(" | "));
         await p.click("#sk-voz-crear"); await p.waitForSelector("#dlg-voz[open] .vz-voz", { timeout: 8000 });
         await p.fill('#dlg-voz [data-vz-campo="texto"]', texto(250)); await p.waitForTimeout(300);
-        exige(/ya creó sus 2 voces/.test(await p.textContent("#vz-saldo")) && /compra créditos/i.test(await p.textContent("#vz-saldo")) && await p.isVisible("#vz-comprar") && await p.isDisabled('#dlg-voz [data-vz="audio"]'), "la ventana no dice que hace falta comprar créditos: " + (await p.textContent("#vz-saldo")));
+        exige(/ya creó sus 3 voces/.test(await p.textContent("#vz-saldo")) && /compra créditos/i.test(await p.textContent("#vz-saldo")) && await p.isVisible("#vz-comprar") && await p.isDisabled('#dlg-voz [data-vz="audio"]'), "la ventana no dice que hace falta comprar créditos: " + (await p.textContent("#vz-saldo")));
         if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, "creditos-ventana.png") });
         // 3) Comprar: el paquete de 300 por $299, se paga y queda en la cuenta
         await p.click("#vz-comprar"); await p.waitForSelector("#dlg-pago[open]", { timeout: 5000 }); await p.waitForTimeout(800);
@@ -6922,11 +6928,11 @@ async function capasPesadas(p) {
         await p.waitForFunction(() => /Tienes 300 créditos de IA más/.test((document.querySelector("#dlg-pago[open]") || {}).textContent || ""), null, { timeout: 20000 });
         e = (await api(p, "api/voz?tour=" + t1)).d;
         exige(e.comprados === 300, "el paquete no quedó en la cuenta: " + e.comprados);
-        // 4) Con créditos comprados la tercera voz sí sale y paga solo lo suyo (250 letras = 3 créditos)
+        // 4) Con créditos comprados la cuarta voz sí sale y paga solo lo suyo (250 letras = 3 créditos)
         r = await voz(p, t1, 250);
-        exige(r.s === 200 && r.d.pagados === 3 && r.d.comprados === 297, "la tercera voz no se pagó con 3 créditos comprados: " + r.s + " " + JSON.stringify(r.d).slice(0, 160));
+        exige(r.s === 200 && r.d.pagados === 3 && r.d.comprados === 297, "la cuarta voz no se pagó con 3 créditos comprados: " + r.s + " " + JSON.stringify(r.d).slice(0, 160));
         // 5) Al acabarse lo del mes (5,000 letras), solo lo que pasa sale de lo comprado
-        for (const [t, l] of [[t2, 1200], [t2, 1200], [t3, 1200]]) { r = await voz(p, t, l); exige(r.s === 200 && r.d.pagados === 0, "una voz dentro de lo del mes gastó créditos comprados: " + JSON.stringify(r.d).slice(0, 120)); }
+        for (const [t, l] of [[t2, 1200], [t2, 1200], [t3, 1000]]) { r = await voz(p, t, l); exige(r.s === 200 && r.d.pagados === 0, "una voz dentro de lo del mes gastó créditos comprados: " + JSON.stringify(r.d).slice(0, 120)); } // con las 600 de t1 llegan a 4,000 del mes
         r = await voz(p, t3, 1200);
         exige(r.s === 200 && r.d.pagados === 2 && r.d.usadas === 5000 && r.d.comprados === 295, "al pasar de lo del mes no pagó solo lo que sobra (1,000 del mes + 2 créditos): " + JSON.stringify(r.d).slice(0, 200));
         e = (await api(p, "api/voz?tour=" + t2)).d;
@@ -7135,6 +7141,25 @@ async function capasPesadas(p) {
         const tr = await n.evaluate(async () => { const a = document.getElementById("rl-descargar"); return a ? { peso: (await (await fetch(a.href)).arrayBuffer()).byteLength, nombre: a.getAttribute("download") } : { error: document.getElementById("rl-accion").textContent }; });
         exige(tr.peso > 20000 && /^reel-tezal-reel\.(mp4|webm)$/.test(tr.nombre), "grabando en tiempo real no salió el video: " + JSON.stringify(tr));
         await n.evaluate(() => localStorage.removeItem("mz-reel-modo"));
+        // Reporte de vlady hdz (2 dic 2026, Safari en Mac): «se queda atorado en el 1%». El codificador de Safari se guarda los
+        // cuadros y su fila no baja hasta que suelta. Aquí se imita ese codificador: el reel tiene que terminar igual.
+        await n.evaluate(() => {
+          const Real = window.VideoEncoder; window.__veReal = Real;
+          window.VideoEncoder = class {
+            constructor(i) { this._out = i.output; this._guardados = []; this._r = new Real({ output: (c, m) => this._guardados.push([c, m]), error: i.error }); }
+            static isConfigSupported(c) { return Real.isConfigSupported(c); }
+            configure(c) { this._r.configure(c); } get state() { return this._r.state; }
+            get encodeQueueSize() { return this._r.encodeQueueSize + this._guardados.length; }
+            encode(f, o) { this._r.encode(f, o); }
+            async flush() { await this._r.flush(); const g = this._guardados; this._guardados = []; g.forEach(([c, m]) => this._out(c, m)); }
+            close() { this._r.close(); }
+          };
+        });
+        await n.click('[data-rl="crear"]');
+        await n.waitForFunction(() => /Tu reel está listo/.test((document.querySelector("#rl-accion h3") || {}).textContent || "") || /rl-error/.test(document.getElementById("rl-accion").innerHTML), null, { timeout: 150000 }).catch(() => {});
+        const sf = await n.evaluate(async () => { const a = document.getElementById("rl-descargar"), v = document.getElementById("rl-video"); if (!a) return { error: document.getElementById("rl-accion").textContent.slice(0, 200) }; if (v.readyState < 1) await new Promise((ok) => { v.onloadedmetadata = ok; setTimeout(ok, 5000); }); return { peso: (await (await fetch(a.href)).arrayBuffer()).byteLength, w: v.videoWidth, h: v.videoHeight, dur: v.duration }; });
+        await n.evaluate(() => { window.VideoEncoder = window.__veReal; });
+        exige(sf.peso > 20000 && sf.w === 1080 && sf.h === 1920 && sf.dur > 8, "con un codificador como el de Safari (se guarda los cuadros) el reel se atoró: " + JSON.stringify(sf));
         exige(!n.errs.length, "errores: " + n.errs.join(" | ").slice(0, 200));
         // 3) Sin la función no sale; con ella, su mini tutorial
         const p = await pagina(cR); abiertos.push(p);
@@ -7613,8 +7638,10 @@ async function capasPesadas(p) {
         exige((await t.$$(raiz + " .mq-capa .mq-pin")).length === 2, nombre + ": no salen los 2 puntos en la maqueta");
         if (process.env.CAPTURAS) await t.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-" + nombre + ".png") });
         // La maqueta gira sola (sus puntos se mueven): el toque se manda directo al punto
-        await t.$eval(raiz + ' .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.click()); await t.waitForTimeout(1900);
+        await vigilarSalida(t, raiz);
+        await t.$eval(raiz + ' .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.click()); await t.waitForTimeout(2800);
         exige(!(await t.$(raiz + " .mq-capa")) && (await t.isVisible(raiz + " .mq-boton")), nombre + ": tocar el punto no entró a la esfera (o no quedó el botón «Maqueta»)");
+        exige(await t.evaluate(() => window.__mqSale && !window.__mqSale.cortina), nombre + ": al irse la maqueta se ve primero la esfera de antes: " + JSON.stringify(await t.evaluate(() => window.__mqSale)));
         await t.click(raiz + " .mq-boton"); await t.waitForSelector(raiz + " .mq-capa .mq-pin", { timeout: 15000 }); await t.waitForTimeout(400);
         exige(/Cerrar/.test(await t.textContent(raiz + " .mq-cerrar")) && (await t.$eval(raiz + ' .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.classList.contains("elegido"))), nombre + ": la maqueta no marca la esfera donde estás");
         await t.click(raiz + " .mq-cerrar"); await t.waitForTimeout(800);
@@ -7733,7 +7760,10 @@ async function capasPesadas(p) {
       const centro = rotY([Math.sin(vy) * Math.cos(vp), -Math.sin(vp), -Math.cos(vy) * Math.cos(vp)], th1);
       const P1 = [[249985, 1803, 2299975], [250035, 1804, 2299995], C1.map((c, k) => c + centro[k] * 40)];
       const E1 = P1.slice(0, 2).map((p) => { const v = [p[0] - C1[0], p[1] - C1[1], p[2] - C1[2]], L = Math.hypot(v[0], v[1], v[2]), w = rotY(v.map((x) => x / L), -th1); return [Math.atan2(w[0], -w[2]), -Math.asin(w[1])]; });
-      d.proyecto.maqueta.alin = { [esc[1]]: { esfera: E1, modelo: P1, error: 0 } };
+      // La otra esfera ya conectada (desde un dron, más alto): al conectar la segunda se crean solos los hotspots entre las dos
+      const C0 = [249990, 1840, 2299990], th0 = -0.4, P0 = [[249975, 1803, 2299980], [250020, 1805, 2300000], [249995, 1802, 2300030]];
+      const angulos = (C, th, P) => P.map((p) => { const v = [p[0] - C[0], p[1] - C[1], p[2] - C[2]], L = Math.hypot(v[0], v[1], v[2]), w = rotY(v.map((x) => x / L), -th); return [Math.atan2(w[0], -w[2]), -Math.asin(w[1])]; });
+      d.proyecto.maqueta.alin = { [esc[1]]: { esfera: E1, modelo: P1, error: 0 }, [esc[0]]: { esfera: angulos(C0, th0, P0), modelo: P0, error: 0 } };
       await n.goto(ESTUDIO + "/api/tours/" + id); // fuera del estudio, para que no lo vuelva a guardar encima
       exige((await n.evaluate(([u, d]) => fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), ["/api/tours/" + id, d])) === 200, "no se pudo preparar el tour de prueba");
       await n.goto(ESTUDIO + "/#t=" + id); await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n); await cerrarGuia(n);
@@ -7747,6 +7777,13 @@ async function capasPesadas(p) {
       d = await leer((x) => ((x.proyecto.maqueta.alin || {})[esc[1]] || {}).esfera && x.proyecto.maqueta.alin[esc[1]].esfera.length === 3 && x.proyecto.maqueta.alin[esc[1]].esfera.every(Boolean)); M = d.proyecto.maqueta;
       const pin1 = M.pins[esc[1]];
       exige(pin1 && Math.hypot(pin1[0] - C1[0], pin1[1] - C1[1], pin1[2] - C1[2]) < 1 && M.alin[esc[1]].error < 1, "su punto no quedó donde se tomó la esfera: " + JSON.stringify([pin1, C1, M.alin[esc[1]].error]));
+      // Amar (3 dic, en video): «que conectes todo al modelo y que ya esté conectado entre sí en las direcciones correctas…
+      // que aparezcan también sus hotspots en las esferas». Cada esfera conectada trae un hotspot hacia la otra, donde está.
+      const hsMq = (de, a) => (d.capas[de] || []).filter((c) => c.mq && c.tipo === "hotspot" && c.destino === a);
+      const haciaDe = (Ca, tha, Cb) => angulos(Ca, tha, [Cb])[0];
+      const cerca = (l, e) => l.length === 1 && Math.abs(Math.atan2(Math.sin(l[0].yaw - e[0]), Math.cos(l[0].yaw - e[0]))) < 0.03 && Math.abs(l[0].pitch - e[1]) < 0.03 && l[0].accion === "panorama";
+      exige(cerca(hsMq(esc[1], esc[0]), haciaDe(C1, th1, C0)) && cerca(hsMq(esc[0], esc[1]), haciaDe(C0, th0, C1)), "no se crearon los hotspots entre las esferas conectadas (o no apuntan a donde está la otra): " + JSON.stringify([hsMq(esc[1], esc[0]), haciaDe(C1, th1, C0), hsMq(esc[0], esc[1]), haciaDe(C0, th0, C1)]));
+      exige(/1 hotspot hacia las otras esferas conectadas/.test(await n.textContent("#mq-al-res")), "no dice que ya tiene su hotspot hacia la otra esfera: " + (await n.textContent("#mq-al-res")));
       await n.click('#mq-panel [data-mq-ed="probar-entrada"]'); await n.waitForTimeout(2200);
       if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-probar.png") });
       await n.click('#mq-panel [data-mq-ed="terminar"]'); await n.waitForTimeout(400);
@@ -7758,11 +7795,13 @@ async function capasPesadas(p) {
       const ctx = await navegador.newContext({ viewport: { width: 1280, height: 760 } }), t = await ctx.newPage(); t.errs = []; t.on("pageerror", (e) => t.errs.push(e.message));
       await t.goto(TOURS + "/" + id + "/"); await t.waitForTimeout(3000);
       await t.click("#pv-ui .mq-boton"); await t.waitForSelector('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', { timeout: 20000 }); await t.waitForTimeout(500);
+      await vigilarSalida(t, "#pv-ui");
       await t.$eval('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.click()); await t.waitForTimeout(1100);
       exige(await t.evaluate(() => { const c = document.querySelector("#pv-ui .mq-capa"); return !!c && !c.classList.contains("sale"); }), "tocar la esfera conectada no voló: cortó directo a la esfera");
       if (process.env.CAPTURAS) await t.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-3p-vuelo.png") });
-      await t.waitForTimeout(1400);
+      await t.waitForTimeout(2200);
       exige(!(await t.$("#pv-ui .mq-capa")) && await t.isVisible("#pv-ui .mq-boton"), "después del vuelo no entró a la esfera");
+      exige(await t.evaluate(() => window.__mqSale && !window.__mqSale.cortina), "al irse la maqueta se ve primero la esfera de antes: " + JSON.stringify(await t.evaluate(() => window.__mqSale)));
       await t.click("#pv-ui .mq-boton"); await t.waitForSelector("#pv-ui .mq-capa .mq-pin", { timeout: 15000 }); await t.waitForTimeout(1900);
       exige(await t.$eval('#pv-ui .mq-capa .mq-pin[data-mq="' + esc[1] + '"]', (b) => b.classList.contains("elegido")), "la maqueta no marca la esfera conectada donde estás");
       await t.click("#pv-ui .mq-cerrar"); await t.waitForTimeout(800);
