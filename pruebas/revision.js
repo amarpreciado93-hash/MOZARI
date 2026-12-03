@@ -27,7 +27,7 @@ const LIB = {
 const DUENO = "dueno@prueba.mx";
 // Las herramientas que salieron del Laboratorio a Pro y Desarrollos (nov 2026) y sus tutoriales de primera vez
 const LANZADAS = ["manzana-curvas", "estadisticas", "fichas", "referencia", "manzana-desfase", "foto360", "lotes-pdf", "carga-logo"];
-const GUIAS_NUEVAS = ["nuevo-estrella", "nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
+const GUIAS_NUEVAS = ["nuevo-3dvista", "nuevo-estrella", "nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---------- servidores locales (estudio y tours) ----------
@@ -152,6 +152,32 @@ function glbPrueba(op) {
   const cj = Buffer.alloc(8); cj.writeUInt32LE(txt.length, 0); cj.writeUInt32LE(0x4e4f534a, 4);
   const cb = Buffer.alloc(8); cb.writeUInt32LE(off, 0); cb.writeUInt32LE(0x004e4942, 4);
   return Buffer.concat([cab, cj, txt, cb, ...cuerpo]);
+}
+// Un PNG de prueba de w×h, de un color (o con pinta(x, y) → [r, g, b])
+function pngPrueba(w, h, color, pinta) {
+  const zlib = require("zlib");
+  const crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const trozo = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); };
+  const cruda = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * (w * 3 + 1) + 1 + x * 3, c = pinta ? pinta(x, y) : color; cruda[o] = c[0]; cruda[o + 1] = c[1]; cruda[o + 2] = c[2]; }
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo("IHDR", ihdr), trozo("IDAT", zlib.deflateSync(cruda, { level: 1 })), trozo("IEND", Buffer.alloc(0))]);
+}
+// Un .zip de prueba: [[nombre, Buffer, comprimir]] (sin comprimir o con deflate, como los .vtp de 3DVista)
+function zipPrueba(entradas) {
+  const zlib = require("zlib");
+  const crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const locales = [], centrales = []; let off = 0;
+  entradas.forEach(([nombre, datos, comprimir]) => {
+    const n = Buffer.from(nombre), d = comprimir ? zlib.deflateRawSync(datos) : datos, met = comprimir ? 8 : 0, c = crc(datos);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(met, 8); lh.writeUInt32LE(c, 14); lh.writeUInt32LE(d.length, 18); lh.writeUInt32LE(datos.length, 22); lh.writeUInt16LE(n.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(met, 10); ch.writeUInt32LE(c, 16); ch.writeUInt32LE(d.length, 20); ch.writeUInt32LE(datos.length, 24); ch.writeUInt16LE(n.length, 28); ch.writeUInt32LE(off, 42);
+    locales.push(lh, n, d); centrales.push(ch, n); off += 30 + n.length + d.length;
+  });
+  const cd = Buffer.concat(centrales), fin = Buffer.alloc(22); fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(entradas.length, 8); fin.writeUInt16LE(entradas.length, 10); fin.writeUInt32LE(cd.length, 12); fin.writeUInt32LE(off, 16);
+  return Buffer.concat([...locales, cd, fin]);
 }
 // Un WAV de prueba (tono suave) de tantos segundos
 function wavPrueba(seg) {
@@ -7789,6 +7815,15 @@ async function capasPesadas(p) {
       await n.click('#mq-panel [data-mq-ed="terminar"]'); await n.waitForTimeout(400);
       exige(/conectada con 3 puntos/.test(await n.textContent("#mq-panel")) && /Ajustar sus 3 puntos/.test(await n.textContent('#mq-panel [data-mq-ed="alinear"]').catch(() => "")), "la esfera no dice que está conectada con 3 puntos");
       exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      // Amar (3 dic): «no ha quedado listo lo de los hotspots»: sus esferas se conectaron antes de que existieran. Un tour así
+      // (conectado y sin estos hotspots): al abrirlo en el estudio salen solos, sin entrar a la Maqueta
+      d = await leer((x) => Object.values(x.capas).flat().filter((c) => c.mq).length === 2);
+      Object.keys(d.capas).forEach((k) => (d.capas[k] = d.capas[k].filter((c) => !c.mq)));
+      await n.goto(ESTUDIO + "/api/tours/" + id);
+      exige((await n.evaluate(([u, d]) => fetch(u, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), ["/api/tours/" + id, d])) === 200, "no se pudo preparar el tour sin hotspots");
+      await n.goto(ESTUDIO + "/#t=" + id); await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n); await cerrarGuia(n);
+      d = await leer((x) => Object.values(x.capas).flat().filter((c) => c.mq).length === 2);
+      exige(cerca(hsMq(esc[1], esc[0]), haciaDe(C1, th1, C0)) && cerca(hsMq(esc[0], esc[1]), haciaDe(C0, th0, C1)), "un tour conectado de antes no sacó sus hotspots al abrirlo: " + JSON.stringify([hsMq(esc[1], esc[0]), hsMq(esc[0], esc[1])]));
       // 4) En el tour: tocar el punto de la esfera conectada no corta, vuela hasta adentro de ella (tarda más) y entra; al abrir la
       // maqueta desde ahí, empieza dentro de la esfera y sale volando
       exige((await n.evaluate((id) => fetch("api/tours/" + id + "/publicar", { method: "POST" }).then((r) => r.status), id)) === 200, "no se pudo publicar");
@@ -7807,6 +7842,136 @@ async function capasPesadas(p) {
       await t.click("#pv-ui .mq-cerrar"); await t.waitForTimeout(800);
       exige(!t.errs.length, "errores en el tour: " + t.errs.join(" | ").slice(0, 200));
       await ctx.close(); await n.context().close();
+    });
+    // Pedido de Amar (3 dic 2026): «tengo varios tours en 3DVista… no es viable volverlos a armar… una carpeta de esas,
+    // literalmente ponerla, que se convierta y que lo abra Mozari». Proyecto de prueba armado como los de 3DVista: project.vtp
+    // (zip con script.js), las fotos en media/panoramas, imágenes en hotspots/ y popups/ y la música en media/audios.
+    await paso("Importar de 3DVista (Laboratorio, nace Solo yo): eliges la carpeta del proyecto y sale el tour con sus esferas, nombres, vista de inicio, color, hotspots, fichas, imágenes y música; si se corta, sigue donde se quedó", async () => {
+      const api = (p, ruta, op) => p.evaluate(([r, o]) => fetch(r, o).then(async (x) => ({ s: x.status, d: await x.json().catch(() => null) })), [ruta, op || {}]);
+      const L = (v) => ({ value: v, class: "LocaleValue" });
+      const json = {
+        enablePanorama3DTransition: true,
+        locales: [{ data: { "panorama_A.label": L("Entrada"), "panorama_B.label": L("Jardín"), "panorama_C.label": L("Perdida"), "popup_F.path": L("popups/FICHA TOMATE.png"), "audio_M.path": L("media/audios/musica.wav"), "PopupWebFrameBehaviour_W.url": L("https://example.com/") } }],
+        medias: ["this.panorama_A", "this.panorama_B", "this.panorama_C"],
+        definitions: [
+          { id: "panorama_A", class: "PanoramaEditable", paths: ["media/panoramas/entrada.png"], camera: "this.panorama_A_camera", pose: { class: "PanoramaPose", yaw: 0, pitch: 0, roll: 0 },
+            frames: [{ class: "CubicPanoramaFrame", filter: { class: "ImageFilters", colorMatrixFilter: { matrix: [1.2, 0, 0, 0, 10, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0] } } }],
+            overlays: ["this.ov_link", "this.ov_label", "this.ov_ficha", "this.ov_web", "this.ov_texto", "this.ov_apagado", "this.ov_c"] },
+          { id: "panorama_A_camera", class: "PanoramaCamera", initialPosition: { class: "PanoramaCameraPosition", yaw: 30, pitch: -10 } },
+          { id: "panorama_B", class: "PanoramaEditable", paths: ["media/panoramas/jardin.png"], camera: "this.panorama_B_camera", overlays: ["this.ov_back"] },
+          { id: "panorama_B_camera", class: "PanoramaCamera", initialPosition: { class: "PanoramaCameraPosition", yaw: 0, pitch: 0 } },
+          { id: "panorama_C", class: "PanoramaEditable", paths: ["media/panoramas/perdida.png"], overlays: [] },
+          // Zona casi invisible que lleva al Jardín, y a 8° su etiqueta: la etiqueta se queda con la acción
+          { id: "ov_link", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayAnimatedBitmapImage", yaw: 20, pitch: -10, opacity: 0.01, hfov: 10, path: "hotspots/Hotspot_X.png" }], areas: ["this.area_link"] },
+          { id: "area_link", class: "HotspotPanoramaOverlayArea", behaviours: ["this.beh_link"] },
+          { id: "beh_link", class: "PanoramaBehaviour", action: "openPanorama", media: "this.panorama_B" },
+          { id: "ov_label", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayBitmapImage", yaw: 20, pitch: -2, hfov: 20, rotationX: -30, path: "hotspots/etiqueta.png" }], areas: [] },
+          // Un call-out que abre su ficha técnica (popup)
+          { id: "ov_ficha", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayBitmapImage", yaw: -60, pitch: 5, hfov: 12, path: "hotspots/callout.png" }], areas: ["this.area_ficha"] },
+          { id: "area_ficha", class: "HotspotPanoramaOverlayArea", behaviours: ["this.beh_ficha"] },
+          { id: "beh_ficha", class: "PopupPanoramaOverlayBehaviour", action: "openPopupPanoramaOverlay", overlay: "this.popup_F" },
+          { id: "popup_F", class: "PopupPanoramaOverlayEditable", yaw: -60, pitch: 0 },
+          // Un punto visible que abre una página web
+          { id: "ov_web", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayAnimatedBitmapImage", yaw: 100, pitch: 0, opacity: 1, hfov: 8 }], areas: ["this.area_web"] },
+          { id: "area_web", class: "HotspotPanoramaOverlayArea", behaviours: ["this.PopupWebFrameBehaviour_W"] },
+          { id: "PopupWebFrameBehaviour_W", class: "PopupWebFrameBehaviour", action: "openPopupWebFrame" },
+          { id: "ov_texto", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayTextImage", yaw: 0, pitch: 0 }], areas: [] },
+          { id: "ov_apagado", class: "HotspotPanoramaOverlayEditable", enabled: false, items: [{ class: "HotspotPanoramaOverlayBitmapImage", yaw: 50, pitch: 0, hfov: 10, path: "hotspots/etiqueta.png" }], areas: [] },
+          { id: "ov_c", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayAnimatedBitmapImage", yaw: -120, pitch: -20, opacity: 1, hfov: 10 }], areas: ["this.area_c"] },
+          { id: "area_c", class: "HotspotPanoramaOverlayArea", behaviours: ["this.beh_c"] },
+          { id: "beh_c", class: "PanoramaBehaviour", media: "this.panorama_C" },
+          { id: "ov_back", class: "HotspotPanoramaOverlayEditable", enabled: true, items: [{ class: "HotspotPanoramaOverlayAnimatedBitmapImage", yaw: -170, pitch: -15, opacity: 1, hfov: 10 }], areas: ["this.area_back"] },
+          { id: "area_back", class: "HotspotPanoramaOverlayArea", behaviours: ["this.beh_back"] },
+          { id: "beh_back", class: "PanoramaBehaviour", media: "this.panorama_A" },
+          { id: "audio_M", class: "MediaAudio" },
+        ],
+      };
+      const vtp = zipPrueba([["fonts/", Buffer.alloc(0)], ["info", Buffer.from('{"class":"SkinInfo"}')], ["script.js", Buffer.from(JSON.stringify(json)), true], ["hotspots/Hotspot_X.png", pngPrueba(16, 16, [255, 255, 255])]]);
+      // La carpeta del proyecto en disco, como la que guarda 3DVista (el selector de carpetas pide una carpeta de verdad)
+      const os = require("os"), raiz = fs.mkdtempSync(path.join(os.tmpdir(), "i3-")), carpeta = path.join(raiz, "Proyecto Prueba 3DVista"), sinVtp = path.join(raiz, "Solo fotos");
+      const poner = (rel, buf) => { const f = path.join(carpeta, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, buf); };
+      poner("project.vtp", vtp);
+      poner("media/panoramas/entrada.png", pngPrueba(2048, 1024, [100, 100, 100]));
+      poner("media/panoramas/jardin.png", pngPrueba(2048, 1024, null, (x, y) => (y < 512 ? [120, 170, 210] : [90, 140, 70])));
+      poner("hotspots/etiqueta.png", pngPrueba(200, 60, [240, 240, 240]));
+      poner("hotspots/callout.png", pngPrueba(300, 120, [200, 40, 40]));
+      poner("popups/FICHA TOMATE.png", pngPrueba(600, 800, [250, 250, 240]));
+      poner("media/audios/musica.wav", wavPrueba(4));
+      fs.mkdirSync(sinVtp, { recursive: true }); fs.writeFileSync(path.join(sinVtp, "entrada.png"), pngPrueba(64, 32, [100, 100, 100]));
+      const J = (m, c) => ({ method: m, headers: { "content-type": "application/json" }, body: JSON.stringify(c) });
+      const dueno = await pagina(DUENO), correo = "i3-" + Date.now() + "@prueba.mx";
+      const antes = (((await api(dueno, "api/admin/laboratorio")).d.funciones || []).find((f) => f.clave === "importar-3dvista") || {});
+      exige(antes.clave === "importar-3dvista" && (antes.modo || "yo") === "yo", "«Importar de 3DVista» no está en el Laboratorio o no nace «Solo yo»: " + JSON.stringify(antes).slice(0, 120));
+      // Una cuenta que no la tiene no la ve
+      const u = await pagina("sin-i3-" + Date.now() + "@prueba.mx"); await u.waitForTimeout(1500);
+      exige(!(await u.isVisible("[data-i3-nuevo]")), "una cuenta normal ya ve «Importar de 3DVista» (debe nacer en el Laboratorio)");
+      await u.context().close();
+      exige((await api(dueno, "api/admin/laboratorio/importar-3dvista", J("PUT", { modo: "probadores", probadores: [correo] }))).s === 200, "no se pudo dar la función a la cuenta de prueba");
+      const n = await pagina(correo);
+      try {
+        // 1) Mis Tours: la tarjeta «Importar de 3DVista» y su mini tutorial la primera vez
+        await cerrarAnuncio(n); await n.waitForTimeout(1200);
+        exige(await n.isVisible("[data-i3-nuevo]"), "en Mis Tours no sale «Importar de 3DVista»");
+        // Los tutoriales que salgan (la bienvenida de la cuenta nueva y el de esta función): se leen y se pasan
+        const vistos = []; let conAnim = false;
+        for (let i = 0, quieto = 0; i < 30 && quieto < 4; i++) {
+          await n.waitForTimeout(700);
+          if (!(await n.isVisible(".guia-tarjeta").catch(() => false))) { quieto++; continue; }
+          quieto = 0; const t = await n.textContent(".guia-tarjeta"); vistos.push(t);
+          if (/importar de 3DVista/i.test(t)) { conAnim = !!(await n.$(".guia-tarjeta .guia-anim")); if (process.env.CAPTURAS) { await n.waitForTimeout(4200); await n.screenshot({ path: path.join(process.env.CAPTURAS, "i3-tutorial.png") }); } }
+          await n.click('.guia-tarjeta [data-guia="seguir"]').catch(() => {}); await cerrarAnuncio(n);
+        }
+        exige(vistos.some((t) => /importar de 3DVista/i.test(t)) && conAnim, "la primera vez no sale el mini tutorial de importar de 3DVista (con su animación): " + vistos.map((t) => t.slice(0, 40)).join(" | "));
+        // 2) Crea el tour y lo abre con el importador
+        await Promise.all([n.waitForNavigation({ timeout: 15000 }).catch(() => {}), n.click("[data-i3-nuevo]")]);
+        await n.waitForSelector("#dlg-3dv[open]", { timeout: 15000 }); await cerrarAnuncio(n);
+        const id = await idTour(n);
+        exige(id && /Elegir la carpeta/.test(await n.textContent("#dlg-3dv")), "no se abrió el importador en el tour nuevo");
+        // 3) Una carpeta sin project.vtp: lo dice
+        await n.setInputFiles("#i3-carpeta", sinVtp); await n.waitForSelector("#i3-error", { timeout: 10000 });
+        exige(/project\.vtp/.test(await n.textContent("#i3-error")), "una carpeta sin proyecto no avisa: " + (await n.textContent("#dlg-3dv")));
+        // 4) La carpeta del proyecto: el resumen
+        await n.setInputFiles("#i3-carpeta", carpeta); await n.waitForSelector('#dlg-3dv [data-i3="importar"]', { timeout: 15000 });
+        const res = await n.textContent("#dlg-3dv");
+        exige(/2\s*esferas/.test(res) && /2\s*hotspots entre esferas/.test(res) && /1\s*fichas/.test(res) && /2\s*imágenes/.test(res) && /1\s*páginas web/.test(res) && /La música/.test(res) && /perdida\.png/.test(res) && /1 textos de 3DVista no se pasan/.test(res),
+          "el resumen no dice lo que trae el proyecto: " + res.replace(/\s+/g, " ").slice(0, 600));
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "i3-resumen.png") });
+        // 5) Crear el tour
+        await cerrarAnuncio(n); await n.click('#dlg-3dv [data-i3="importar"]');
+        await n.waitForFunction(() => /Listo\./.test((document.getElementById("dlg-3dv") || {}).textContent || ""), null, { timeout: 150000 });
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "i3-listo.png") });
+        const leer = async (listo) => { let d; for (let i = 0; i < 20; i++) { d = (await api(n, "api/tours/" + id)).d; if (!listo || listo(d)) return d; await n.waitForTimeout(500); } return d; };
+        let d = await leer((x) => x.escenas.length === 2 && x.proyecto.musica && x.proyecto.musica.archivo && Object.values(x.capas).flat().length >= 4);
+        const A = d.escenas.find((e) => e.nombre === "Entrada"), B = d.escenas.find((e) => e.nombre === "Jardín"), r = (g) => (g * Math.PI) / 180, cerca = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.002;
+        exige(A && B && d.escenas.length === 2 && d.proyecto.escenaInicial === A.id && d.escenas[0].id === A.id, "no quedaron las 2 esferas con sus nombres y la de inicio: " + JSON.stringify(d.escenas.map((e) => e.nombre)));
+        exige(cerca(A.vista.yaw, r(30)) && cerca(A.vista.pitch, r(10)), "la vista de inicio no es la de 3DVista: " + JSON.stringify(A.vista));
+        exige(d.proyecto.nombre === "Proyecto Prueba 3DVista", "el tour no tomó el nombre de la carpeta: " + d.proyecto.nombre);
+        const cA = d.capas[A.id] || [], cB = d.capas[B.id] || [];
+        const eti = cA.find((c) => c.tipo === "imagen" && c.nombre === "etiqueta"), cal = cA.find((c) => c.tipo === "imagen" && c.nombre === "callout"), web = cA.find((c) => c.accion === "web"), vuelta = cB.find((c) => c.tipo === "hotspot");
+        exige(eti && eti.accion === "panorama" && eti.destino === B.id && cerca(eti.yaw, r(20)) && cerca(eti.pitch, r(2)) && eti.t3d && eti.t3d.inclinar === 30 && Math.abs(eti.tamano - 141) <= 1 && Math.abs(eti.proporcion - 0.3) < 0.01 && eti.de3dv,
+          "la etiqueta no quedó con su lugar, tamaño, inclinación y la acción de la zona invisible: " + JSON.stringify(eti));
+        exige(cal && cal.accion === "imagen" && /^archivos\/3dv-/.test(cal.imagen || "") && /^archivos\/3dv-/.test(cal.foto || ""), "el call-out no abre su ficha: " + JSON.stringify(cal));
+        exige(web && web.tipo === "hotspot" && web.url === "https://example.com/" && cerca(web.yaw, r(100)), "el punto de la página web no quedó: " + JSON.stringify(web));
+        exige(!cA.some((c) => c.tipo === "hotspot" && c.accion === "panorama") && cA.length === 3, "sobran capas en la Entrada (zona invisible, texto, apagado o la esfera que falta): " + JSON.stringify(cA.map((c) => [c.tipo, c.nombre, c.accion])));
+        exige(vuelta && vuelta.accion === "panorama" && vuelta.destino === A.id && cerca(vuelta.yaw, r(-170)) && cerca(vuelta.pitch, r(15)), "el hotspot de regreso no quedó: " + JSON.stringify(vuelta));
+        // El color de 3DVista (rojo × 1.2 + 10): la Entrada era gris 100
+        const col = await n.evaluate(async (u) => { const b = await (await fetch(u)).blob(), bm = await createImageBitmap(b), c = new OffscreenCanvas(bm.width, bm.height), x = c.getContext("2d"); x.drawImage(bm, 0, 0); const px = x.getImageData(0, 0, bm.width, bm.height).data; let rr = 0, gg = 0, k = 0; for (let i = 0; i < px.length; i += 40) { rr += px[i]; gg += px[i + 1]; k++; } return [rr / k, gg / k]; }, "t/" + id + "/escenas/" + A.id + "/preview.jpg");
+        exige(Math.abs(col[0] - 130) < 8 && Math.abs(col[1] - 100) < 8, "la esfera no trae el ajuste de color de 3DVista: " + JSON.stringify(col));
+        // 6) Si se corta y se vuelve a elegir la carpeta: no repite esferas ni capas
+        await n.click('#dlg-3dv [data-i3="cerrar"]').catch(() => {}); await n.waitForTimeout(400);
+        await n.click('#nav button:has-text("Panoramas")'); await n.waitForTimeout(300); await n.click('#subtabs button:has-text("Lista")'); await n.waitForTimeout(800);
+        exige(await n.isVisible("[data-i3-abrir]"), "en Panoramas no se puede volver a abrir el importador");
+        await n.click("[data-i3-abrir]"); await n.waitForSelector("#dlg-3dv[open]");
+        await n.click('#dlg-3dv [data-i3="otra"]').catch(() => {}); await n.waitForTimeout(300);
+        await n.setInputFiles("#i3-carpeta", carpeta); await n.waitForSelector('#dlg-3dv [data-i3="importar"]', { timeout: 15000 });
+        await n.click('#dlg-3dv [data-i3="importar"]'); await n.waitForFunction(() => /Listo\./.test((document.getElementById("dlg-3dv") || {}).textContent || ""), null, { timeout: 60000 });
+        d = await leer();
+        exige(d.escenas.length === 2 && (d.capas[A.id] || []).length === 3 && (d.capas[B.id] || []).length === 1, "al volver a importar se repitieron esferas o capas: " + d.escenas.length + " esferas, " + JSON.stringify([(d.capas[A.id] || []).length, (d.capas[B.id] || []).length]));
+        exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      } finally {
+        await api(dueno, "api/admin/laboratorio/importar-3dvista", J("PUT", { modo: antes.modo || "yo", probadores: antes.probadores || [] })).catch(() => {});
+        await n.context().close(); await dueno.context().close();
+      }
     });
     // Reporte de José Sánchez (30 nov 2026, cuenta de prueba, laptop de 1366×615): «no puedo cargar ni voz ni música». Mozari sí
     // rechazaba su archivo con su aviso, pero el aviso salía hasta abajo de la ventana (después de la lista de voces) y no lo veía;

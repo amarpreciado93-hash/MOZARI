@@ -784,6 +784,13 @@
   .mq-ed-barra { height: 4px; border-radius: 4px; background: var(--mz-linea-neutra); overflow: hidden; }
   .mq-ed-barra i { display: block; height: 100%; background: var(--mz-lima); transition: width 0.25s ease; }
   .mq-ed .nota.aviso { color: #E8B339; }
+  .dlg-3dv { width: min(560px, calc(100vw - 32px)); }
+  .i3 .i3-lista { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .i3 .i3-ok { margin: 0; } .i3 .rl-barra { height: 8px; }
+  .hueco.i3-tarjeta { cursor: pointer; background: none; color: inherit; font: inherit; transition: border-color 0.15s, background 0.15s; }
+  .hueco.i3-tarjeta:hover, .hueco.i3-tarjeta:focus-visible { border-color: var(--mz-lima); background: var(--mz-lima-suave); outline: none; }
+  .hueco.i3-tarjeta[disabled] { cursor: progress; opacity: 0.7; }
+  .i3-tarjeta svg { width: 28px; height: 28px; color: var(--mz-lima); }
   .mq-ed.alinear { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); }
   .mq-esf { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; border-left: 1px solid var(--mz-linea-neutra); background: var(--mz-superficie); }
   .mq-esf[hidden] { display: none; }
@@ -2571,6 +2578,7 @@
 <dialog class="dlg-pago dlg-voz" id="dlg-voz" aria-labelledby="vz-titulo"></dialog>
 <!-- solo-estudio:inicio -->
 <dialog class="dlg-an" id="dlg-animar" aria-label="Reencuadrar y animar"></dialog>
+<dialog class="dlg-pago dlg-3dv" id="dlg-3dv" aria-labelledby="i3-titulo"></dialog>
 <!-- solo-estudio:fin -->
 <dialog class="dlg-pago dlg-regalo" id="dlg-regalo" aria-labelledby="rg-titulo"></dialog>
 <aside class="manual" id="manual" hidden aria-label="Manual de Mozari"><div class="mn-cab"><b>Manual de Mozari</b><button class="dp-cerrar" id="mn-cerrar" aria-label="Cerrar el manual">×</button></div><input class="mn-buscar" id="mn-buscar" type="search" placeholder="Busca: lote, PDF, publicar…" aria-label="Buscar en el manual"><div class="mn-cuerpo" id="mn-cuerpo"></div><div class="mn-pie"><span>¿No se resolvió?</span><button class="btn-sec" data-reportar>Reportar un error</button></div></aside>
@@ -6075,7 +6083,9 @@
           (enLab("tours-link") && t.publicado && t.privado !== "1" ? '<div class="card-link"><button class="mini" type="button" data-copiar-link="' + t.id + '">' + ICO_LINK + 'Copiar link</button><a class="mini" href="' + esc(linkDeTour(t.id)) + '" target="_blank" rel="noopener" data-abrir-link>Abrir ↗</a></div>' : "") + "</div></div>";
       }).join("") +
         '<form class="hueco nuevo-tour" id="nuevo-tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><b>Nuevo tour</b>' +
-        '<input class="entrada" name="nombre" maxlength="60" placeholder="Nombre del tour" required><button class="btn-prim" type="submit">Crear</button></form>' + tarjetaTutorial("ver-tutorial") +
+        '<input class="entrada" name="nombre" maxlength="60" placeholder="Nombre del tour" required><button class="btn-prim" type="submit">Crear</button></form>' +
+        (enLab("importar-3dvista") ? '<button class="hueco i3-tarjeta" type="button" data-i3-nuevo><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3 3 3-3"/></svg><b>Importar de 3DVista</b><span class="nota">Elige la carpeta de tu proyecto y Mozari arma el tour</span></button>' : "") +
+        tarjetaTutorial("ver-tutorial") +
         // Equipo: los tours que otros te compartieron (los trabajas con su licencia; no se borran desde aquí)
         (toursCompartidos.length ? '<h3 class="tours-sec">Compartidos contigo<small>Tours de otras cuentas en los que estás en su equipo.</small></h3>' + toursCompartidos.map((t) => {
           const foto = t.portada ? "t/" + t.id + "/" + t.portada : t.inicial ? "t/" + t.id + "/escenas/" + t.inicial + "/1/f/0/0.jpg" : VACIA_IMG;
@@ -6083,6 +6093,7 @@
             (t.id === TOUR ? '<span class="badge">ABIERTO</span>' : '<span class="badge">COMPARTIDO</span>') + "</div>" +
             '<div class="cuerpo"><span class="nombre">' + esc(t.nombre || "Tour") + '</span><div class="chips"><span class="chip-dato">de ' + esc(t.duenoNombre || "otra cuenta") + '</span><span class="chip-dato">' + fecha(t.actualizado) + "</span></div></div></div>";
         }).join("") : "");
+      if (enLab("importar-3dvista") && typeof pasos3dv === "function") guiaNueva("nuevo-3dvista", pasos3dv, () => nav.sec === "tours");
       return;
     }
     const todas = Object.values(est.capas).flat();
@@ -6094,6 +6105,13 @@
   }
   $("tours").addEventListener("click", async (ev) => {
     if (MODO !== "nube") { if (ev.target.closest("[data-abrir-tour]")) ir("proyecto", "general"); return; }
+    const i3 = ev.target.closest("[data-i3-nuevo]");
+    if (i3) {
+      i3.disabled = true;
+      const r = await fetch("api/tours", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nombre: "Importado de 3DVista" }) }).catch(() => null);
+      if (!r || !r.ok) { const e = r ? await r.json().catch(() => ({})) : {}; i3.disabled = false; avisar(e.error || "No se pudo crear el tour"); return; }
+      const { id } = await r.json(); location.hash = "t=" + id + "&importar3dv"; location.reload(); return;
+    }
     if (ev.target.closest("[data-abrir-link]")) return; // abre el tour publicado en otra pestaña, no el editor
     const cl = ev.target.closest("[data-copiar-link]");
     if (cl) {
@@ -9413,7 +9431,7 @@
     }).join("") +
       (MODO === "nube"
         ? '<label class="hueco subir" id="subir-zona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><b>Subir esferas</b><span class="nota">Arrastra aquí tus JPG 360 (2:1) o haz clic. Mozari las prepara para la web en tu computadora.</span><input type="file" id="subir-archivo" accept="image/jpeg,image/png,image/webp" multiple hidden></label>' +
-          (typeof tarjetaMaqueta === "function" ? tarjetaMaqueta() : "") +
+          (typeof tarjetaMaqueta === "function" ? tarjetaMaqueta() : "") + (typeof tarjeta3dv === "function" ? tarjeta3dv() : "") +
           // Fotos de ejemplo (Laboratorio «ejemplo»): quien no trae sus fotos 360 a la mano prueba con 2 de muestra
           (!est.escenas.length ? tarjetaTutorial("ver-tutorial-pano") : "") +
           (enLab("ejemplo") && !est.escenas.length ? '<button class="hueco ejemplo" id="subir-ejemplo" type="button"><span class="ej-fotos"><img src="ejemplos/vista-aerea-chica.jpg" alt=""><img src="ejemplos/entrada-chica.jpg" alt=""></span><b>Probar con fotos de ejemplo</b><span class="nota">¿No traes tus fotos 360 a la mano? Carga 2 de muestra y practica: conéctalas, ponles texto y publica.</span></button>' : "")
@@ -10194,7 +10212,7 @@
   const SOMBREADOR_F = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 color;
-uniform int uModo, uCara; uniform vec4 uTile, uPropio, uPad; uniform sampler2D uTex;
+uniform int uModo, uCara; uniform vec4 uTile, uPropio, uPad, uCR, uCG, uCB; uniform vec3 uCO; uniform sampler2D uTex;
 const float PI = 3.141592653589793;
 void main(){
   vec3 d;
@@ -10210,9 +10228,10 @@ void main(){
   float yaw = atan(d.x, d.z), pitch = atan(d.y, length(d.xz));
   vec2 st = vec2(fract(yaw / (2.0 * PI) + 0.5), min(0.5 - pitch / PI, 0.9999999));
   if (st.x < uPropio.x || st.x >= uPropio.z || st.y < uPropio.y || st.y >= uPropio.w) discard;
-  color = vec4(texture(uTex, (st - uPad.xy) / (uPad.zw - uPad.xy)).rgb, 1.0);
+  vec4 c = vec4(texture(uTex, (st - uPad.xy) / (uPad.zw - uPad.xy)).rgb, 1.0);
+  color = vec4(clamp(vec3(dot(uCR, c), dot(uCG, c), dot(uCB, c)) + uCO, 0.0, 1.0), 1.0);
 }`;
-  function crearProyector(bitmap, lado) {
+  function crearProyector(bitmap, lado, color) {
     const cv = new OffscreenCanvas(lado, lado);
     const gl = cv.getContext("webgl2", { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
     if (!gl) throw new Error("Este navegador no tiene WebGL2. Usa Chrome.");
@@ -10220,7 +10239,10 @@ void main(){
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, SOMBREADOR_V)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, SOMBREADOR_F));
     gl.linkProgram(pr); gl.useProgram(pr);
-    const U = {}; ["uModo", "uCara", "uTile", "uPropio", "uPad", "uTex"].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
+    const U = {}; ["uModo", "uCara", "uTile", "uPropio", "uPad", "uTex", "uCR", "uCG", "uCB", "uCO"].forEach((k) => (U[k] = gl.getUniformLocation(pr, k)));
+    // Color: por omisión tal cual. Importando de 3DVista, su matriz de color (4×5, la última columna en 0-255)
+    const m = Array.isArray(color) && color.length === 20 ? color : [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+    gl.uniform4f(U.uCR, m[0], m[1], m[2], m[3]); gl.uniform4f(U.uCG, m[5], m[6], m[7], m[8]); gl.uniform4f(U.uCB, m[10], m[11], m[12], m[13]); gl.uniform3f(U.uCO, m[4] / 255, m[9] / 255, m[14] / 255);
     return { cv, gl, U, piezas: [] };
   }
   // Parte la esfera en piezas que quepan en la tarjeta de video (con 2 px de margen para que no haya costuras)
@@ -10297,7 +10319,7 @@ void main(){
     }
     throw new Error("No se pudo subir " + ruta);
   }
-  async function prepararEsfera(file, avance) {
+  async function prepararEsfera(file, avance, op = {}) {
     avance("Leyendo la esfera…", 0);
     let bitmap;
     try { bitmap = await createImageBitmap(file); }
@@ -10307,7 +10329,7 @@ void main(){
     const id = idEsfera(file.name), carpeta = "escenas/" + id + "/";
     const cara = tamCaraDe(W), niveles = nivelesDe(cara, SUBIDA.TILE), L = niveles.length - 1;
     const top = niveles[L], nTop = top.size / top.tileSize;
-    const P = crearProyector(bitmap, top.tileSize);
+    const P = crearProyector(bitmap, top.tileSize, op.color);
     await cargarPiezas(P, bitmap);
     bitmap.close();
     // Cola de subida en paralelo
@@ -18466,6 +18488,268 @@ void main(){
   const existeEsf = (id) => est.escenas.some((e) => e.id === id);
   const gradosPl = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
   /* solo-estudio:inicio */
+  // =================== IMPORTAR DE 3DVISTA (Laboratorio «importar-3dvista», pedido de Amar 3 dic 2026) ===================
+  // «Tengo varios tours en 3DVista que ya me pasé mucho tiempo de construcción… no es viable volverlos a armar. Lo que quiero
+  // es una carpeta de esas, literalmente ponerla, que se convierta y que lo abra Mozari y lo interprete».
+  // Se elige la carpeta del PROYECTO de 3DVista (la que trae project.vtp, media/panoramas con las fotos originales, hotspots/
+  // y popups/). project.vtp es un .zip con script.js: un JSON con todo el proyecto. Aquí se lee en el navegador y se arma:
+  //   · cada esfera con su foto original, su nombre, su vista de inicio y su ajuste de color (la matriz de color de 3DVista)
+  //   · hotspots que llevan a otra esfera → hotspots de Mozari; los que abren una ficha (popup) → «Imagen en ventana»;
+  //     los de página web → «Página en ventana»
+  //   · las imágenes (call-outs, logos) → imágenes en 3D con su tamaño e inclinación
+  //   · en 3DVista muchos hotspots son zonas casi invisibles junto a su imagen: la acción pasa a esa imagen (a 15° o menos)
+  //   · la música
+  // Ángulos: 3DVista usa grados, yaw a la derecha y pitch hacia arriba; Mozari, radianes y pitch hacia abajo (yaw igual).
+  // Si se corta (se cierra la pestaña), al volver a elegir la carpeta sigue donde se quedó: P().de3dv = { esferas: { id de
+  // 3DVista: id de Mozari }, imgs: { ruta: { ruta, prop } } }. Las capas que puso la importación llevan de3dv: true y se
+  // vuelven a poner completas en cada vuelta (las que hiciste tú no se tocan).
+  const I3 = { estado: "inicio", res: null, error: "", avance: null, archivos: null };
+  const RAD3 = Math.PI / 180;
+  async function leerZip(file) {
+    const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), td = new TextDecoder();
+    let e = buf.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("zip");
+    const ent = {}, n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+    for (let i = 0; i < n && dv.getUint32(p, true) === 0x02014b50; i++) {
+      const ln = dv.getUint16(p + 28, true);
+      ent[td.decode(buf.subarray(p + 46, p + 46 + ln))] = { met: dv.getUint16(p + 10, true), tam: dv.getUint32(p + 20, true), off: dv.getUint32(p + 42, true) };
+      p += 46 + ln + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+    }
+    return {
+      nombres: Object.keys(ent),
+      async sacar(nombre) {
+        const z = ent[nombre]; if (!z) return null;
+        const ini = z.off + 30 + dv.getUint16(z.off + 26, true) + dv.getUint16(z.off + 28, true), datos = buf.slice(ini, ini + z.tam);
+        if (z.met === 0) return datos;
+        if (z.met !== 8 || !window.DecompressionStream) throw new Error("zip");
+        return new Uint8Array(await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+      },
+    };
+  }
+  // Busca un archivo del proyecto («media/panoramas/a.jpg») entre los de la carpeta: por su ruta y, si no, por su nombre
+  function buscador3dv(archivos) {
+    const porRuta = new Map(), porNombre = new Map(), limpio = (s) => String(s || "").replace(/\\/g, "/").normalize("NFC").toLowerCase();
+    archivos.forEach((f) => {
+      const r = limpio(f.webkitRelativePath || f.name), sin = r.includes("/") ? r.slice(r.indexOf("/") + 1) : r;
+      porRuta.set(sin, f); const b = r.split("/").pop(); if (!porNombre.has(b)) porNombre.set(b, f);
+    });
+    return (ruta) => { const r = limpio(ruta); return porRuta.get(r) || porNombre.get(r.split("/").pop()) || null; };
+  }
+  // Del script.js de 3DVista a una lista simple de esferas con sus elementos
+  function analizar3dv(d, buscar, zipHs) {
+    const porId = {}, todos = [];
+    const visita = (o) => { if (o && typeof o === "object") { if (o.class) { todos.push(o); if (o.id) porId[o.id] = o; } for (const k in o) visita(o[k]); } };
+    visita(d);
+    const ref = (s) => (typeof s === "string" ? (s.startsWith("this.") ? porId[s.slice(5)] : null) : s && typeof s === "object" ? s : null);
+    const loc = {}; (d.locales || []).forEach((l) => Object.entries((l && l.data) || {}).forEach(([k, v]) => { if (!(k in loc) && v && v.value !== undefined) loc[k] = v.value; }));
+    const base = (r) => String(r || "").split("/").pop().replace(/\.[a-z0-9]+$/i, "");
+    let panos = (Array.isArray(d.medias) ? d.medias.map(ref) : todos).filter((o) => o && o.class === "PanoramaEditable");
+    if (!panos.length) panos = todos.filter((o) => o.class === "PanoramaEditable");
+    panos = panos.filter((p, i) => panos.indexOf(p) === i);
+    const R = { esferas: [], faltan: [], musica: null, n: { hotspots: 0, fichas: 0, imagenes: 0, web: 0, textos: 0 }, imgFaltan: new Set() };
+    const existeImg = (ruta) => !!(buscar(ruta) || (zipHs && zipHs.nombres.includes(ruta)));
+    panos.forEach((p) => {
+      const ruta = (p.paths || [])[0] || "", cam = ref(p.camera), ip = cam && cam.initialPosition, fm = (p.frames || [])[0];
+      const cm = fm && fm.filter && fm.filter.colorMatrixFilter && fm.filter.colorMatrixFilter.matrix;
+      const e = { id3: p.id, nombre: String(loc[p.id + ".label"] || p.label || base(ruta) || "Esfera").trim().slice(0, 60), ruta, file: buscar(ruta), elementos: [],
+        vista: ip ? { yaw: normYaw((+ip.yaw || 0) * RAD3), pitch: -(+ip.pitch || 0) * RAD3, fov: ip.hfov ? Math.min(1.8, Math.max(0.6, 2 * Math.atan(Math.tan(((+ip.hfov) * RAD3) / 2) * 0.5625))) : 1.4 } : null,
+        color: Array.isArray(cm) && cm.length === 20 && cm.every((x) => isFinite(x)) ? cm.map(Number) : null };
+      if (!e.file) R.faltan.push(ruta || e.nombre);
+      const zonas = [];
+      (p.overlays || []).map(ref).forEach((ov) => {
+        if (!ov || ov.enabled === false || ov.class !== "HotspotPanoramaOverlayEditable") return;
+        const bs = [].concat(...(ov.areas || []).map(ref).filter(Boolean).map((a) => (a.behaviours || []).map(ref).filter(Boolean)));
+        let acc = null;
+        for (const b of bs) {
+          const m = ref(b.media);
+          if (b.class === "PanoramaBehaviour" && m && m.class === "PanoramaEditable") { acc = { tipo: "panorama", id3: m.id }; break; }
+          if (b.class === "PopupPanoramaOverlayBehaviour") { const po = ref(b.overlay) || ref(b.popup), r = po && loc[po.id + ".path"]; if (r && existeImg(r)) { acc = { tipo: "imagen", ruta: r }; break; } }
+          if (b.class === "PopupWebFrameBehaviour" || b.class === "LinkBehaviour") { const u = String(loc[b.id + ".url"] || b.url || ""); if (/^https?:\/\//i.test(u)) { acc = { tipo: b.class === "LinkBehaviour" ? "url" : "web", url: u }; break; } }
+        }
+        (ov.items || []).forEach((it) => {
+          const yaw = +it.yaw, pitch = +it.pitch;
+          if (!isFinite(yaw) || !isFinite(pitch)) return;
+          if (it.class === "HotspotPanoramaOverlayTextImage") { R.n.textos++; return; }
+          const visible = !(+it.opacity < 0.1), r = String(it.path || "");
+          if (it.class === "HotspotPanoramaOverlayBitmapImage" && visible && r && existeImg(r)) e.elementos.push({ tipo: "imagen", yaw, pitch, hfov: +it.hfov || 10, ruta: r, rx: +it.rotationX || 0, ry: +it.rotationY || 0, rz: +it.rotationZ || 0, acc });
+          else if (acc) { const z = { tipo: "hotspot", yaw, pitch, acc }; if (visible) e.elementos.push(z); else zonas.push(z); }
+        });
+      });
+      // Zona casi invisible: su acción pasa a la imagen sin acción más cercana (a 15° o menos); si no hay, es un hotspot
+      const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.pitch * RAD3) * Math.sin(b.pitch * RAD3) + Math.cos(a.pitch * RAD3) * Math.cos(b.pitch * RAD3) * Math.cos((a.yaw - b.yaw) * RAD3)))) / RAD3;
+      zonas.forEach((z) => {
+        let mejor = null, dmin = 15;
+        e.elementos.forEach((el) => { if (el.tipo === "imagen" && !el.acc) { const dd = ang(z, el); if (dd < dmin) { dmin = dd; mejor = el; } } });
+        if (mejor) mejor.acc = z.acc; else e.elementos.push(z);
+      });
+      R.esferas.push(e);
+    });
+    // Lo que sí se va a traer: de las esferas con foto, y los hotspots que llevan a una esfera con foto
+    const conFoto = new Set(R.esferas.filter((e) => e.file).map((e) => e.id3));
+    R.esferas.filter((e) => e.file).forEach((e) => e.elementos.forEach((el) => {
+      if (el.acc && el.acc.tipo === "panorama") { if (conFoto.has(el.acc.id3)) R.n.hotspots++; } else if (el.acc && el.acc.tipo === "imagen") R.n.fichas++; else if (el.acc) R.n.web++;
+      if (el.tipo === "imagen") R.n.imagenes++;
+    }));
+    // La música: la primera que traiga su archivo en la carpeta
+    todos.filter((o) => o.class === "MediaAudio").some((a) => { const f = buscar(loc[a.id + ".path"] || ""); if (f) R.musica = f; return !!f; });
+    return R;
+  }
+  // Lee la carpeta elegida
+  async function leerCarpeta3dv(files) {
+    const archivos = [...files], vtp = archivos.find((f) => /\.vtp$/i.test(f.name));
+    if (!vtp) throw new Error("En esa carpeta no está el archivo del proyecto (project.vtp). Elige la carpeta del proyecto de 3DVista, la que tiene project.vtp y la carpeta media.");
+    let zip, json;
+    try { zip = await leerZip(vtp); const js = await zip.sacar("script.js"); json = JSON.parse(new TextDecoder().decode(js)); }
+    catch (e) { throw new Error("No se pudo leer el proyecto de 3DVista. Ábrelo y guárdalo de nuevo en 3DVista, y vuelve a intentar."); }
+    const buscar = buscador3dv(archivos), R = analizar3dv(json, buscar, zip);
+    if (!R.esferas.length) throw new Error("El proyecto no trae esferas.");
+    const carpeta = (archivos[0].webkitRelativePath || "").split("/")[0];
+    R.nombre = (carpeta || vtp.name.replace(/\.vtp$/i, "") || "Tour de 3DVista").slice(0, 60);
+    R.buscar = buscar; R.zip = zip;
+    return R;
+  }
+  // Una imagen del proyecto (de la carpeta o de dentro del .vtp) subida al tour, una sola vez por archivo
+  async function imagen3dv(R, ruta, maxLado, png) {
+    const H = P().de3dv.imgs, k = ruta + "|" + maxLado;
+    if (H[k]) return H[k];
+    let blob = R.buscar(ruta);
+    if (!blob && R.zip && R.zip.nombres.includes(ruta)) { const b = await R.zip.sacar(ruta); if (b) blob = new Blob([b], { type: /\.png$/i.test(ruta) ? "image/png" : "image/jpeg" }); }
+    if (!blob) return null;
+    let bm; try { bm = await createImageBitmap(blob); } catch (e) { return null; }
+    const s = Math.min(1, maxLado / Math.max(bm.width, bm.height)), cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(bm.width * s)); cv.height = Math.max(1, Math.round(bm.height * s));
+    cv.getContext("2d").drawImage(bm, 0, 0, cv.width, cv.height); bm.close();
+    const r = await medio(cv, png ? "image/png" : "image/jpeg", 0.9, "3dv-" + Math.random().toString(36).slice(2, 7));
+    H[k] = { ruta: r, prop: +(cv.height / cv.width).toFixed(4) };
+    return H[k];
+  }
+  // Arma el tour: esferas (y sigue donde se quedó), imágenes, capas, música y la esfera de inicio
+  async function importar3dv(R, paso) {
+    const G = (P().de3dv = P().de3dv && typeof P().de3dv === "object" ? P().de3dv : {});
+    G.esferas = G.esferas || {}; G.imgs = G.imgs || {};
+    const listas = () => R.esferas.filter((e) => G.esferas[e.id3] && escena(G.esferas[e.id3])).length;
+    for (let i = 0; i < R.esferas.length; i++) {
+      const e = R.esferas[i];
+      if ((G.esferas[e.id3] && escena(G.esferas[e.id3])) || !e.file) continue;
+      if (planT() && planT().esferas !== null && est.escenas.length >= planT().esferas) throw new Error("Tu plan incluye " + planT().esferas + " esferas por tour: se importaron " + listas() + ".");
+      const d = await prepararEsfera(e.file, (t, x) => paso("Esfera " + (i + 1) + " de " + R.esferas.length + " · " + e.nombre + " · " + t, (i + x) / R.esferas.length * 0.85), { color: e.color });
+      meta[d.id] = d;
+      est.escenas.push({ id: d.id, nombre: e.nombre, vista: e.vista || d.vista });
+      est.capas[d.id] = est.capas[d.id] || [];
+      G.esferas[e.id3] = d.id;
+      normalizar(); guardar();
+    }
+    const RADIO = (h) => Math.max(4, Math.min(3000, Math.round(800 * Math.tan(Math.min(170, Math.max(0.3, h)) * RAD3 / 2)))); // un punto de 1° mide 7
+    const lim = (v, a) => Math.max(-a, Math.min(a, Math.round(v)));
+    let faltan = 0, hechas = 0;
+    const total = R.esferas.reduce((s, e) => s + e.elementos.length, 0) || 1;
+    for (const e of R.esferas) {
+      const id = G.esferas[e.id3]; if (!id || !escena(id)) continue;
+      const L = (est.capas[id] = (est.capas[id] || []).filter((c) => !c.de3dv));
+      for (const el of e.elementos) {
+        hechas++; paso("Hotspots e imágenes de «" + e.nombre + "»", 0.85 + 0.14 * (hechas / total));
+        let acc = {};
+        if (el.acc && el.acc.tipo === "panorama") { const dest = G.esferas[el.acc.id3]; if (!dest || !escena(dest) || dest === id) { if (el.tipo !== "imagen") continue; } else acc = { accion: "panorama", destino: dest, llegada: "frente" }; }
+        else if (el.acc && el.acc.tipo === "imagen") { const im = await imagen3dv(R, el.acc.ruta, 2000, false); if (im) acc = { accion: "imagen", imagen: im.ruta }; else faltan++; }
+        else if (el.acc && (el.acc.tipo === "web" || el.acc.tipo === "url")) acc = { accion: el.acc.tipo, url: el.acc.url };
+        const yaw = +normYaw(el.yaw * RAD3).toFixed(4), pitch = +(-el.pitch * RAD3).toFixed(4);
+        if (el.tipo === "imagen") {
+          const im = await imagen3dv(R, el.ruta, 1600, true);
+          if (!im) { faltan++; continue; }
+          L.push(Object.assign({ id: nuevoId(), tipo: "imagen", nombre: el.ruta.split("/").pop().replace(/\.[a-z0-9]+$/i, "").slice(0, 40) || "Imagen", visible: true, yaw, pitch, en3d: true, foto: im.ruta, proporcion: im.prop, tamano: RADIO(el.hfov), opacidad: 1,
+            t3d: { inclinar: lim(-el.rx, 85), girar: lim(-el.ry, 85), rotar: lim(-el.rz, 180), ancho: 1, alto: 1 }, de3dv: true }, acc));
+        } else if (acc.accion) L.push(Object.assign({ id: nuevoId(), tipo: "hotspot", nombre: acc.accion === "panorama" ? "Hotspot → " + nombreDe(acc.destino) : acc.accion === "imagen" ? "Ficha" : "Página", visible: true, yaw, pitch, de3dv: true }, acc));
+      }
+    }
+    if (R.musica && !(P().musica && P().musica.archivo)) { paso("Subiendo la música…", 0.99); await ponerMusica(R.musica, true).catch(() => {}); }
+    const ini = G.esferas[(R.esferas.find((e) => G.esferas[e.id3] && escena(G.esferas[e.id3])) || {}).id3];
+    if (ini) ponerInicial(ini);
+    if (R.nombre && /^Importado de 3DVista$/.test(P().nombre || "")) P().nombre = R.nombre;
+    normalizar(); guardar(); pintarResumen();
+    return { esferas: listas(), faltan };
+  }
+  function pintar3dv() {
+    const d = $("dlg-3dv"); if (!d) return;
+    const R = I3.res, n = R && R.n;
+    let h = '<div class="dp-cuerpo i3"><button type="button" class="dp-cerrar" data-i3="cerrar" aria-label="Cerrar">×</button><span class="etiq">Laboratorio</span><h2 id="i3-titulo">Importar de 3DVista</h2>';
+    if (I3.estado === "inicio" || I3.estado === "leyendo") {
+      h += '<p>Elige la carpeta de tu <b>proyecto</b> de 3DVista: la que tiene <b>project.vtp</b> y la carpeta <b>media</b> con tus fotos. Mozari lee tus esferas, hotspots, fichas e imágenes y arma el tour.</p>' +
+        '<div class="ub-acc"><label class="btn-prim" for="i3-carpeta">' + (I3.estado === "leyendo" ? "Leyendo el proyecto…" : "Elegir la carpeta") + '</label><input type="file" id="i3-carpeta" webkitdirectory directory multiple hidden></div>' +
+        '<p class="nota">Tu proyecto de 3DVista no cambia. La interfaz (botones y menús de 3DVista) no pasa: tu tour usa una plantilla de Mozari.</p>';
+    } else if (I3.estado === "resumen") {
+      h += "<p>De <b>" + esc(R.nombre) + "</b> vas a traer:</p><ul class=\"i3-lista\"><li><b>" + (R.esferas.length - R.faltan.length) + "</b> esferas, con sus nombres, su vista de inicio y su color</li><li><b>" + n.hotspots + "</b> hotspots entre esferas</li>" +
+        (n.fichas ? "<li><b>" + n.fichas + "</b> fichas (se abren en ventana)</li>" : "") + (n.imagenes ? "<li><b>" + n.imagenes + "</b> imágenes (call-outs y logos)</li>" : "") + (n.web ? "<li><b>" + n.web + "</b> páginas web</li>" : "") + (R.musica ? "<li>La música</li>" : "") + "</ul>" +
+        (R.faltan.length ? '<p class="ub-error">No están en la carpeta las fotos de ' + R.faltan.length + (R.faltan.length === 1 ? " esfera" : " esferas") + ": " + esc(R.faltan.slice(0, 4).map((x) => x.split("/").pop()).join(", ")) + (R.faltan.length > 4 ? "…" : "") + ". Esas no se importan.</p>" : "") +
+        (n.textos ? '<p class="nota">' + n.textos + " textos de 3DVista no se pasan: agrégalos en Mozari si los necesitas.</p>" : "") +
+        '<p class="nota">Tarda según el tamaño de tus fotos (unos segundos por esfera). No cierres esta pestaña; si se corta, vuelve a elegir la carpeta y sigue donde se quedó.</p>' +
+        '<div class="ub-acc"><button type="button" class="btn-prim" data-i3="importar">Crear el tour</button><button type="button" class="btn-sec" data-i3="otra">Elegir otra carpeta</button></div>';
+    } else if (I3.estado === "importando") {
+      h += '<p id="i3-paso">' + esc((I3.avance && I3.avance.t) || "Empezando…") + '</p><div class="rl-barra"><i id="i3-barra" style="width:' + Math.round(((I3.avance && I3.avance.x) || 0) * 100) + '%"></i></div><p class="nota">No cierres esta pestaña.</p>';
+    } else if (I3.estado === "listo") {
+      h += '<p class="i3-ok"><b>Listo.</b> Se importaron ' + I3.listo.esferas + (I3.listo.esferas === 1 ? " esfera" : " esferas") + " con sus hotspots, fichas e imágenes." + (I3.listo.faltan ? " " + I3.listo.faltan + " imágenes no estaban en la carpeta." : "") + "</p>" +
+        '<p class="nota">Revísalo en <b>Vista previa</b>. Las imágenes y hotspots que vienen de 3DVista se editan como cualquier capa en Panoramas → Capas.</p><div class="ub-acc"><button type="button" class="btn-prim" data-i3="ver">Ver en Vista previa</button><button type="button" class="btn-sec" data-i3="cerrar">Cerrar</button></div>';
+    }
+    if (I3.error) h += '<p class="ub-error" role="alert" id="i3-error">' + esc(I3.error) + "</p>";
+    d.innerHTML = h + "</div>";
+  }
+  function abrirImportar3dv() {
+    if (MODO !== "nube" || !TOUR || !enLab("importar-3dvista")) return;
+    if (I3.estado !== "importando") Object.assign(I3, { estado: I3.res ? "resumen" : "inicio", error: "" });
+    pintar3dv(); const d = $("dlg-3dv"); if (!d.open) d.showModal();
+  }
+  function tarjeta3dv() {
+    if (MODO !== "nube" || !enLab("importar-3dvista") || (est.escenas.length && !P().de3dv)) return "";
+    return '<button class="hueco i3-tarjeta" type="button" data-i3-abrir><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3 3 3-3"/></svg>' +
+      "<b>Importar de 3DVista</b><span class=\"nota\">" + (P().de3dv ? "Si se cortó, elige otra vez la carpeta y sigue donde se quedó." : "Elige la carpeta de tu proyecto de 3DVista y Mozari arma el tour.") + "</span></button>";
+  }
+  $("pano-lista").addEventListener("click", (ev) => { if (ev.target.closest("[data-i3-abrir]")) abrirImportar3dv(); });
+  $("dlg-3dv").addEventListener("change", async (ev) => {
+    if (ev.target.id !== "i3-carpeta" || !ev.target.files.length) return;
+    const files = ev.target.files;
+    Object.assign(I3, { estado: "leyendo", error: "" }); pintar3dv();
+    try { I3.res = await leerCarpeta3dv(files); I3.estado = "resumen"; }
+    catch (e) { Object.assign(I3, { estado: "inicio", error: e.message || "No se pudo leer la carpeta" }); }
+    pintar3dv();
+  });
+  $("dlg-3dv").addEventListener("cancel", (ev) => { if (I3.estado === "importando") ev.preventDefault(); });
+  $("dlg-3dv").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-i3]"), a = b && b.dataset.i3;
+    if (!a) return;
+    if (a === "cerrar" && I3.estado !== "importando") { $("dlg-3dv").close(); return; }
+    if (a === "otra") { Object.assign(I3, { estado: "inicio", res: null, error: "" }); pintar3dv(); return; }
+    if (a === "ver") { $("dlg-3dv").close(); $("abrir-previa").click(); return; }
+    if (a === "importar" && I3.res && I3.estado === "resumen") {
+      Object.assign(I3, { estado: "importando", error: "", avance: { t: "Empezando…", x: 0 } }); pintar3dv();
+      subiendo = true;
+      try {
+        I3.listo = await importar3dv(I3.res, (t, x) => { I3.avance = { t, x }; const p = $("i3-paso"), br = $("i3-barra"); if (p) p.textContent = t; if (br) br.style.width = Math.round(x * 100) + "%"; });
+        I3.estado = "listo";
+      } catch (e) { Object.assign(I3, { estado: "resumen", error: (e.message || "Algo falló") + " Vuelve a darle a «Crear el tour»: sigue donde se quedó." }); }
+      subiendo = false;
+      pintar3dv(); if (nav.sec === "panoramas") pintarLista();
+    }
+  });
+  // Mini tutorial: una carpeta de 3DVista entra y sale el tour con sus esferas conectadas
+  function animImportar3dv(svg, t) {
+    const k = sv((t - 0.6) / 1.2), lleg = sv((t - 2.2) / 1.0), hs = sv((t - 3.4) / 0.8);
+    let h = '<rect width="360" height="200" fill="#1a2014"/>';
+    const fx = 60 + 70 * k, fy = 70;
+    h += '<g opacity="' + (1 - lleg * 0.9).toFixed(2) + '"><path d="M' + (fx - 34) + " " + (fy - 18) + "h22l8 8h40v52h-70z\" fill=\"#E3B25C\"/><text x=\"" + fx + '" y="' + (fy + 20) + '" font-size="10" font-weight="700" text-anchor="middle" fill="#0b0b0b">project.vtp</text></g>';
+    h += '<path d="M150 100h50M192 92l8 8-8 8" fill="none" stroke="#D5FF40" stroke-width="3" stroke-linecap="round" opacity="' + k.toFixed(2) + '"/>';
+    const cs = [[232, 46], [300, 46], [232, 112], [300, 112]];
+    cs.forEach(([x, y], i) => {
+      const o = sv((t - 2.2 - i * 0.2) / 0.6);
+      h += '<g opacity="' + o.toFixed(2) + '"><rect x="' + (x - 28) + '" y="' + (y - 22) + '" width="56" height="44" rx="6" fill="' + ["#6a9fb0", "#7fa37a", "#9a8a7a", "#5f8a4a"][i] + '"/><rect x="' + (x - 28) + '" y="' + (y + 6) + '" width="56" height="16" fill="rgba(0,0,0,.18)"/></g>';
+    });
+    if (hs > 0) h += '<g opacity="' + hs.toFixed(2) + '" stroke="#D5FF40" stroke-width="2" fill="none"><path d="M260 46h12M232 68v22M300 68v22M260 112h12"/></g>' + cs.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#D5FF40" opacity="' + hs.toFixed(2) + '"/>').join("");
+    h += '<text x="180" y="190" fill="#fff" font-size="11" font-weight="600" text-anchor="middle">' + (hs > 0.3 ? "Listo: esferas, hotspots, fichas e imágenes" : t > 2.2 ? "Mozari arma el tour" : "Eliges la carpeta del proyecto de 3DVista") + "</text>";
+    svg.innerHTML = h;
+  }
+  const pasos3dv = () => [{ el: () => document.querySelector("[data-i3-nuevo]") || document.querySelector("[data-i3-abrir]"), titulo: "Nuevo: importar de 3DVista", anim: animImportar3dv, dur: 4.8,
+    texto: "Elige la carpeta de tu <b>proyecto de 3DVista</b> (la que tiene project.vtp y media). Mozari trae tus <b>esferas</b>, sus <b>hotspots</b>, las <b>fichas</b> y las <b>imágenes</b>, y arma el tour. Tu proyecto de 3DVista no cambia." }];
+  /* solo-estudio:fin */
+
+  /* solo-estudio:inicio */
   // =================== MEDIA → MAQUETA (Laboratorio «maquetas») ===================
   // Pedido de Amar (dic 2026): las «maquetas digitales» de su curso, que hoy arma en 3DVista. Se sube el modelo 3D del
   // proyecto en .glb (el de fotogrametría de Metashape), se elige cada esfera y se le da un clic en el modelo para ponerle
@@ -18625,6 +18909,12 @@ void main(){
     hotspotsMaqueta();
     guardar();
   }
+  // Al abrir el tour en el estudio: si hay 2 o más esferas conectadas, sus hotspots se ponen (o se acomodan) solos
+  function revisarHotspotsMq() {
+    const M = maquetaDe();
+    if (MODO !== "nube" || !TOUR || !M || !M.alin || Object.keys(M.alin).filter((id) => escena(id)).length < 2) return;
+    pedirMaqueta().then(() => { const antes = JSON.stringify(est.capas); hotspotsMaqueta(); if (JSON.stringify(est.capas) !== antes) guardar(); }).catch(() => {});
+  }
   // Al enderezar el modelo, las esferas conectadas recalculan su lugar
   function resolverConectadas() {
     const M = maquetaDe(); if (!M || !M.alin || !MQE.visor) return;
@@ -18637,10 +18927,19 @@ void main(){
   // (se editan, se ven en el tour y en el .zip), marcados mq: true: se mueven solos si se vuelve a conectar y se quitan si la
   // esfera deja de estar conectada. Si de A a B ya había un hotspot hecho a mano, ese se respeta y no se crea otro.
   const hsMq = (id) => (est.capas[id] || []).filter((c) => c.mq && c.tipo === "hotspot").length;
+  // Sin el modelo abierto también se calcula: las direcciones no dependen de dónde esté el modelo, solo de su giro
+  // (Amar, 3 dic: «no ha quedado listo lo de los hotspots»: sus esferas ya estaban conectadas desde antes y no salían).
+  function solMq(M, a) {
+    if (!a || !Array.isArray(a.esfera) || !Array.isArray(a.modelo) || a.esfera.length < 3 || a.modelo.length < 3 || a.esfera.concat(a.modelo).some((q) => !q)) return null;
+    if (MQE.visor) return MQE.visor.resolver(a.esfera, a.modelo);
+    if (!window.VisorMaqueta || !VisorMaqueta.resolver3) return null;
+    const g = ((+M.giro || 0) * Math.PI) / 180, c = Math.cos(g), sn = Math.sin(g); // como el modelo: girado sobre x
+    return VisorMaqueta.resolver3(a.esfera, a.modelo.map((p) => [+p[0], p[1] * c - p[2] * sn, p[1] * sn + p[2] * c]));
+  }
   function hotspotsMaqueta() {
     const M = maquetaDe(), sols = {};
-    if (M && M.alin && MQE.visor && window.VisorMaqueta) Object.keys(M.alin).forEach((id) => { const a = M.alin[id], r = escena(id) && a && MQE.visor.resolver(a.esfera, a.modelo); if (r && r.error <= 15) sols[id] = r; });
-    if (M && !MQE.visor) return; // sin el modelo abierto no se puede calcular: se deja como estaba
+    if (M && !MQE.visor && !(window.VisorMaqueta && VisorMaqueta.resolver3)) return; // sin con qué calcular: se deja como estaba
+    if (M && M.alin) Object.keys(M.alin).forEach((id) => { const r = escena(id) && solMq(M, M.alin[id]); if (r && r.error <= 15) sols[id] = r; });
     est.escenas.forEach((e) => { const L = est.capas[e.id]; if (L) for (let i = L.length - 1; i >= 0; i--) if (L[i].mq && (!sols[e.id] || !sols[L[i].destino])) L.splice(i, 1); });
     const ids = Object.keys(sols);
     ids.forEach((a) => {
@@ -19488,7 +19787,9 @@ void main(){
     if (!NUBE.admin) $("copiar").hidden = true; // herramienta interna: los usuarios no la necesitan
     if (!TOUR) { $("b-proj").textContent = "Elige un tour"; ir("tours", "todos"); return; }
     pintarResumen();
-    if (/nuevo/.test(location.hash)) { history.replaceState(null, "", "#t=" + TOUR); ir("panoramas", "lista"); avisar("Tour creado. Sube tus esferas."); }
+    if (typeof revisarHotspotsMq === "function") revisarHotspotsMq();
+    if (/importar3dv/.test(location.hash) && typeof abrirImportar3dv === "function") { history.replaceState(null, "", "#t=" + TOUR); ir("panoramas", "lista"); abrirImportar3dv(); }
+    else if (/nuevo/.test(location.hash)) { history.replaceState(null, "", "#t=" + TOUR); ir("panoramas", "lista"); avisar("Tour creado. Sube tus esferas."); }
     else ir(est.escenas.length ? "proyecto" : "panoramas", est.escenas.length ? "general" : "lista");
     return;
   }

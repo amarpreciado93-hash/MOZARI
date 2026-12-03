@@ -1251,3 +1251,39 @@
   esferas…»: mide qué tan rápido llega la esfera nueva a la mitad del cambio (pide que vaya frenando) y con la máquina de
   pruebas cargada midió 0.89×. Corrida sola pasa (llega desde 0.73×): es de tiempos, no de estos cambios (no tocan las
   transiciones).
+
+## 3 dic 2026 · Importar de 3DVista (Laboratorio, nace «Solo yo»)
+
+- Pedido de Amar: «tengo varios tours en 3DVista que ya me pasé mucho tiempo de construcción… no es viable volverlos a
+  armar… lo que quiero es una carpeta de esas, literalmente ponerla, que se convierta y que lo abra Mozari y lo interprete».
+  Probado contra su proyecto ENZA ZADEN 2026 (41 esferas, 1.9 GB).
+- Qué se elige: la carpeta del PROYECTO de 3DVista (no la del tour exportado): trae project.vtp, media/panoramas con las
+  fotos originales, hotspots/ (call-outs y logos), popups/ (fichas técnicas) y media/audios. project.vtp es un .zip con
+  script.js, un JSON con todo el proyecto. Se lee en el navegador (lector de .zip propio, con DecompressionStream).
+- Qué pasa a Mozari: cada esfera con su foto original, su nombre, su vista de inicio y su ajuste de color (la matriz de
+  color de 3DVista se aplica al hacer las piezas de la esfera; sin ella la esfera sale igual que siempre); hotspots que
+  llevan a otra esfera → hotspots de Mozari («ver de frente» al llegar); los que abren una ficha (popup de imagen) →
+  «Imagen en ventana»; páginas web → «Página en ventana»; las imágenes (call-outs, logos, puntos) → imágenes en 3D con su
+  tamaño (ancho angular de 3DVista) e inclinación; la música; la primera esfera es la de inicio y el tour toma el nombre de
+  la carpeta. En ENZA ZADEN: 41 esferas, 311 hotspots, 80 fichas, 418 imágenes, 4 páginas, la música.
+- En 3DVista muchos hotspots son una zona casi invisible (opacidad 0.01) junto a su imagen: la acción de la zona pasa a la
+  imagen sin acción más cercana (a 15° o menos); si no hay imagen cerca, queda como hotspot de Mozari.
+- No pasa: la interfaz de 3DVista (botones, menús), los íconos animados (se usa el hotspot de Mozari), los textos de 3DVista
+  (se avisa cuántos), el video y lo que use pose/giro de la esfera (ENZA no tiene).
+- Ángulos: 3DVista usa grados, yaw a la derecha y pitch hacia arriba; Mozari radianes y pitch hacia abajo. Se comprobó
+  sobre la foto aérea de ENZA (las zonas «Campo abierto» caen sobre el campo). Inclinación de las imágenes: inclinar =
+  −rotationX, girar = −rotationY (el eje vertical va al revés); falta que Amar compare con su tour de 3DVista.
+- Si se corta: al volver a elegir la carpeta sigue donde se quedó (P().de3dv guarda qué esfera de 3DVista es cuál y las
+  imágenes ya subidas); las capas importadas llevan de3dv: true y se reponen completas; las que hizo el usuario no se tocan.
+- Dónde: Mis Tours → «Importar de 3DVista» (crea el tour y lo abre con el importador) y, en un tour vacío o ya importado,
+  Panoramas → Lista. Mini tutorial «nuevo-3dvista». Prueba nueva con un proyecto armado como los de 3DVista.
+
+## 3 dic 2026 · Maquetas: los hotspots entre esferas conectadas salen solos también en tours conectados de antes
+
+- Amar: «no ha quedado listo lo de los hotspots». Su tour «fotogramétrico» tenía E1, E2 y E3 conectadas con 3 puntos
+  (empatan a 0.26°, 0.39° y 0.18°) desde antes de que existieran estos hotspots, y solo se creaban al volver a conectar.
+  Ahora, al abrir el tour en el estudio, si hay 2 o más esferas conectadas se ponen (o se acomodan) solos, sin entrar a la
+  Maqueta. Se calculan sin abrir el modelo: las direcciones entre esferas solo dependen del giro del modelo, no de dónde
+  esté. En el tour publicado salen al volver a publicar.
+
+- Revisión completa: 150 de 150 pruebas pasaron (3 dic 2026).
