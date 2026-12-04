@@ -3737,7 +3737,25 @@
     }));
     // Textos aplicados a varias esferas: siempre de frente, porque su giro en 3D cambia con cada punto de vista
     Object.values(est.capas).forEach((l) => l.forEach((c) => { if (c.tipo === "texto" && c.vinculo && c.en3d === undefined) c.en3d = false; }));
+    repararLotesSueltos();
     sincronizarTerreno(false);
+  }
+  // Lotes de una manzana que no está en su esfera (reporte de vlady hdz, 4 dic 2026, tour «RANCHO DOLORES 2»: «me aparece
+  // una manzana sobrepuesta y no la puedo quitar»). La manzana de otra esfera se recalculaba dentro de la esfera abierta y
+  // dejaba ahí sus lotes, mal puestos y sin forma de borrarlos («quita lotes desde la manzana», y la manzana no está). Si su
+  // manzana existe en otra esfera, son esa copia rota y se quitan; si no existe en ninguna, quedan como lotes sueltos.
+  function repararLotesSueltos() {
+    const madres = (l) => new Set((l || []).filter((x) => x.manzana || x.mzPlano || x.edificio).map((x) => x.id));
+    const todas = new Set(); Object.values(est.capas).forEach((l) => madres(l).forEach((m) => todas.add(m)));
+    let n = 0;
+    Object.keys(est.capas).forEach((id) => {
+      const aqui = madres(est.capas[id]), l = est.capas[id] || [];
+      const quedan = l.filter((x) => !(x.deManzana && !aqui.has(x.deManzana) && todas.has(x.deManzana)));
+      n += l.length - quedan.length;
+      quedan.forEach((x) => { if (x.deManzana && !aqui.has(x.deManzana)) { delete x.deManzana; delete x.iManzana; n++; } });
+      est.capas[id] = quedan;
+    });
+    return n;
   }
   normalizar();
   const escena = (id) => est.escenas.find((e) => e.id === id);
@@ -13193,6 +13211,7 @@ void main(){
     return lo.slice(0, -1).concat(hi.slice(0, -1));
   }
   function repartirPlano(c) {
+    if (!motorEd || !cs() || !cs().includes(c)) return; // la manzana es de otra esfera: sus lotes no se recalculan aquí (dejaba lotes encimados y sin borrar)
     const m = c.mzPlano;
     if (!m.tj) unirEnT(m);
     let g = geoPlano.get(c); if (!g || g.lotes !== m.lotes) { g = { lotes: m.lotes, cont: contornoPlano(m.lotes) }; geoPlano.set(c, g); }
@@ -13984,6 +14003,7 @@ void main(){
   }
   const numeroDepa = (E, piso, k) => String(E.prefijo || "") + piso + String((+E.inicial || 1) + k * (+E.paso || 1)).padStart(2, "0");
   function repartirEdificio(c) {
+    if (!motorEd || !cs() || !cs().includes(c)) return; // la manzana es de otra esfera: sus lotes no se recalculan aquí (dejaba lotes encimados y sin borrar)
     const E = c.edificio, pisos = Math.max(1, Math.min(60, +E.pisos || 1)), por = Math.max(1, Math.min(40, +E.porPiso || 1));
     E.pisos = pisos; E.porPiso = por;
     const { Q, de2, a2 } = planoFachada(c.puntos), H = homografiaCuadro(Q), red = (p) => [+p[0].toFixed(5), +p[1].toFixed(5)];
@@ -14043,6 +14063,7 @@ void main(){
     avisar("Edificio con " + c.edificio.pisos * c.edificio.porPiso + " departamentos. Cambia pisos y departamentos a la derecha.");
   }
   function repartirManzana(c, parejo) {
+    if (!motorEd || !cs() || !cs().includes(c)) return; // la manzana es de otra esfera: sus lotes no se recalculan aquí (dejaba lotes encimados y sin borrar)
     const m = c.manzana, F = m.nFrente, n = Math.max(1, Math.min(60, +m.n || 1));
     m.n = n;
     const D = contornoCurvo(c.puntos, F);
@@ -18789,7 +18810,7 @@ void main(){
     pedirMaqueta().then(() => {
       if (!enMaqueta() || maquetaDe() !== M || MQE.visor) return;
       const aviso = (t) => { const c = $("mq-ed-carga"); if (c) { c.hidden = false; c.textContent = t; } };
-      const v = (MQE.visor = VisorMaqueta.crear(L, {
+      const v = (MQE.visor = VisorMaqueta.crear(L, { tapados: "atenuar", // en el estudio el pin tapado por el modelo solo se atenúa
         url: urlArchivo(M.archivo), giro: M.giro, vista: M.vista,
         alAvance: (x) => aviso("Abriendo el modelo… " + Math.round(x * 100) + "%"),
         alError: aviso,

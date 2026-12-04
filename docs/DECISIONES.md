@@ -1335,3 +1335,26 @@
   botón, el mini tutorial, la compra, que entre la segunda persona y no una tercera, y que la venta salga en Pagos.
 
 - Revisión completa: 150 de 150 pruebas pasaron (4 dic 2026).
+
+## 4 dic 2026 · Reportes: lotes encimados que no se podían borrar; puntos de la maqueta que se veían a través del modelo
+
+- vlady hdz (Desarrollos, tour «RANCHO DOLORES 2», Panoramas → Capas): «me aparece una manzana sobrepuesta y no la puedo
+  quitar». En la esfera «LOTES» había 8 lotes de la Manzana 1 que no eran de su manzana de esa esfera: apuntaban a la
+  Manzana 1 de la esfera «CENTRO» (que no está en «LOTES»). Quedaban encimados sobre la Manzana 2 y no se podían borrar
+  («Este lote es parte de una manzana. Quita lotes desde la manzana», y esa manzana no estaba ahí). Causa: al recalcular
+  una manzana, sus lotes se escribían en la esfera abierta aunque la manzana fuera de otra esfera. Arreglo: una manzana
+  (o plano de lotes, o edificio) solo recalcula sus lotes en su propia esfera; y al abrir el tour, los lotes de una
+  manzana que está en otra esfera se quitan (son esa copia rota) y los de una manzana que ya no existe en ninguna esfera
+  quedan como lotes sueltos, que sí se pueden borrar. En el tour publicado se quitan al volver a publicar.
+- GEOINGENIEROS MEXICO (tester de Maquetas, cuenta de prueba): «se ve extraño cuando los botones de las esferas se ven en
+  pantalla cuando deberían cubrirse por el modelo». Los puntos son botones encima del modelo y se veían siempre. Ahora,
+  al quedarse quieta la cámara (y cada 250 ms mientras se mueve) se dibuja la profundidad del modelo en una imagen chica
+  y, donde está cada punto, se ve si el modelo queda antes: en el tour el punto se esconde; en el estudio se atenúa,
+  para seguir encontrándolo. Un punto puesto sobre el modelo no cuenta como tapado.
+- OBED (Desarrollos): ideas — plano 2D y mapa satelital dentro del tour, y poder esconder la lista de esferas del menú.
+  Ya existe «Plano con radar» (Media → Planos); el mapa satelital está en prueba («Ubicación en satélite», Laboratorio);
+  esconder la lista de esferas quedó anotado, no se hizo.
+- Pruebas nuevas: «Lotes sueltos de una manzana de otra esfera…» y, en la de Maquetas, un punto debajo del terreno que en
+  el estudio se atenúa y en el tour se esconde.
+
+- Revisión completa: 151 de 151 pruebas pasaron (4 dic 2026).

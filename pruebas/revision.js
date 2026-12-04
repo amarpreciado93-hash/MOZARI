@@ -3822,6 +3822,39 @@ async function capasPesadas(p) {
       exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
       await n.context().close();
     });
+    // Reporte de vlady hdz (4 dic 2026, tour «RANCHO DOLORES 2»: «me aparece una manzana sobrepuesta y no la puedo quitar»):
+    // en una esfera quedaron lotes de una manzana que está en OTRA esfera, encimados y sin poder borrarse («quita lotes desde
+    // la manzana», y la manzana no estaba). Al abrir el tour esos lotes se quitan; si su manzana ya no existe en ninguna
+    // esfera, quedan como lotes sueltos que sí se borran. Y una manzana ya no recalcula sus lotes fuera de su esfera.
+    await paso("Lotes sueltos de una manzana de otra esfera: al abrir el tour se quitan, y los que no tienen manzana quedan como lotes que se borran", async () => {
+      const n = await pagina(DUENO); await nuevoTour(n, "Lotes sueltos");
+      await n.click('#subtabs button:has-text("Capas")'); await n.waitForTimeout(1500); await pasarGuias(n);
+      await dibujarManzana(n, [[500, 640], [740, 625], [980, 640]], [[480, 820], [1000, 820]]);
+      await n.keyboard.press("Escape"); await n.waitForTimeout(2500);
+      const id = await idTour(n);
+      const leer = () => n.evaluate((t) => fetch("api/tours/" + t, { cache: "no-store" }).then((r) => r.json()), id);
+      const guardar = (d) => n.evaluate(([t, d]) => fetch("api/tours/" + t, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }).then((r) => r.status), [id, d]);
+      const d = await leer(), esc = d.escenas[0].id, l = d.capas[esc] || [];
+      const mz = l.find((c) => c.manzana), suyos = l.filter((c) => c.deManzana === mz.id);
+      exige(mz && suyos.length === 10, "no quedó la manzana de prueba con sus 10 lotes");
+      // La manzana se «va» a otra esfera y sus lotes se quedan aquí (como en el tour del reporte); más un lote de una manzana que ya no existe
+      d.capas["esfera-de-prueba-otra"] = [mz];
+      const sinMadre = Object.assign(JSON.parse(JSON.stringify(suyos[0])), { id: "lote-sin-madre", deManzana: "manzana-que-no-existe", iManzana: 0 });
+      sinMadre.lote = Object.assign({}, sinMadre.lote, { numero: "77" });
+      d.capas[esc] = l.filter((c) => c !== mz).concat([sinMadre]);
+      exige((await guardar(d)) === 200, "no se pudo preparar el tour");
+      await n.reload(); await n.waitForTimeout(3000); await cerrarAnuncio(n); await pasarGuias(n);
+      await irCapas(n); await pasarGuias(n);
+      const ls = await lotes(n);
+      exige(ls.length === 1, "al abrir el tour siguen los lotes sueltos de la manzana de la otra esfera: " + ls.join(", "));
+      await n.click('#lista li[data-id="lote-sin-madre"]'); await n.waitForTimeout(500);
+      await n.click("#props-titulo"); await n.keyboard.press("Delete"); await n.waitForTimeout(800);
+      exige((await lotes(n)).length === 0, "el lote cuya manzana ya no existe no se pudo borrar");
+      let fin = null; for (let i = 0; i < 12; i++) { await n.waitForTimeout(500); fin = await leer(); if (!(fin.capas[esc] || []).some((c) => c.deManzana || c.id === "lote-sin-madre")) break; }
+      exige(!(fin.capas[esc] || []).some((c) => c.deManzana || c.id === "lote-sin-madre"), "en el tour guardado siguen lotes sueltos: " + (fin.capas[esc] || []).filter((c) => c.deManzana || c.lote).map((c) => c.id).join(", "));
+      exige(!n.errs.length, "errores en el estudio: " + n.errs.join(" | ").slice(0, 200));
+      await n.context().close();
+    });
     // Pedido de Amar (nov 2026): correo de bienvenida a cada cuenta nueva y las actualizaciones también por correo,
     // solo a quien quiera recibirlas (link para darse de baja). Cloudflare Email Service; aquí el envío es simulado
     // y wrangler deja cada correo en su registro (De, Para, Asunto y el archivo con el HTML).
@@ -7690,6 +7723,31 @@ async function capasPesadas(p) {
       // Los puntos quedan sobre el modelo (en sus coordenadas grandes de fotogrametría)
       exige(esc.every((e) => Math.abs(M.pins[e][0] - 250000) < 60 && Math.abs(M.pins[e][2] - 2300000) < 60 && M.pins[e][1] >= 1799 && M.pins[e][1] <= 1807), "los puntos no quedaron sobre el modelo: " + JSON.stringify(M.pins));
       if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-editor.png") });
+      // Reporte de GEOINGENIEROS MEXICO (4 dic 2026): «los botones de las esferas se ven en pantalla cuando deberían cubrirse
+      // por el modelo». Un punto debajo del terreno (visto desde arriba, lo tapa el modelo): en el estudio se atenúa y en el
+      // tour se esconde; el que está sobre el modelo se sigue viendo.
+      {
+        const guardarT = (x) => n.evaluate(([t, x]) => fetch("api/tours/" + t, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(x) }).then((r) => r.status), [id, x]);
+        const original = JSON.parse(JSON.stringify(d)), abajo = JSON.parse(JSON.stringify(d));
+        abajo.proyecto.maqueta.pins[esc[0]] = [M.pins[esc[0]][0], M.pins[esc[0]][1] - 40, M.pins[esc[0]][2]];
+        abajo.proyecto.maqueta.inicio = false;
+        exige((await guardarT(abajo)) === 200, "no se pudo poner el punto debajo del terreno");
+        const abrirMq = async () => { await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n); await pasarGuias(n); await n.click('#nav button:has-text("Media")'); await n.waitForTimeout(400); await n.click('#subtabs button:has-text("Maqueta")'); await n.waitForTimeout(400); await n.waitForSelector("#mq-lienzo .mq-pin", { timeout: 20000 }); await n.waitForTimeout(1500); };
+        await abrirMq();
+        const clases = () => n.$$eval("#mq-lienzo .mq-pin", (l) => Object.fromEntries(l.map((b) => [b.dataset.mq, b.className])));
+        let c = await clases();
+        exige(/\btapado\b/.test(c[esc[0]] || "") && /\batenuar\b/.test(c[esc[0]] || "") && !/\btapado\b/.test(c[esc[1]] || ""), "en el estudio el punto que tapa el modelo no se atenúa (o se atenúa el que se ve): " + JSON.stringify(c));
+        if (process.env.CAPTURAS) await n.screenshot({ path: path.join(process.env.CAPTURAS, "maqueta-punto-tapado.png") });
+        await n.click('button:has-text("Vista previa")'); await n.waitForTimeout(1500);
+        await n.click("#pv-ui .mq-boton").catch(() => {}); await n.waitForSelector("#pv-ui .mq-capa .mq-pin", { timeout: 20000 }); await n.waitForTimeout(1500);
+        const ct = await n.$$eval("#pv-ui .mq-capa .mq-pin", (l) => Object.fromEntries(l.map((b) => [b.dataset.mq, b.className + " " + getComputedStyle(b).opacity])));
+        exige(/\btapado\b/.test(ct[esc[0]] || "") && !/atenuar/.test(ct[esc[0]] || "") && !/\btapado\b/.test(ct[esc[1]] || ""), "en el tour el punto que tapa el modelo no se esconde: " + JSON.stringify(ct));
+        await n.keyboard.press("Escape"); await n.waitForTimeout(500);
+        exige((await guardarT(original)) === 200, "no se pudo regresar el punto");
+        await abrirMq();
+        c = await clases();
+        exige(!/\btapado\b/.test(c[esc[0]] || "") && !/\btapado\b/.test(c[esc[1]] || ""), "los puntos sobre el modelo salen como tapados: " + JSON.stringify(c));
+      }
       // De regreso en Panoramas, la tarjeta dice cuántas esferas van y abre la Maqueta
       await n.click('#nav button:has-text("Panoramas")'); await n.waitForTimeout(300); await n.click('#subtabs button:has-text("Lista")'); await n.waitForTimeout(600);
       exige(/Maqueta 3D/.test(await n.textContent('#pano-lista [data-mq-abrir="abrir"]').catch(() => "")) && /2 de 2 esferas/.test(await n.textContent('#pano-lista [data-mq-abrir="abrir"]')), "en Panoramas la tarjeta no dice que la maqueta ya tiene sus 2 esferas");
