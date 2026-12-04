@@ -6061,6 +6061,9 @@ async function capasPesadas(p) {
         let r = await api(al, "api/pagos/canjear", J("POST", { cupon: cs[0].codigo, plan: "desarrollos" }));
         const yo = (await api(al, "api/yo")).d, dias = (new Date(yo.plan.vence) - Date.now()) / 864e5;
         exige(r.s === 200 && yo.plan.id === "desarrollos" && dias > 360 && dias < 370, "el regalo de 1 año no dejó la licencia con su vencimiento: " + r.s + " " + JSON.stringify(yo.plan).slice(0, 160));
+        // Un regalo no es venta: al dueño no le llega el aviso de «Nueva venta»
+        await espera(800);
+        exige(!(r.d && r.d.ref && fs.readFileSync(path.join(DATOS, "worker-estudio.log"), "utf8").includes("[aviso-venta]") && fs.readFileSync(path.join(DATOS, "worker-estudio.log"), "utf8").split("\n").some((l) => l.includes("[aviso-venta]") && l.includes(r.d.ref))), "el regalo con cupón avisó al dueño como venta");
         // … otra cuenta recibe la licencia a mano (cortesía) y otra se queda de prueba
         const lista = async (tope) => (await api(n, "api/admin/cuentas" + (tope ? "?tope=" + tope : ""))).d;
         let d = await lista();
@@ -7408,6 +7411,11 @@ async function capasPesadas(p) {
         exige(si.s === 200 && si.d.ref, "no se pudo abrir el pago con tarjeta: " + si.s);
         await u.goto(si.d.url); await u.waitForTimeout(2500);
         exige(JSON.stringify(await u.evaluate(() => fetch("api/yo").then((r) => r.json()))).includes('"pro"'), "el pago de prueba no activó Pro");
+        // Amar (3 dic 2026): «no me llegan notificaciones de cuando alguien paga». A su correo le llega «Nueva venta», una vez
+        const avisos = (ref) => fs.readFileSync(path.join(DATOS, "worker-estudio.log"), "utf8").split("\n").filter((x) => x.includes("[aviso-venta]") && x.includes(ref));
+        for (let i = 0; i < 20 && !avisos(si.d.ref).length; i++) await espera(300);
+        let av = avisos(si.d.ref);
+        exige(av.length === 1 && av[0].includes("Para: " + DUENO) && /Mozari · Nueva venta: Pro · \$[\d,.]+ (MXN|USD) · /.test(av[0]), "al dueño no le llegó el aviso de la venta (o le llegó más de una vez): " + JSON.stringify(av).slice(0, 240));
         const no = await api(v, "api/pagos/checkout", J("POST", { plan: "desarrollos", metodo: "paypal" }));
         exige(no.s === 200 && no.d.ref, "no se pudo abrir el pago con PayPal: " + no.s);
         // 2) Solo el dueño lo ve
@@ -7424,6 +7432,8 @@ async function capasPesadas(p) {
         exige(r.s === 200 && r.d.pago.cobro && r.d.pago.cobro.estado === "no" && !r.d.pago.aplicado, "el intento sin pagar no sale como no cobrado: " + JSON.stringify(r.d).slice(0, 200));
         exige(!JSON.stringify(await v.evaluate(() => fetch("api/yo").then((x) => x.json()))).includes('"desarrollos"'), "revisar un pago sin cobrar activó la licencia");
         exige((await api(n, "api/pagos/admin/mz-noexiste123", { method: "POST" })).s === 404, "revisar una orden que no existe no avisa");
+        await espera(800);
+        exige(avisos(si.d.ref).length === 1 && !avisos(no.d.ref).length, "revisar los pagos volvió a avisar la venta, o avisó un pago que no se hizo: " + avisos(si.d.ref).length + " " + avisos(no.d.ref).length);
         // 5) En el panel: la pestaña Pagos con el resumen y cada pago con su estado en claro
         await n.reload(); await n.waitForTimeout(2500); await cerrarAnuncio(n);
         await n.click("#ver-cuentas"); await n.waitForTimeout(1500);

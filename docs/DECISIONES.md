@@ -1287,3 +1287,21 @@
   esté. En el tour publicado salen al volver a publicar.
 
 - Revisión completa: 150 de 150 pruebas pasaron (3 dic 2026).
+
+## 3 dic 2026 · Aviso al dueño de cada venta
+
+- Amar: «revisa por qué no me llegan notificaciones de cuando alguien paga el software… Daniel Aguirre acaba de comprar y
+  no me aparece». El pago sí entró (Desarrollos, $3,493 MXN por Stripe, licencia activa a los 2 minutos y en Panel de
+  dueño → Pagos). Lo que faltaba era el aviso: Mozari solo le manda al cliente su correo de compra; Mercado Pago («Pago
+  aprobado») y PayPal («Recibió $…») le avisan por su lado, pero Stripe solo le avisa de las transferencias a su banco.
+- Ahora, al activarse cada orden pagada (Stripe, PayPal o Mercado Pago), le llega a su correo (ADMIN) «Mozari · Nueva
+  venta: <qué> · <cuánto> · <quién>», con quién, qué, cuánto, por dónde, el cupón si hubo y la orden; contestar le
+  escribe al cliente. Sale por el mismo enlace de correo que los reportes de error (reportes@mozari.app), que sí le llegan.
+  Una vez por orden (la orden guarda avisoDueno). Los regalos con cupón (sin cobro) no avisan. Si el correo falla, la
+  venta y la licencia quedan igual. La prueba del Panel de dueño → Pagos revisa que el aviso salga una vez y que revisar
+  los pagos no lo repita; la de los links de regalo, que un regalo no avise.
+
+- Fuera de Mozari, el mismo día: en Stripe (Preferencias de comunicación) se prendió «Successful payment receipt» por
+  correo y push; en el iPhone de Amar, Gmail entregaba las notificaciones en «Resumen programado» (8 am y 6 pm) y pasó a
+  «Entrega inmediata» (avisa los correos de Principal, donde caen los de Mozari).
+- Revisión completa: 150 de 150 pruebas pasaron (3 dic 2026).

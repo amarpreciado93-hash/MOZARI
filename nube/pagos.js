@@ -24,6 +24,42 @@ import { PLANES, COBROS, COBROS_USD, PERIODOS, sumarMeses, montoLicencia, ESPACI
 // Lo que dice el cobro de cada producto (en Mercado Pago, PayPal y Stripe)
 const nombreProducto = (plan) => plan === "espacio" ? "Mozari +10 GB de espacio" : plan === "creditos" ? "Mozari " + CREDITOS_PAQUETE + " créditos de IA" : "Mozari " + PLANES[plan].nombre + " · licencia de pago único";
 import { contador, enviar, correoCompra } from "./correos.js";
+import { EmailMessage } from "cloudflare:email";
+
+// ---------- Aviso al dueño de cada venta ----------
+// Amar (3 dic 2026): «revisa por qué no me llegan notificaciones de cuando alguien paga el software» (Daniel Aguirre compró
+// Desarrollos por Stripe y no se enteró). Mozari solo le mandaba al cliente su correo de compra; Mercado Pago y PayPal le
+// avisan por su lado, pero Stripe solo le avisaba de las transferencias. Ahora cada venta (Stripe, PayPal o Mercado Pago)
+// le llega a su correo (ADMIN) por el mismo enlace que los reportes de error, con quién, qué, cuánto y por dónde. Una vez
+// por orden (se manda al activarla). Los cupones de regalo (sin cobro) no avisan. Si el correo falla, la licencia queda igual.
+const NOMBRE_VENTA = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio extra", creditos: "Créditos de IA" };
+const METODO_VENTA = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe (tarjeta)" };
+const b64utf8 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+function correoVenta(env, orden, p) {
+  const dom = env.DOMINIO || "mozari.app", moneda = orden.moneda || "MXN", plata = "$" + (+orden.monto).toLocaleString("es-MX") + " " + moneda;
+  const que = NOMBRE_VENTA[orden.plan] || String(orden.plan || ""), paquete = orden.plan === "espacio" || orden.plan === "creditos";
+  const cuanto = paquete ? ((orden.cantidad || 1) > 1 ? " ×" + orden.cantidad : "") : orden.periodo === "unico" ? " (licencia para siempre)" : PERIODOS[orden.periodo] ? " (" + PERIODOS[orden.periodo].nombre + ")" : "";
+  const nombre = String(p.nombre || "").trim(), correo = p.email || orden.email || "";
+  const asunto = "Mozari · Nueva venta: " + que + " · " + plata + " · " + (nombre || correo);
+  const texto = "Nueva venta en Mozari\n\nQuién: " + (nombre ? nombre + " <" + correo + ">" : correo) + "\nQué: " + que + cuanto + "\nCuánto: " + plata +
+    "\nPor dónde: " + (METODO_VENTA[orden.metodo] || "Mercado Pago") + (orden.cupon ? "\nCupón: " + orden.cupon : "") + "\nOrden: " + orden.ref +
+    "\n\n" + (paquete ? "Ya lo tiene en su cuenta." : "Ya tiene su licencia activa.") + " Contesta este correo para escribirle.\nTodos los pagos: Panel de dueño → Pagos, https://" + dom + "/";
+  return { asunto, texto, correo, dom };
+}
+async function avisarVenta(env, orden, p) {
+  if (orden.metodo === "cupon" || !(+orden.monto > 0)) return false;
+  const c = correoVenta(env, orden, p);
+  if (env.DEV === "1") console.log("[aviso-venta] Para: " + (env.ADMIN || "") + " | " + c.asunto + " | " + orden.ref);
+  if (!env.CORREO || !env.ADMIN) return false;
+  try {
+    const de = "reportes@" + c.dom;
+    const raw = ["From: Mozari <" + de + ">", "To: " + env.ADMIN, ...(/^[^\s@<>]+@[^\s@<>]+$/.test(c.correo) ? ["Reply-To: " + c.correo] : []), "Subject: =?UTF-8?B?" + b64utf8(c.asunto) + "?=",
+      "Message-ID: <venta-" + orden.ref + "@" + c.dom + ">", "Date: " + new Date().toUTCString(), "MIME-Version: 1.0",
+      "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64utf8(c.texto).replace(/.{76}/g, "$&\r\n")].join("\r\n");
+    await env.CORREO.send(new EmailMessage(de, env.ADMIN, raw));
+    return true;
+  } catch (e) { return false; /* sin aviso, pero la venta y la licencia quedan */ }
+}
 
 const MP = "https://api.mercadopago.com";
 const ordenClave = (ref) => "pagos/" + ref + ".json";
@@ -147,6 +183,8 @@ async function activar(env, orden, pagoId) {
       if (r === "ok") { orden.correo = new Date().toISOString(); await guardar(env, ordenClave(orden.ref), orden); }
     } catch (e) { /* sin correo, pero con su licencia */ }
   }
+  // Aviso al dueño: le llegó una venta
+  if (!orden.avisoDueno && (await avisarVenta(env, orden, p))) { orden.avisoDueno = new Date().toISOString(); await guardar(env, ordenClave(orden.ref), orden); }
   // Cupón usado: cuenta un uso y la cuenta ya no lo puede volver a usar
   if (orden.cupon) {
     const cupon = await leer(env, cuponClave(orden.cupon));
