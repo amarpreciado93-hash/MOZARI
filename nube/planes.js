@@ -18,6 +18,9 @@ export const COBROS = {
   desarrollos: { unico: 4990 },
   espacio:     { unico: 390 },      // +10 GB para siempre (aunque se llene, 10 años de hosting quedan pagados)
   creditos:    { unico: 299 },      // un paquete de créditos de IA (CREDITOS_PAQUETE), no vence
+  // Una persona más en el equipo (Laboratorio «equipo-extra», Amar 4 dic 2026: «redúcelo a 1… y que cueste si quieres
+  // agregar alguno»; «$1,990 MXN»). Cada tour trae 1 persona en su equipo; cada lugar comprado suma 1 en todos sus tours.
+  equipo:      { unico: 1990 },
 };
 export const ESPACIO_PAQUETE = 10 * GB;
 // Créditos de IA (Laboratorio «creditos-ia», pedido de Amar 27 nov 2026: «necesito que yo no pague nada nunca, sino que
@@ -29,7 +32,7 @@ export const CREDITO_LETRAS = 100;
 export const CREDITOS_PAQUETE = 300;
 // Los mismos productos en dólares para quien paga fuera de México con PayPal. Suben lo necesario para que,
 // tras la comisión de PayPal (~4.45% + 0.30 USD + IVA) y el cambio a pesos (~3.5%), quede lo mismo que en México.
-export const COBROS_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17 };
+export const COBROS_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17, equipo: 119 };
 export const PERIODOS = { unico: { nombre: "pago único", meses: 0 }, mes: { nombre: "1 mes", meses: 1 }, anio: { nombre: "1 año", meses: 12 } };
 // Promociones con fecha: 30% menos en Pro y Desarrollos, por ejemplo. La de la beta (pedido de Amar, 27 nov 2026) fue
 // { pct: 30, planes: ["pro", "desarrollos"], hasta: "2026-12-02T06:00:00Z", texto: "30% de descuento de la beta hasta el 1 de diciembre" }.
@@ -43,8 +46,9 @@ export const conPromo = (monto, plan) => (monto && promoActiva(plan) ? Math.max(
 // Lo que paga hoy una cuenta por una licencia (si ya tiene Pro, para subir a Desarrollos paga la diferencia).
 // Con la promoción activa ya va con su descuento; sinPromo da el precio de lista (para tacharlo y para los cupones).
 export function montoLicencia(cuenta, plan, moneda, sinPromo) {
-  const tabla = moneda === "USD" ? COBROS_USD : { pro: COBROS.pro.unico, desarrollos: COBROS.desarrollos.unico, espacio: COBROS.espacio.unico, creditos: COBROS.creditos.unico };
+  const tabla = moneda === "USD" ? COBROS_USD : { pro: COBROS.pro.unico, desarrollos: COBROS.desarrollos.unico, espacio: COBROS.espacio.unico, creditos: COBROS.creditos.unico, equipo: COBROS.equipo.unico };
   if (plan === "espacio") return tabla.espacio;
+  if (plan === "equipo") return planDe(cuenta).id === "desarrollos" && !planDe(cuenta).marca ? tabla.equipo : null; // Equipo es de Desarrollos
   if (plan === "creditos") return planDe(cuenta).marca ? null : tabla.creditos; // solo con licencia Pro o Desarrollos
   const base = tabla[plan];
   if (!base) return null;

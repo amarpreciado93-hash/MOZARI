@@ -27,7 +27,7 @@ const LIB = {
 const DUENO = "dueno@prueba.mx";
 // Las herramientas que salieron del Laboratorio a Pro y Desarrollos (nov 2026) y sus tutoriales de primera vez
 const LANZADAS = ["manzana-curvas", "estadisticas", "fichas", "referencia", "manzana-desfase", "foto360", "lotes-pdf", "carga-logo"];
-const GUIAS_NUEVAS = ["nuevo-3dvista", "nuevo-estrella", "nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
+const GUIAS_NUEVAS = ["nuevo-equipo-extra", "nuevo-3dvista", "nuevo-estrella", "nuevo-animar", "nuevo-reel", "nuevo-asesor", "nuevo-creditos", "nuevo-vendedores", "nuevo-candado", "nuevo-ficha-disenos", "nuevo-landing-disenos", "nuevo-rotulo-estilos", "nuevo-capas", "nuevo-referencia", "nuevo-curvas", "nuevo-desfase", "nuevo-fichas", "nuevo-estadisticas", "nuevo-carga-logo", "nuevo-mz-modo", "nuevo-copiar", "nuevo-sonido", "nuevo-letra", "nuevo-repetir-piloto", "nuevo-ejemplo", "nuevo-bienvenida", "nuevo-transiciones", "nuevo-tutorial-video", "nuevo-descarga-pdf", "nuevo-icono", "nuevo-norte", "nuevo-mejora", "nuevo-borrar", "nuevo-voz-ia", "nuevo-previa-celular", "nuevo-rotulo-corto", "nuevo-voz-idiomas", "nuevo-lotes-vendidos", "nuevo-unir-manzanas", "nuevo-equipo", "nuevo-dia-noche", "nuevo-regreso"];
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---------- servidores locales (estudio y tours) ----------
@@ -5946,6 +5946,7 @@ async function capasPesadas(p) {
         exige((await n.getAttribute('[data-lab="equipo"] [data-lab-modo="desarrollos"]', "aria-pressed")) === "true" && /Anunciarla a Desarrollos/.test(await n.textContent('[data-lab="equipo"]')), "el panel no deja Equipo en «Solo Desarrollos» o no ofrece anunciarla a Desarrollos");
         const modoLab = async (k) => (((await api(n, "api/admin/laboratorio")).d.funciones || []).find((f) => f.clave === k) || {}).modo;
         exige((await modoLab("equipo")) === "desarrollos", "«Solo Desarrollos» no se guardó");
+        exige(await n.isVisible('[data-lab="equipo"] [data-lab-correos]'), "en «Solo Desarrollos» el panel no deja poner probadores además");
         const vozAntes = await modoLab("voz-ia"); await api(n, "api/admin/laboratorio/voz-ia", J("PUT", { modo: "todos" })); // como en producción: las voces, para todos
         const sello = Date.now(), cDes = "des-equipo-" + sello + "@prueba.mx", cPro = "pro-equipo-" + sello + "@prueba.mx", SOC2 = "socio2-" + sello + "@prueba.mx";
         const pDes = await pagina(cDes), pPro = await pagina(cPro), pSoc = await pagina(SOC2);
@@ -5955,6 +5956,10 @@ async function capasPesadas(p) {
           for (const [c, plan] of [[cDes, "desarrollos"], [cPro, "pro"]]) exige((await api(n, "api/admin/cuentas/" + uidDe(c), J("PUT", { plan }))).s === 200, "no se pudo poner la cuenta en " + plan);
           const lab = async (p) => (await api(p, "api/yo")).d.lab || [];
           exige((await lab(pDes)).includes("equipo") && !(await lab(pPro)).includes("equipo") && !(await lab(pSoc)).includes("equipo"), "«Solo Desarrollos»: Equipo debe estar solo en la cuenta Desarrollos");
+          // Probadores además de Desarrollos (Amar, 4 dic 2026: Maquetas a los de Desarrollos y a sus testers): la lista se suma
+          exige((await api(n, "api/admin/laboratorio/equipo", J("PUT", { probadores: [SOC2] }))).s === 200 && (await modoLab("equipo")) === "desarrollos", "no se pudo poner probadores en «Solo Desarrollos»");
+          exige((await lab(pSoc)).includes("equipo") && (await lab(pDes)).includes("equipo") && !(await lab(pPro)).includes("equipo"), "en «Solo Desarrollos» el probador no recibe la función, o la recibe quien no está en la lista");
+          exige((await api(n, "api/admin/laboratorio/equipo", J("PUT", { probadores: [] }))).s === 200 && !(await lab(pSoc)).includes("equipo"), "al quitar al probador de «Solo Desarrollos» sigue con la función");
           await nuevoTour(pPro, "Equipo Pro"); const idP = await idTour(pPro);
           exige((await api(pPro, "api/tours/" + idP + "/equipo", J("POST", { email: SOC2 }))).s === 403, "una cuenta Pro pudo invitar a su equipo");
           await pDes.reload(); await pDes.waitForTimeout(2500); await cerrarAnuncio(pDes);
@@ -5964,6 +5969,30 @@ async function capasPesadas(p) {
           exige(vistos.some((x) => /trabaja un tour en equipo/.test(x)), "a la cuenta Desarrollos no le salió el mini tutorial de Equipo: " + vistos.map((x) => x.slice(0, 40)).join(" | "));
           await pDes.fill("#eq-invitar input", SOC2); await pDes.click("#eq-invitar button"); await pDes.waitForTimeout(1500);
           exige((await pDes.textContent("#p-equipo .eq-lista")).includes(SOC2), "la cuenta Desarrollos no pudo invitar");
+          // Una persona por tour (Amar, 4 dic 2026: «si no, entre 5 pueden comprar una licencia»): ya no sale el campo y no deja otra
+          const OTRA = "otra-eq-" + sello + "@prueba.mx", OTRA2 = "otra2-eq-" + sello + "@prueba.mx";
+          let r2 = await api(pDes, "api/tours/" + idD + "/equipo", J("POST", { email: OTRA }));
+          exige(r2.s === 400 && /una sola persona/.test((r2.d && r2.d.error) || "") && !(await pDes.$("#p-equipo #eq-invitar")) && /una persona por tour/.test(await pDes.textContent("#p-equipo")) && !(await pDes.$("#eq-extra")), "deja invitar a una segunda persona al mismo tour, sigue el campo para invitar, o sin la función sale «Agregar otra persona»: " + r2.s);
+          // Persona extra (Laboratorio «equipo-extra», $1,990 pago único): con el equipo lleno sale «Agregar otra persona»; al pagar entra una más, en todos sus tours
+          exige((await modoLab("equipo-extra")) === "yo", "«Personas extra en el equipo» no nace «Solo yo» en el Laboratorio");
+          exige((await api(n, "api/admin/laboratorio/equipo-extra", J("PUT", { modo: "probadores", probadores: [cDes] }))).s === 200, "no se pudo dar «equipo-extra» a la cuenta Desarrollos");
+          await pDes.reload(); await pDes.waitForTimeout(2500); await cerrarAnuncio(pDes);
+          await pDes.click('#nav button:has-text("Proyecto")'); await pDes.waitForTimeout(600); await pDes.click('#subtabs button:has-text("General")'); await pDes.waitForTimeout(1500);
+          let vistosX = []; for (let i = 0, quieto = 0; i < 20 && quieto < 4; i++) { await pDes.waitForTimeout(600); if (await pDes.isVisible(".guia-tarjeta").catch(() => false)) { quieto = 0; vistosX.push(await pDes.textContent(".guia-tarjeta")); await pDes.click('.guia-tarjeta [data-guia="seguir"]').catch(() => {}); } else quieto++; }
+          exige(vistosX.some((x) => /una persona más en tu equipo/i.test(x)), "no salió el mini tutorial de la persona extra: " + vistosX.map((x) => x.slice(0, 40)).join(" | "));
+          exige(await pDes.isVisible('#eq-extra [data-comprar="equipo"]'), "con el equipo lleno no sale «Agregar otra persona»");
+          if (process.env.CAPTURAS) await pDes.screenshot({ path: path.join(process.env.CAPTURAS, "equipo-extra.png") });
+          await pDes.click('#eq-extra [data-comprar="equipo"]'); await pDes.waitForSelector("#dlg-pago[open]", { timeout: 5000 }); await pDes.waitForTimeout(800);
+          exige(/Una persona más en tu equipo/.test(await pDes.textContent("#dlg-pago")) && /Pagar (\$1,990 con|\$119 USD con)/.test(await pDes.textContent("#dlg-pago [data-dp-pagar]")), "la ventana de pago no ofrece la persona extra por $1,990: " + (await pDes.textContent("#dlg-pago")).slice(0, 160));
+          if (process.env.CAPTURAS) await pDes.screenshot({ path: path.join(process.env.CAPTURAS, "equipo-extra-pago.png") });
+          await pDes.click("#dlg-pago [data-dp-pagar]");
+          await pDes.waitForFunction(() => /Ya puedes invitar a una persona más/.test((document.querySelector("#dlg-pago[open]") || {}).textContent || ""), null, { timeout: 20000 });
+          r2 = await api(pDes, "api/tours/" + idD + "/equipo", J("POST", { email: OTRA }));
+          exige(r2.s === 200 && r2.d.miembros.length === 2 && r2.d.max === 2 && r2.d.extra === 1, "con el lugar comprado no pudo invitar a otra persona: " + r2.s + " " + JSON.stringify(r2.d).slice(0, 160));
+          exige((await api(pDes, "api/tours/" + idD + "/equipo", J("POST", { email: OTRA2 }))).s === 400, "con un lugar comprado dejó invitar a una tercera persona");
+          exige(((await api(n, "api/pagos/admin?dias=1")).d.pagos || []).some((x) => x.email === cDes && x.plan === "equipo" && x.estado === "aprobado"), "la persona extra no sale en el Panel de dueño → Pagos");
+          await api(pDes, "api/tours/" + idD + "/equipo/" + encodeURIComponent(OTRA), { method: "DELETE" });
+          await api(n, "api/admin/laboratorio/equipo-extra", J("PUT", { modo: "yo", probadores: [] }));
           await pDes.goto(ESTUDIO + "/"); await pDes.waitForTimeout(1500);
           // 9) Voces: en el tour compartido el socio (cuenta de prueba) crea voces con las letras de la licencia del dueño
           const vs = (await api(pSoc, "api/voz?tour=" + idD)).d;
@@ -5985,6 +6014,7 @@ async function capasPesadas(p) {
           exige(!pDes.errs.length && !pPro.errs.length && !pSoc.errs.length, "errores: " + pDes.errs.concat(pPro.errs, pSoc.errs).join(" | ").slice(0, 200));
         } finally {
           await api(n, "api/admin/laboratorio/equipo", J("PUT", { modo: "yo", probadores: [] })); await api(n, "api/admin/laboratorio/voz-ia", J("PUT", { modo: vozAntes || "yo" }));
+          await api(n, "api/admin/laboratorio/equipo-extra", J("PUT", { modo: "yo", probadores: [] }));
           await pDes.context().close(); await pPro.context().close(); await pSoc.context().close();
         }
         exige(!n.errs.length && !s2.errs.length, "errores en el estudio: " + n.errs.concat(s2.errs).join(" | ").slice(0, 200));

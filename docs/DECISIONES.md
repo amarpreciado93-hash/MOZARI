@@ -1305,3 +1305,33 @@
   correo y push; en el iPhone de Amar, Gmail entregaba las notificaciones en «Resumen programado» (8 am y 6 pm) y pasó a
   «Entrega inmediata» (avisa los correos de Principal, donde caen los de Mozari).
 - Revisión completa: 150 de 150 pruebas pasaron (3 dic 2026).
+
+## 4 dic 2026 · Maquetas digitales sale del Laboratorio: Desarrollos y sus testers
+
+- Amar: «quisiera sacar lo de maquetas digitales de mi laboratorio y dejarlo a los de Desarrollos y a los que te pasé que iban
+  a ser testers; ojo, si uno de los que te pasé no ha pagado solo va a ser test unos días y se lo quitamos».
+- En el Laboratorio cada función tenía un solo modo: o «Probadores» o «Solo Desarrollos». Ahora la lista de probadores también
+  cuenta en «Solo Desarrollos» y en «Pro y Desarrollos»: la ven los de la licencia y, además, los correos de la lista
+  (aunque no la tengan). En el panel, en esos modos sale «Además, tus probadores…» con su lista. Al pasar a uno de esos
+  modos la lista se conserva; para quitar a alguien basta borrarlo de la lista. En producción ninguna función en esos
+  modos traía una lista vieja, así que nadie ganó acceso de más.
+- Maquetas: «Solo Desarrollos» + sus 4 testers (Alberto/GEOINGENIEROS, Axel Brena, Jesús Mayorga e Iram Correa). Al 4 dic
+  solo Jesús pagó Desarrollos; Alberto está en cuenta de prueba (solo tester) y Axel e Iram tienen Desarrollos de cortesía.
+- La prueba de Equipo («Solo Desarrollos») revisa que el panel deje poner probadores, que el probador la reciba sin la
+  licencia, que una cuenta Pro fuera de la lista no, y que al quitarlo de la lista la pierda.
+
+## 4 dic 2026 · Equipo: una persona por tour, y las demás se compran (Laboratorio «equipo-extra»)
+
+- Amar: «¿cuántos compañeros puedes agregar?» (eran 5 por tour) → «no mames 5, redúcelo a 1… porque si no, entre 5 pueden
+  comprar una licencia» → «y que cueste si quieres agregar alguno» → precio: «$1,990 MXN» (pago único).
+- Ahora cada tour trae 1 persona en su equipo. Si ya la tiene, no sale el campo para invitar y el servidor no deja otra
+  («Cada tour puede tener una sola persona en su equipo. Quita a la que está para invitar a otra»). Los equipos que ya
+  tenían más personas se quedan como están; solo ya no se puede invitar a otra. La cuenta del dueño de Mozari sigue con 5.
+- Persona extra (Laboratorio «equipo-extra», nace «Solo yo», con su mini tutorial): con el equipo lleno, a una cuenta
+  Desarrollos le sale «Agregar otra persona» → ventana de pago «Una persona más en tu equipo» ($1,990 MXN o $119 USD, pago
+  único, sin cupones). Cada lugar comprado suma 1 en el equipo de todos sus tours (perfil.equipoExtra). Sale en el Panel de
+  dueño → Pagos, le llega su correo de compra al cliente y a Amar el aviso de «Nueva venta».
+- La prueba de Equipo revisa con una cuenta Desarrollos: que no deje una segunda persona, que sin la función no salga el
+  botón, el mini tutorial, la compra, que entre la segunda persona y no una tercera, y que la venta salga en Pagos.
+
+- Revisión completa: 150 de 150 pruebas pasaron (4 dic 2026).

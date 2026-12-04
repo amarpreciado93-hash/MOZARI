@@ -85,22 +85,23 @@ const LO_QUE_INCLUYE = {
 };
 export function correoCompra({ nombre, base, plan }) {
   const n = primerNombre(nombre), hola = n ? n + ", gracias" : "Gracias", nom = { pro: "Pro", desarrollos: "Desarrollos", espacio: "+10 GB de espacio", creditos: "créditos de IA" }[plan] || "tu compra";
+  const yaEn = plan === "equipo" ? "Ya tienes una persona más en tu equipo: sirve para todos tus tours. Invítala en Proyecto → General → «Equipo»." : null;
   const licencia = plan === "pro" || plan === "desarrollos", items = LO_QUE_INCLUYE[plan] || [];
   const lista = items.map((t) => '<tr><td valign="top" width="26" style="padding:0 10px 10px 0;font:700 15px/1.5 ' + FUENTE + ";color:" + TINTA + '">✓</td><td style="padding:0 0 10px;font:400 15px/1.5 ' + FUENTE + ";color:" + TEXTO + '">' + esc(t) + "</td></tr>").join("");
   const cuerpo =
     '<h1 style="margin:0 0 14px;font:700 26px/1.25 ' + FUENTE + ";color:" + TINTA + '">' + esc(hola) + " por tu compra</h1>" +
-    '<p style="margin:0 0 22px">' + (licencia ? "Tu licencia <b>" + esc(nom) + "</b> ya está activa. Es de pago único: es tuya y no vence." : "Tus <b>" + esc(nom) + "</b> ya están en tu cuenta.") + "</p>" +
+    '<p style="margin:0 0 22px">' + (licencia ? "Tu licencia <b>" + esc(nom) + "</b> ya está activa. Es de pago único: es tuya y no vence." : yaEn ? esc(yaEn) : "Tus <b>" + esc(nom) + "</b> ya están en tu cuenta.") + "</p>" +
     (lista ? '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 18px">' + lista + "</table>" : "") +
     (licencia ? '<p style="margin:0 0 24px;padding:16px 18px;border-radius:14px;background:' + FONDO + ';font-size:15px;line-height:1.55"><b>Importante:</b> los tours que ya publicaste conservan la marca de agua hasta que los <b>vuelvas a publicar</b>. Entra a cada uno, ve a <b>Publicar → Web</b> y toca <b>Publicar</b>. El link sigue siendo el mismo.</p>' : "") +
     '<div style="padding:0 0 26px">' + boton("Ir a Mozari", base + "/") + "</div>" +
     '<p style="margin:0 0 4px">Si te atoras, en el estudio está el <b>manual</b> (el librito de arriba) y el botón para <b>reportar un error</b>. Si algo de tu pago no cuadra, contesta este correo.</p>' +
     '<p style="margin:22px 0 0">Gracias por confiar en Mozari,<br><b>El equipo de Mozari</b></p>';
   const pie = "Te llegó este correo porque compraste en mozari.app.<br>Mozari · León, Guanajuato, México";
-  const texto = hola + " por tu compra\n\n" + (licencia ? "Tu licencia " + nom + " ya está activa. Es de pago único: es tuya y no vence." : "Tus " + nom + " ya están en tu cuenta.") + "\n\n" +
+  const texto = hola + " por tu compra\n\n" + (licencia ? "Tu licencia " + nom + " ya está activa. Es de pago único: es tuya y no vence." : yaEn || "Tus " + nom + " ya están en tu cuenta.") + "\n\n" +
     items.map((t) => "- " + t).join("\n") + (items.length ? "\n\n" : "") +
     (licencia ? "Importante: los tours que ya publicaste conservan la marca de agua hasta que los vuelvas a publicar. Entra a cada uno, ve a Publicar → Web y toca Publicar. El link sigue siendo el mismo.\n\n" : "") +
     "Ir a Mozari: " + base + "/\n\nSi algo de tu pago no cuadra, contesta este correo.\n\nGracias por confiar en Mozari,\nEl equipo de Mozari";
-  return { asunto: licencia ? (n ? n + ", tu" : "Tu") + " licencia " + nom + " de Mozari ya está activa" : "Gracias por tu compra en Mozari", html: plantilla({ base, preencabezado: licencia ? "Ya puedes publicar sin marca de agua. Esto es lo que sigue." : plan === "creditos" ? "Tus créditos de IA ya están en tu cuenta." : "Ya tienes más espacio en Mozari.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
+  return { asunto: licencia ? (n ? n + ", tu" : "Tu") + " licencia " + nom + " de Mozari ya está activa" : "Gracias por tu compra en Mozari", html: plantilla({ base, preencabezado: licencia ? "Ya puedes publicar sin marca de agua. Esto es lo que sigue." : plan === "creditos" ? "Tus créditos de IA ya están en tu cuenta." : plan === "equipo" ? "Ya puedes invitar a una persona más a tu equipo." : "Ya tienes más espacio en Mozari.", cuerpo, pie, portada: base + FOTOS.bienvenida }), texto };
 }
 
 // Contrata tu tour 360 (escaparate): a quien pide una cotización le llega que ya la recibimos

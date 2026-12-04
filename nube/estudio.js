@@ -268,7 +268,7 @@ export const LABORATORIO = {
   "previa-celular": { nombre: "Vista previa en celular", texto: "Junto al botón «Vista previa» hay uno con un teléfono: abre el tour dentro de un celular 9:16, con su música, su voz, sus lotes y todo funcionando (antes el 9:16 solo se veía en Interfaz, sin sonido). Arriba se cambia a la vista de compu. Pedido de Emanuel." },
   "rotulo-corto": { nombre: "Rótulo corto y grande en los lotes", texto: "Panoramas → Fichas técnicas → «Rótulo en la esfera: Corto y grande»: cada lote dice solo «L09» y su manzana («M5»), en dos renglones y con letra mucho más grande y centrada; se lee de un vistazo, también desde lejos. La superficie sigue en la ficha del lote. Vale para todo el tour y se ve al volver a publicar." },
   "rotulo-estilos": { nombre: "Número del lote: siglas, solo número, círculo o insignia", texto: "Panoramas → Fichas técnicas → «Rótulo en la esfera»: en Texto, Siglas («L-12») o Solo número («12») en vez de «Lote 12 · M3»; en Estilo, el número dentro de un Círculo o una Insignia del color de su estado (disponible, apartado, vendido), siempre de frente a la cámara. También en el celular y en la Foto 360 (pedido de Obed, nov 2026)." },
-  "equipo": { nombre: "Equipo: trabajar un tour entre varios", texto: "Proyecto → General → «Equipo»: invita con su correo a quien te ayuda con un tour (hasta 5). Con su propia cuenta le sale en Mis Tours → «Compartidos contigo» y lo edita y publica con tu licencia; no puede borrarlo ni invitar a otros. Una sola persona edita a la vez: si alguien más lo tiene abierto, sale «Fulano está editando» y solo ves hasta que termine, así nadie borra el trabajo del otro." },
+  "equipo": { nombre: "Equipo: trabajar un tour entre varios", texto: "Proyecto → General → «Equipo»: invita con su correo a quien te ayuda con un tour (una persona por tour). Con su propia cuenta le sale en Mis Tours → «Compartidos contigo» y lo edita y publica con tu licencia; no puede borrarlo ni invitar a otros. Una sola persona edita a la vez: si alguien más lo tiene abierto, sale «Fulano está editando» y solo ves hasta que termine, así nadie borra el trabajo del otro." },
   "lotes-vendidos": { nombre: "Lotes vendidos sin número ni ficha", texto: "Al tocar un lote, en Estado: «Todos los lotes Vendido del tour» trae «Muestran su número» y «Se pueden tocar». Apágalos y todos los lotes vendidos quedan en rojo, sin número y sin abrir su ficha, sin ir uno por uno; también los que marques después desde el celular o el link de tu cliente. Lo mismo para cualquier estado, también en Fichas técnicas → «Ya vendidos». Se ve al volver a publicar." },
   "manzana-unir": { nombre: "Unir manzanas", texto: "Una manzana hecha de dos partes (los lotes de la esquina y los dobles, por ejemplo): selecciona una y en «Unir con otra manzana» elige la otra. Quedan como una sola manzana: el mismo número, la numeración sigue de una parte a la otra y el rótulo, el estilo y el contorno se cambian en las dos a la vez. «Separar» las vuelve a dejar aparte." },
   "voz-idiomas": { nombre: "Voz en inglés y español", texto: "Interfaz → «Sonido del tour»: la voz en español y otra en inglés, cada una con sus voces (escribes el texto en cada idioma). En el tour, la pastilla de la voz trae ES | EN: cada visitante la oye en el idioma de su celular o compu y la cambia con un toque. Se ve al volver a publicar." },
@@ -285,6 +285,7 @@ export const LABORATORIO = {
   "hotspot-regreso": { nombre: "Hotspot de regreso", texto: "En Capas: al arrastrar una esfera a la otra sale una ventanita de vidrio para elegir el hotspot y «Crear hotspot de regreso». Si va, se abre la otra esfera completa (2:1) con un punto que arrastras a donde debe quedar el regreso, con una lupa para ponerlo exacto. «Añadir» lo deja ahí." },
   "vendedor-virtual": { nombre: "Vendedor virtual", texto: "En Capas → «Vendedor virtual»: sube un video en MP4 de una persona hablando, grabado desde el mismo punto que la esfera. Queda encima de la esfera como una capa de 4 puntos: los jalas hasta que el video empata con el fondo y difuminas los bordes para que no se note el corte. Eliges si arranca al llegar a la esfera o al tocarlo, con o sin sonido. En el tour el vendedor se ve vivo dentro del 360; mientras habla, la música baja." },
   "maquetas": { nombre: "Maquetas digitales", texto: "Media → «Maqueta»: sube el modelo 3D de tu proyecto en .glb (el de fotogrametría de Metashape, por ejemplo). Queda girando; eliges cada esfera y le das un toque en el modelo para ponerle su punto. En el tour sale el botón «Maqueta»: tu cliente gira el modelo, toca un punto y entra a esa esfera; con el mismo botón regresa a la maqueta. Puedes hacer que el tour empiece en la maqueta. Al subirlo, Mozari aligera las texturas y guarda una copia para celular." },
+  "equipo-extra": { nombre: "Personas extra en el equipo", texto: "Proyecto → General → «Equipo»: cada tour trae 1 persona en su equipo. Cuando ya la tiene, sale «Agregar otra persona»: compra un lugar más (pago único, solo Desarrollos) y sirve para todos sus tours." },
   "importar-3dvista": { nombre: "Importar de 3DVista", texto: "Mis Tours → «Importar de 3DVista»: eliges la carpeta de tu proyecto de 3DVista (la que tiene project.vtp y la carpeta media con tus fotos) y Mozari arma el tour: las esferas con sus nombres, su vista de inicio y su color, los hotspots entre esferas, las fichas (se abren en ventana), las imágenes (call-outs y logos) y la música. Tu proyecto de 3DVista no cambia; la interfaz usa una plantilla de Mozari." },
 };
 // "pago": las cuentas Pro y Desarrollos (con su plan vigente); "desarrollos": solo Desarrollos (pedido de Amar,
@@ -429,7 +430,10 @@ async function rutaCliente(request, env, url, segs) {
 const SIN_PRUEBA = ["prueba-todo", "asesor-ia", "creditos-ia", "voz-idiomas"];
 async function labCon(env, yo) {
   const cfg = await leerLab(env), correo = String(yo.email || "").toLowerCase(), pl = planDe(yo), pago = !pl.marca, des = pl.id === "desarrollos";
-  const pasa = (k) => cfg[k].modo === "todos" || (cfg[k].modo === "pago" && pago) || (cfg[k].modo === "desarrollos" && des) || (cfg[k].modo === "probadores" && cfg[k].probadores.includes(correo));
+  // Probadores también en «Solo Desarrollos» y «Pro y Desarrollos» (Amar, 4 dic 2026: «sacar lo de maquetas de mi laboratorio y
+  // dejarlo a los de Desarrollos y a los que te pasé que iban a ser testers»): la lista se suma a la licencia.
+  const probador = (k) => cfg[k].modo !== "yo" && cfg[k].probadores.includes(correo);
+  const pasa = (k) => cfg[k].modo === "todos" || (cfg[k].modo === "pago" && pago) || (cfg[k].modo === "desarrollos" && des) || probador(k);
   const pt = cfg["prueba-todo"], deLicencia = (k) => !SIN_PRUEBA.includes(k) && (cfg[k].modo === "pago" || cfg[k].modo === "desarrollos");
   const estrellas = {};
   // El dueño las ve mientras la función sigue en su Laboratorio (para revisar cómo quedan); abierta, solo la cuenta de prueba
@@ -798,7 +802,7 @@ async function apiGaleria(request, env, partes) {
 // (IMPORTDATA, cada hora). Sin correos: nombre del cliente y un ID corto. La clave vive en config/ventas-clave
 // y solo la ve el dueño (Panel → api/admin/ventas-link). Sin la clave correcta, no existe.
 const CLAVE_VENTAS = "config/ventas-clave";
-const PLAN_TXT = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio", creditos: "Créditos de IA" }, METODO_TXT = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe", cupon: "Cupón" };
+const PLAN_TXT = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio", creditos: "Créditos de IA", equipo: "Persona extra (equipo)" }, METODO_TXT = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe", cupon: "Cupón" };
 async function ventasCsv(request, env) {
   const url = new URL(request.url), o = await env.R2.get(CLAVE_VENTAS), clave = o ? await o.text() : "";
   if (!clave || url.searchParams.get("k") !== clave) return new Response("No existe", { status: 404 });
@@ -1273,7 +1277,11 @@ async function api(request, env, partes, yo) {
 //   tours/<id>/equipo.json        { dueno: uid, miembros: [{ email, desde }] }
 //   compartidos/<huella del correo>/<id>   vacío, con { dueno, duenoNombre } (para su lista)
 //   tours/<id>/editando.json      { uid, nombre, email, hasta }   vale 75 s; el estudio lo renueva cada 25 s
-const MAX_EQUIPO = 5, VIGENCIA_EDITANDO = 75e3;
+// Una persona por tour (Amar, 4 dic 2026: «no mames 5, redúcelo a 1… porque si no, entre 5 pueden comprar una licencia»).
+// Los equipos que ya tenían más se quedan como están; solo ya no se puede invitar a otra persona. Cada lugar comprado
+// («equipo-extra», pago único) suma uno en todos los tours de esa cuenta. La cuenta del dueño de Mozari sigue con 5.
+const MAX_EQUIPO = 1, MAX_EQUIPO_DUENO = 5, VIGENCIA_EDITANDO = 75e3;
+const maxEquipo = (d) => (d && d.admin ? MAX_EQUIPO_DUENO : MAX_EQUIPO + Math.max(0, Math.floor(+(d && d.equipoExtra) || 0)));
 const CORREO_OK = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,24}$/i;
 const claveCompartido = (h, id) => "compartidos/" + h + "/" + id;
 async function huellaCorreo(email) {
@@ -1309,7 +1317,8 @@ async function apiEquipo(request, env, partes, yo, id, miembro) {
     const l = await editandoDe(env, id);
     return json({ miembros: eq.miembros.map((x) => ({ email: x.email, desde: x.desde })), dueno: { nombre: yo.nombre || yo.email, email: yo.email }, soyDueno: !miembro,
       plan: miembro ? planDe(yo) : undefined, duenoAdmin: miembro ? !!yo.admin : undefined, // el estudio del miembro trabaja con la licencia del dueño
-      puedeInvitar: !miembro && (await labDe(env, yo)).includes("equipo"), max: MAX_EQUIPO, editando: l && l.uid !== quien.uid && eq.miembros.length ? { nombre: l.nombre, email: l.email } : null });
+      puedeInvitar: !miembro && (await labDe(env, yo)).includes("equipo"), max: maxEquipo(yo), extra: miembro ? undefined : Math.max(0, Math.floor(+yo.equipoExtra || 0)),
+      comprar: !miembro && !yo.admin && planDe(yo).id === "desarrollos" && !planDe(yo).marca && (await labDe(env, yo)).includes("equipo-extra"), editando: l && l.uid !== quien.uid && eq.miembros.length ? { nombre: l.nombre, email: l.email } : null });
   };
   // Mientras el estudio está abierto: «estoy editando» cada 25 s; al cerrarlo, se suelta
   if (partes[3] === "editando" && partes.length === 4 && m === "POST") {
@@ -1330,7 +1339,8 @@ async function apiEquipo(request, env, partes, yo, id, miembro) {
     if (!CORREO_OK.test(email)) return error(400, "Escribe un correo válido");
     if (email === String(yo.email || "").toLowerCase()) return error(400, "Ese es tu correo: tú ya eres el dueño del tour");
     if (eq.miembros.some((x) => x.email === email)) return error(400, "Esa persona ya está en el equipo");
-    if (eq.miembros.length >= MAX_EQUIPO) return error(400, "Un tour puede tener hasta " + MAX_EQUIPO + " personas en su equipo");
+    const max = maxEquipo(yo);
+    if (eq.miembros.length >= max) return error(400, max === 1 ? "Cada tour puede tener una sola persona en su equipo. Quita a la que está para invitar a otra." : "Este tour ya tiene sus " + max + " personas en el equipo. Quita a una para invitar a otra.");
     eq.miembros.push({ email, desde: new Date().toISOString() });
     await guardarEquipo();
     await env.R2.put(claveCompartido(await huellaCorreo(email), id), "", { customMetadata: { dueno: yo.uid, duenoNombre: String(yo.nombre || yo.email).slice(0, 80) } });

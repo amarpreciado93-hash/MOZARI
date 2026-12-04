@@ -5800,6 +5800,9 @@
       texto: "Al tocar un punto, tu cliente <b>avanza hacia él</b> y entra a la siguiente esfera sin cortes, también en celular. Mientras abre, el tour <b>precarga todas sus esferas</b> con una foto de portada. Pruébalo aquí en Vista previa y vuelve a publicar." }].filter(Boolean), () => nav.sub === "general" && esVisible("#abrir-previa"));
     if (clave === "proyecto/general" && enLab("equipo")) guiaNueva("nuevo-equipo", () => [esVisible("#p-equipo") && { el: "#p-equipo", titulo: "Nuevo: trabaja un tour en equipo", anim: animEquipo, dur: 5,
       texto: "Invita con su correo a quien te ayuda. Con su propia cuenta le sale el tour en <b>Compartidos contigo</b> y lo edita contigo. Una sola persona edita a la vez: a los demás les sale <b>quién está editando</b>, así nadie borra el trabajo del otro." }].filter(Boolean), () => nav.sec === "proyecto" && esVisible("#p-equipo"));
+    // Laboratorio «equipo-extra»: cada tour trae 1 persona; con el equipo lleno se compra un lugar más
+    if (clave === "proyecto/general" && enLab("equipo-extra")) guiaNueva("nuevo-equipo-extra", () => [esVisible("#p-equipo") && { el: "#p-equipo", titulo: "Nuevo: una persona más en tu equipo",
+      texto: "Cada tour trae <b>1 persona</b> en su equipo. Cuando ya la tienes, sale <b>Agregar otra persona</b>: compras un lugar más, es pago único y sirve para <b>todos tus tours</b>." }].filter(Boolean), () => nav.sec === "proyecto" && esVisible("#p-equipo"));
     if (clave === "proyecto/general" && enLab("bienvenida")) guiaNueva("nuevo-bienvenida", () => [esVisible("#p-bv-fila") && { el: "#p-bv", titulo: "Nuevo: pantalla de bienvenida", anim: animBienvenida, dur: 4.8,
       texto: "Tu tour puede abrir con <b>tu logo, el nombre y un botón</b> sobre la esfera girando despacio. Cuando tu cliente lo toca empieza el recorrido <b>con su música</b>, sin preguntarle nada. Préndela aquí y vuelve a publicar." }].filter(Boolean), () => nav.sec === "proyecto" && nav.sub === "general" && esVisible("#p-bv-fila"));
     if (clave === "panoramas/lista" && enLab("ejemplo")) guiaNueva("nuevo-ejemplo", () => [esVisible("#subir-ejemplo") && { el: "#subir-ejemplo", titulo: "Nuevo: fotos de ejemplo",
@@ -6345,7 +6348,7 @@
         (f.clave === "voz-ia" && voz ? '<div class="lab-probadores lab-voz" id="lab-voz"><span>' + (voz.llave ? "Llave de ElevenLabs conectada" : voz.prueba ? "Modo de prueba (sin llave)" : "Falta la llave de ElevenLabs") + " · " + (voz.voces.length ? [["Español", voz.voces.filter((x) => x.idioma !== "en")], ["Inglés", voz.voces.filter((x) => x.idioma === "en")]].filter(([, l]) => l.length).map(([k, l]) => k + ": " + esc(l.map((x) => x.nombre).join(", "))).join(" · ") : "sin voces elegidas") +
           " · este mes: " + voz.usoMes.toLocaleString("es-MX") + " de " + voz.topeMes.toLocaleString("es-MX") + ' letras</span><button class="mini primario" data-lab-voces' + (voz.llave ? "" : " disabled") + ">Elegir voces</button></div>" : "") +
         (f.clave === "ubicacion" ? '<label class="lab-probadores">Llave del mapa satelital (pégala tú). Sin llave, el plano sale sobre fondo oscuro.<input class="entrada" type="password" data-lab-llave autocomplete="off" placeholder="' + (mapa && mapa.hay ? "Guardada · termina en " + esc(mapa.fin) : "Pega aquí la llave") + '"><button class="mini primario" data-lab-llave-guardar>Guardar llave</button></label>' : "") +
-        (f.modo === "probadores" ? '<label class="lab-probadores">Correos de tus probadores (uno por renglón o separados por coma)<textarea rows="3" data-lab-correos placeholder="marco@ejemplo.com">' + esc(f.probadores.join("\n")) + '</textarea><button class="mini primario" data-lab-guardar>Guardar probadores</button></label>' : "") + "</div>").join("");
+        (f.modo === "probadores" || f.modo === "desarrollos" || f.modo === "pago" ? '<label class="lab-probadores">' + (f.modo === "probadores" ? "Correos de tus probadores (uno por renglón o separados por coma)" : "Además, tus probadores (aunque no tengan " + (f.modo === "pago" ? "licencia" : "Desarrollos") + "): uno por renglón o separados por coma") + '<textarea rows="3" data-lab-correos placeholder="marco@ejemplo.com">' + esc(f.probadores.join("\n")) + '</textarea><button class="mini primario" data-lab-guardar>Guardar probadores</button></label>' : "") + "</div>").join("");
   }
   document.addEventListener("click", async (ev) => {
     const fila = ev.target.closest("[data-lab]"); if (!fila) return;
@@ -6374,7 +6377,7 @@
   // =================== NOVEDADES ===================
   // Cada anuncio se ve una vez por cuenta (se anota en el servidor). El botón ✦ junto al logo los vuelve a abrir.
   const DESTINOS_NOV = [["", "Solo cerrar"], ["panoramas/capas", "Panoramas → Capas"], ["panoramas/lotes", "Panoramas → Fichas técnicas"], ["panoramas/masterplan", "Panoramas → Masterplan"], ["panoramas/terreno", "Panoramas → Terreno"], ["panoramas/mapa", "Panoramas → Mapa"], ["panoramas/piloto", "Panoramas → Piloto automático"], ["skin/h", "Interfaz"], ["publicar/web", "Publicar"], ["publicar/cliente", "Publicar → Link para tu cliente (con su mini tutorial)"], ["publicar/landing", "Publicar → Landing"], ["publicar/reel", "Publicar → Reel"], ["proyecto/general", "Proyecto"], ["media/fotos", "Media"], ["media/ubicacion", "Media → Ubicación"]];
-  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel", "animar-esfera": "mejora/esferas" };
+  const LAB_DESTINO = { "ficha-disenos": "panoramas/lotes", "landing-disenos": "publicar/landing", "rotulo-estilos": "panoramas/lotes", equipo: "proyecto/general", "equipo-extra": "proyecto/general", mejora: "mejora/esferas", "descarga-pdf": "skin/h", "tutorial-video": "tours/todos", transiciones: "proyecto/general", landing: "publicar/landing", ubicacion: "media/ubicacion", "voz-ia": "skin/h", "manzana-curvas": "panoramas/capas", "manzana-desfase": "panoramas/capas", fichas: "panoramas/lotes", referencia: "panoramas/capas", "lotes-pdf": "panoramas/capas", "carga-logo": "skin/h", "reel-tour": "publicar/reel", "animar-esfera": "mejora/esferas" };
   let novedades = [], novActual = null;
   const fechaCorta = (iso) => { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
   function htmlNovedad(n, media) {
@@ -6858,7 +6861,7 @@
   // si sí o no cayó.» Todos los cobros juntos (Stripe, PayPal y Mercado Pago) y cada uno confirmado en vivo con quien lo
   // cobró. También los intentos que no se terminaron, para saber qué pasó cuando alguien dice «ya pagué».
   const PG = { d: null, filtro: "todos", buscar: "", dias: 30, cola: [], corriendo: 0, vuelta: 0 };
-  const PG_QUE = { pro: "Pro", desarrollos: "Desarrollos", espacio: "+10 GB", creditos: "Créditos de IA" };
+  const PG_QUE = { pro: "Pro", desarrollos: "Desarrollos", espacio: "+10 GB", creditos: "Créditos de IA", equipo: "Persona extra (equipo)" };
   const PG_BANCO = { stripe: "Stripe lo deposita en tu banco en días hábiles", paypal: "PayPal lo manda solo a tu banco: tarda 2 a 3 días hábiles", mercadopago: "queda en tu cuenta de Mercado Pago" };
   // Por qué no se cobró, en claro (las claves las pone el servidor; lo que venga después de «:» es el código de quien cobra)
   const PG_PORQUE = { "sin-terminar": "Abrió el pago y no lo terminó", vencio: "Abrió el pago y no lo terminó (ya venció)", rechazada: "Su tarjeta o su cuenta fue rechazada", "aprobo-sin-cobro": "Lo aprobó en PayPal pero PayPal no lo cobró. No se le cobró nada", oxxo: "Eligió OXXO o transferencia y aún no lo paga", espera: "Aún no se acredita", "paypal-revisa": "PayPal lo tiene en revisión", simulado: "Cobro de prueba", "sin-llave": "Falta la llave para consultarlo" };
@@ -7051,7 +7054,7 @@
   const PLANES_TXT = { gratis: "Cuenta de prueba", pro: "Pro", desarrollos: "Desarrollos" };
   const fechaLarga = (iso) => { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } };
   // Licencias de pago único: se pagan una vez y no vencen. Si ya tienes Pro, subir a Desarrollos cuesta la diferencia.
-  const COBRO = { pro: 990, desarrollos: 4990, espacio: 390, creditos: 299 }, COBRO_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17 };
+  const COBRO = { pro: 990, desarrollos: 4990, espacio: 390, creditos: 299, equipo: 1990 }, COBRO_USD = { pro: 59, desarrollos: 299, espacio: 25, creditos: 17, equipo: 119 };
   const CREDITOS_PAQUETE = 300; // créditos de IA de un paquete (Laboratorio «creditos-ia»)
   // Cómo paga: Mercado Pago en pesos (México) o PayPal en dólares (resto del mundo). Se sugiere según el país.
   let preciosPago = null;
@@ -7067,7 +7070,7 @@
   // Promociones con fecha (la primera fue la de la beta: 30% menos hasta el 1 dic 2026). Quien cobra y dice si hay una es el
   // servidor (precios.promo: su porcentaje y su texto); aquí solo se muestra. Sin promoción, se ve el precio de lista.
   const promoPago = () => (preciosPago && preciosPago.promo) || null;
-  const enPromo = (id) => id !== "espacio" && id !== "creditos" && !!promoPago();
+  const enPromo = (id) => id !== "espacio" && id !== "creditos" && id !== "equipo" && !!promoPago();
   const precioLista = (id) => { const t = tablaPago(); return id === "desarrollos" && yaPro() ? t.desarrollos - t.pro : t[id]; };
   const precioHoy = (id) => { const l = precioLista(id); return enPromo(id) ? Math.max(1, Math.round(l * (1 - promoPago().pct / 100))) : l; };
   const pago = { plan: "pro", metodo: "mercadopago", cupon: "" };
@@ -7110,6 +7113,13 @@
         elegirMetodo() + botonPagar() + '<p class="dp-nota">' + notaPago() + "</p>";
       return;
     }
+    // Una persona más en el equipo (Laboratorio «equipo-extra»): un lugar más en todos sus tours, pago único
+    if (pago.plan === "equipo") {
+      $("dp-cuerpo").innerHTML = '<button class="dp-cerrar" data-dp-cerrar aria-label="Cerrar">×</button>' +
+        '<div><h2 id="dp-titulo">Una persona más en tu equipo</h2><p>Cada tour trae 1 persona en su equipo. Con esto sumas un lugar más en todos tus tours, para que otra persona te ayude. Pago único.</p></div>' +
+        elegirMetodo() + botonPagar() + '<p class="dp-nota">' + notaPago() + "</p>";
+      return;
+    }
     if (pago.plan === "espacio") {
       $("dp-cuerpo").innerHTML = '<button class="dp-cerrar" data-dp-cerrar aria-label="Cerrar">×</button>' +
         '<div><h2 id="dp-titulo">Más espacio</h2><p>Suma 10 GB a tu cuenta para siempre (unas 200 esferas más). Pago único.</p></div>' +
@@ -7133,7 +7143,7 @@
   function botonPagar() {
     if (regalo() && cuponPago.planes.includes(pago.plan)) return '<button class="btn-prim dp-pagar" data-dp-canjear>Activar ' + (pago.plan === "espacio" ? "+10 GB" : PLANES_TXT[pago.plan]) + " gratis</button>";
     const id = pago.plan === "espacio" ? "espacio" : pago.plan;
-    return '<button class="btn-prim dp-pagar" data-dp-pagar>Pagar ' + pesos(id === "creditos" ? tablaPago().creditos : id === "espacio" && !conCupon(id) ? tablaPago().espacio : precioFinal(id)) + " con " + NOM_METODO[pago.metodo] + "</button>";
+    return '<button class="btn-prim dp-pagar" data-dp-pagar>Pagar ' + pesos(id === "creditos" || id === "equipo" ? tablaPago()[id] : id === "espacio" && !conCupon(id) ? tablaPago().espacio : precioFinal(id)) + " con " + NOM_METODO[pago.metodo] + "</button>";
   }
   function abrirPago(plan) {
     if (MODO !== "nube") { window.open(ESCAPARATE, "_blank", "noopener"); return; }
@@ -7381,7 +7391,8 @@
           if (estado === "pendiente") break;
           await new Promise((ok) => setTimeout(ok, 2000));
         }
-        if (d && d.estado === "aprobado") avisoPago(d.plan === "creditos" ? "¡Listo! Tienes " + CREDITOS_PAQUETE + " créditos de IA más" : d.plan === "espacio" ? "¡Listo! Tienes 10 GB más" : "¡Listo! Ya tienes " + PLANES_TXT[d.plan], d.plan === "creditos" ? "Ya están en tu cuenta y no vencen: se usan cuando se acaban los de tu licencia del mes. Te llega el comprobante del pago a tu correo." : d.plan === "espacio" ? "El espacio ya está en tu cuenta, para siempre. Te llega el comprobante del pago a tu correo." : "Tu licencia ya está activa y es para siempre. Te llega el comprobante del pago a tu correo.", true);
+        if (d && d.estado === "aprobado" && d.plan === "equipo") avisoPago("¡Listo! Ya puedes invitar a una persona más", "Sirve para todos tus tours: invítala en Proyecto → General → «Equipo».", true);
+        else if (d && d.estado === "aprobado") avisoPago(d.plan === "creditos" ? "¡Listo! Tienes " + CREDITOS_PAQUETE + " créditos de IA más" : d.plan === "espacio" ? "¡Listo! Tienes 10 GB más" : "¡Listo! Ya tienes " + PLANES_TXT[d.plan], d.plan === "creditos" ? "Ya están en tu cuenta y no vencen: se usan cuando se acaban los de tu licencia del mes. Te llega el comprobante del pago a tu correo." : d.plan === "espacio" ? "El espacio ya está en tu cuenta, para siempre. Te llega el comprobante del pago a tu correo." : "Tu licencia ya está activa y es para siempre. Te llega el comprobante del pago a tu correo.", true);
         else if (d && d.reintentar && /^https:\/\/(www\.)?(sandbox\.)?paypal\.com\//.test(d.reintentar)) {
           // PayPal rechazó la tarjeta o la cuenta con que pagó: la misma orden se paga con otra, sin empezar de nuevo
           avisoPago("PayPal no aceptó esa forma de pago", "No se hizo ningún cargo. Regresa a PayPal y elige otra tarjeta o tu saldo; tu compra sigue lista. También puedes cerrar y pagar con «Tarjeta».", false);
@@ -7568,8 +7579,10 @@
     const lista = d.miembros.map((x) => "<li><span>" + esc(x.email) + "</span>" + (d.soyDueno ? '<button class="mini" type="button" data-eq-quitar="' + esc(x.email) + '">Quitar</button>' : "") + "</li>").join("");
     $("p-equipo-estr").innerHTML = d.soyDueno ? estrella("equipo") : "";
     $("p-equipo-cuerpo").innerHTML = (d.soyDueno
-      ? notaEstrella("equipo", "En tu cuenta de prueba puedes invitar a quien te ayuda con el tour.") + '<p class="nota">Invita con su correo a quien te ayuda con este tour (hasta ' + d.max + "). Entra a Mozari con su propia cuenta y le sale en Mis Tours → «Compartidos contigo». Lo edita y publica con tu licencia, pero no puede borrarlo ni invitar a otros.</p>" +
-        (d.puedeInvitar && d.miembros.length < d.max ? '<form class="eq-invitar" id="eq-invitar"><input class="entrada" type="email" name="email" placeholder="correo@ejemplo.com" maxlength="120" required aria-label="Correo de quien invitas"><button class="btn-prim" type="submit">Invitar</button></form>' : "")
+      ? notaEstrella("equipo", "En tu cuenta de prueba puedes invitar a quien te ayuda con el tour.") + '<p class="nota">Invita con su correo a quien te ayuda con este tour (' + (d.max === 1 ? "una persona por tour" : "hasta " + d.max) + "). Entra a Mozari con su propia cuenta y le sale en Mis Tours → «Compartidos contigo». Lo edita y publica con tu licencia, pero no puede borrarlo ni invitar a otros.</p>" +
+        (d.puedeInvitar && d.miembros.length < d.max ? '<form class="eq-invitar" id="eq-invitar"><input class="entrada" type="email" name="email" placeholder="correo@ejemplo.com" maxlength="120" required aria-label="Correo de quien invitas"><button class="btn-prim" type="submit">Invitar</button></form>' : "") +
+        // Laboratorio «equipo-extra»: con el equipo lleno, comprar un lugar más (sirve para todos sus tours)
+        (d.comprar && d.puedeInvitar && d.miembros.length >= d.max ? '<div class="eq-extra" id="eq-extra"><p class="nota">Tu equipo ya está completo. Agrega un lugar más y sirve para todos tus tours.</p><button class="btn-sec" type="button" data-comprar="equipo">Agregar otra persona</button></div>' : "")
       : '<p class="nota">Este tour es de <b>' + esc(d.dueno.nombre) + "</b>. Lo trabajas con su licencia; puede quitarte del equipo cuando quiera.</p>") +
       (lista ? '<ul class="eq-lista">' + lista + "</ul>" : "") +
       '<p class="nota">Una sola persona edita a la vez: si alguien más lo tiene abierto, a los demás les sale quién está editando y solo pueden verlo hasta que termine. Así nadie borra el trabajo del otro.</p>' +

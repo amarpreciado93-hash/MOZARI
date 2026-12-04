@@ -22,7 +22,7 @@ import { json, error } from "./comun.js";
 import { perfil } from "./sesion.js";
 import { PLANES, COBROS, COBROS_USD, PERIODOS, sumarMeses, montoLicencia, ESPACIO_PAQUETE, CREDITOS_PAQUETE, PROMO, promoActiva } from "./planes.js";
 // Lo que dice el cobro de cada producto (en Mercado Pago, PayPal y Stripe)
-const nombreProducto = (plan) => plan === "espacio" ? "Mozari +10 GB de espacio" : plan === "creditos" ? "Mozari " + CREDITOS_PAQUETE + " créditos de IA" : "Mozari " + PLANES[plan].nombre + " · licencia de pago único";
+const nombreProducto = (plan) => plan === "espacio" ? "Mozari +10 GB de espacio" : plan === "equipo" ? "Mozari · 1 persona más en tu equipo" : plan === "creditos" ? "Mozari " + CREDITOS_PAQUETE + " créditos de IA" : "Mozari " + PLANES[plan].nombre + " · licencia de pago único";
 import { contador, enviar, correoCompra } from "./correos.js";
 import { EmailMessage } from "cloudflare:email";
 
@@ -32,12 +32,12 @@ import { EmailMessage } from "cloudflare:email";
 // avisan por su lado, pero Stripe solo le avisaba de las transferencias. Ahora cada venta (Stripe, PayPal o Mercado Pago)
 // le llega a su correo (ADMIN) por el mismo enlace que los reportes de error, con quién, qué, cuánto y por dónde. Una vez
 // por orden (se manda al activarla). Los cupones de regalo (sin cobro) no avisan. Si el correo falla, la licencia queda igual.
-const NOMBRE_VENTA = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio extra", creditos: "Créditos de IA" };
+const NOMBRE_VENTA = { pro: "Pro", desarrollos: "Desarrollos", espacio: "Espacio extra", creditos: "Créditos de IA", equipo: "Persona extra en el equipo" };
 const METODO_VENTA = { mercadopago: "Mercado Pago", paypal: "PayPal", stripe: "Stripe (tarjeta)" };
 const b64utf8 = (t) => btoa(String.fromCharCode(...new TextEncoder().encode(t)));
 function correoVenta(env, orden, p) {
   const dom = env.DOMINIO || "mozari.app", moneda = orden.moneda || "MXN", plata = "$" + (+orden.monto).toLocaleString("es-MX") + " " + moneda;
-  const que = NOMBRE_VENTA[orden.plan] || String(orden.plan || ""), paquete = orden.plan === "espacio" || orden.plan === "creditos";
+  const que = NOMBRE_VENTA[orden.plan] || String(orden.plan || ""), paquete = orden.plan === "espacio" || orden.plan === "creditos" || orden.plan === "equipo";
   const cuanto = paquete ? ((orden.cantidad || 1) > 1 ? " ×" + orden.cantidad : "") : orden.periodo === "unico" ? " (licencia para siempre)" : PERIODOS[orden.periodo] ? " (" + PERIODOS[orden.periodo].nombre + ")" : "";
   const nombre = String(p.nombre || "").trim(), correo = p.email || orden.email || "";
   const asunto = "Mozari · Nueva venta: " + que + " · " + plata + " · " + (nombre || correo);
@@ -159,6 +159,7 @@ async function activar(env, orden, pagoId) {
   const ahora = new Date();
   if (orden.plan === "espacio") p.extraBytes = (+p.extraBytes || 0) + ESPACIO_PAQUETE * (orden.cantidad || 1);
   else if (orden.plan === "creditos") p.creditosIA = (Math.floor(+p.creditosIA || 0)) + CREDITOS_PAQUETE * (orden.cantidad || 1); // créditos de IA: no vencen
+  else if (orden.plan === "equipo") p.equipoExtra = (Math.floor(+p.equipoExtra || 0)) + (orden.cantidad || 1); // un lugar más en el equipo de todos sus tours
   else if (orden.periodo === "unico") { p.plan = orden.plan; delete p.vence; delete p.cortesia; delete p.planAntes; } // licencia para siempre
   else {
     const vigente = p.plan === orden.plan && p.vence && new Date(p.vence) > ahora;
@@ -338,7 +339,7 @@ export async function apiPagos(request, env, partes, yo) {
   if (partes[2] === "admin") return yo.admin ? apiPagosAdmin(request, env, partes, url) : error(403, "Solo el dueño");
   if (partes[2] === "precios" && m === "GET") {
     const pais = (request.cf && request.cf.country) || "";
-    const precios = (mon) => ({ pro: montoLicencia(yo, "pro", mon), desarrollos: montoLicencia(yo, "desarrollos", mon), espacio: montoLicencia(yo, "espacio", mon), creditos: montoLicencia(yo, "creditos", mon) });
+    const precios = (mon) => ({ pro: montoLicencia(yo, "pro", mon), desarrollos: montoLicencia(yo, "desarrollos", mon), espacio: montoLicencia(yo, "espacio", mon), creditos: montoLicencia(yo, "creditos", mon), equipo: montoLicencia(yo, "equipo", mon) });
     const metodos = { mercadopago: !!env.MP_ACCESS_TOKEN || simulado(env), paypal: !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_SECRET) || ppSimulado(env), stripe: !!env.STRIPE_SECRET_KEY || stSimulado(env) };
     // En México se sugiere «Tarjeta» (Stripe): en nov 2026 Mercado Pago rechazaba por antifraude muchas tarjetas de débito
     // que Stripe sí acepta. Mercado Pago sigue a un clic para OXXO, transferencia o saldo de Mercado Pago.
@@ -380,6 +381,8 @@ export async function apiPagos(request, env, partes, yo) {
     if (yo.admin) return error(400, "Tu cuenta ya tiene todo incluido");
     if (c.plan === "creditos" && !montoLicencia(yo, "creditos", "MXN")) return error(400, "Los créditos de IA son para las licencias Pro y Desarrollos");
     if (c.plan === "creditos") c.cupon = ""; // los cupones son de licencias y espacio
+    if (c.plan === "equipo" && !montoLicencia(yo, "equipo", "MXN")) return error(400, "Las personas extra del equipo son para la licencia Desarrollos");
+    if (c.plan === "equipo") c.cupon = "";
     const conPayPal = c.metodo === "paypal", conStripe = c.metodo === "stripe", moneda = conPayPal || (conStripe && c.moneda === "USD") ? "USD" : "MXN";
     const lista = montoLicencia(yo, c.plan, moneda);
     if (!lista) return error(400, "Ya tienes esa licencia");
@@ -430,7 +433,7 @@ export async function apiPagos(request, env, partes, yo) {
       return json({ ref, url: link.href });
     }
     if (!env.MP_ACCESS_TOKEN && !simulado(env)) return error(503, "Los pagos aún no están activos. Escríbenos y te activamos el plan.");
-    const monto = montoHoy, plan = c.plan === "espacio" ? { nombre: "+10 GB de espacio" } : c.plan === "creditos" ? { nombre: CREDITOS_PAQUETE + " créditos de IA" } : PLANES[c.plan], periodo = PERIODOS.unico;
+    const monto = montoHoy, plan = c.plan === "espacio" ? { nombre: "+10 GB de espacio" } : c.plan === "creditos" ? { nombre: CREDITOS_PAQUETE + " créditos de IA" } : c.plan === "equipo" ? { nombre: "1 persona más en tu equipo" } : PLANES[c.plan], periodo = PERIODOS.unico;
     const orden = Object.assign({ ref, uid: yo.uid, email: yo.email, plan: c.plan, periodo: c.periodo, monto, moneda: "MXN", estado: "creado", creado: new Date().toISOString() }, conCupon);
     await guardar(env, ordenClave(ref), orden);
     if (simulado(env)) return json({ ref, url: url.origin + "/api/pagos/simular?ref=" + ref });
@@ -441,7 +444,7 @@ export async function apiPagos(request, env, partes, yo) {
       method: "POST",
       headers: { "x-idempotency-key": ref },
       body: JSON.stringify({
-        items: [{ id: c.plan + "-unico", title: "Mozari " + plan.nombre + (c.plan === "espacio" || c.plan === "creditos" ? "" : " · licencia de pago único"), description: "Software para crear recorridos virtuales 360", category_id: "services", quantity: 1, unit_price: monto, currency_id: "MXN" }],
+        items: [{ id: c.plan + "-unico", title: "Mozari " + plan.nombre + (c.plan === "espacio" || c.plan === "creditos" || c.plan === "equipo" ? "" : " · licencia de pago único"), description: "Software para crear recorridos virtuales 360", category_id: "services", quantity: 1, unit_price: monto, currency_id: "MXN" }],
         payer: comprador,
         external_reference: ref,
         back_urls: { success: url.origin + "/?pago=ok", pending: url.origin + "/?pago=pendiente", failure: url.origin + "/?pago=error" },
